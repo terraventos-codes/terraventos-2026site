@@ -3680,25 +3680,28 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
     propertyTitle: "YELLOW HOUSE IN TATAJUBA — CAMOCIM, CE",
     location: "Vila de Tatajuba, Camocim - CE",
     rating: 5,
-    exclusiveText: "Move-in Ready | Wood Finishes | Next to La Ventana and Avra",
-    summaryDescription: "For sale: a move-in ready house in Vila de Tatajuba, with living room, dining room and kitchen integrated under a high wooden ceiling, an air-conditioned bedroom and a veranda with deck. It sits next to the Terra Ventos lots for sale, close to the La Ventana and Avra villas.",
+    exclusiveText: "2 Bedrooms | 120 m² | Wood Finishes | Next to La Ventana and Avra",
+    summaryDescription: "For sale: a move-in ready house in Vila de Tatajuba, with about 120 m² built: two air-conditioned bedrooms on the ground floor and, upstairs, a living and dining room open to the kitchen under a high wooden ceiling, plus a veranda with deck. It sits next to the Terra Ventos lots for sale, close to the La Ventana and Avra villas.",
     about: [
       "Move-in ready house in Vila de Tatajuba (Camocim, CE), one of the most charming villages on the west coast of Ceará, between the sea, the lagoon and the dunes.",
       "Inside, the living room, dining room and kitchen blend together under a high wooden ceiling, with a large dining table, a kitchen island and furniture in wood and natural fibers.",
-      "The bedrooms have air conditioning, and the veranda with deck is the place for late afternoons.",
-      "It is the larger of the two houses on the same plot; the other is the Bungalow, also for sale in a separate listing. Contact Terra Ventos for measurements, floor plan and more photos."
+      "About 120 m² built on two levels: the two air-conditioned bedrooms are on the ground floor, and the living and dining room is on the first floor. There is no pool, and the veranda with deck is the place for late afternoons.",
+      "It is the larger of the two houses on the same plot; the other is the Bungalow, also for sale in a separate listing. Contact Terra Ventos for the floor plan and more photos."
     ],
     infra: [
       "Move-in ready",
       "Integrated living, dining and kitchen",
       "High wooden ceiling",
       "Kitchen with island",
-      "Air-conditioned bedroom",
+      "2 air-conditioned bedrooms on the ground floor",
+      "Living and dining room on the first floor",
+      "About 120 m² built",
       "Veranda with deck",
       "Vila de Tatajuba, near La Ventana and Avra"
     ],
     facilities: [
-      "Move-in Ready",
+      "2 Bedrooms",
+      "120 m²",
       "Wood Finishes",
       "Veranda with Deck",
       "Vila de Tatajuba"
@@ -3707,8 +3710,6 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
     price: "R$ 2,300,000.00",
     installments: "Contact us for terms",
     category: "venda",
-    // Oculto até chegarem medidas/fotos (Bernardo, 26/11)
-    unlisted: true
   },
   {
     id: "bangalo-tatajuba",
@@ -5828,25 +5829,28 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
     propertyTitle: "CASA AMARILLA EN TATAJUBA — CAMOCIM, CE",
     location: "Vila de Tatajuba, Camocim - CE",
     rating: 5,
-    exclusiveText: "Lista para Vivir | Acabados en Madera | Junto a La Ventana y Avra",
-    summaryDescription: "En venta: casa lista para vivir en la Vila de Tatajuba, con sala de estar, comedor y cocina integrados bajo un techo alto de madera, dormitorio con aire acondicionado y terraza con deck. Está junto a los lotes en venta de Terra Ventos, cerca de las villas La Ventana y Avra.",
+    exclusiveText: "2 Dormitorios | 120 m² | Acabados en Madera | Junto a La Ventana y Avra",
+    summaryDescription: "En venta: casa lista para vivir en la Vila de Tatajuba, con cerca de 120 m² construidos: dos dormitorios con aire acondicionado en la planta baja y, en el primer piso, sala de estar y comedor integrados a la cocina bajo un techo alto de madera, además de terraza con deck. Está junto a los lotes en venta de Terra Ventos, cerca de las villas La Ventana y Avra.",
     about: [
       "Casa lista para vivir en la Vila de Tatajuba (Camocim, CE), uno de los pueblos más encantadores de la costa oeste de Ceará, entre el mar, la laguna y las dunas.",
       "Por dentro, la sala de estar, el comedor y la cocina se integran bajo un techo alto de madera, con una amplia mesa de comedor, isla en la cocina y muebles de madera y fibras naturales.",
-      "Los dormitorios tienen aire acondicionado, y la terraza con deck es el lugar para el final de la tarde.",
-      "Es la mayor de las dos casas del mismo terreno; la otra es el Bungalow, también en venta en un anuncio aparte. Contacte a Terra Ventos para recibir medidas, plano y más fotos."
+      "Son cerca de 120 m² construidos en dos niveles: los dos dormitorios, con aire acondicionado, están en la planta baja; la sala de estar y comedor está en el primer piso. La casa no tiene piscina, y la terraza con deck es el lugar para el final de la tarde.",
+      "Es la mayor de las dos casas del mismo terreno; la otra es el Bungalow, también en venta en un anuncio aparte. Contacte a Terra Ventos para recibir el plano y más fotos."
     ],
     infra: [
       "Lista para vivir",
       "Sala, comedor y cocina integrados",
       "Techo alto de madera",
       "Cocina con isla",
-      "Dormitorio con aire acondicionado",
+      "2 dormitorios con aire acondicionado en la planta baja",
+      "Sala de estar y comedor en el primer piso",
+      "Cerca de 120 m² construidos",
       "Terraza con deck",
       "Vila de Tatajuba, cerca de La Ventana y Avra"
     ],
     facilities: [
-      "Lista para Vivir",
+      "2 Dormitorios",
+      "120 m²",
       "Acabados en Madera",
       "Terraza con Deck",
       "Vila de Tatajuba"
@@ -5855,8 +5859,6 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
     price: "R$ 2.300.000,00",
     installments: "Consulte condiciones",
     category: "venda",
-    // Oculto até chegarem medidas/fotos (Bernardo, 26/11)
-    unlisted: true
   },
   {
     id: "bangalo-tatajuba",
