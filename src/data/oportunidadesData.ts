@@ -3005,25 +3005,28 @@ export const oportunidadesData: OportunidadeDetalhe[] = [
   propertyTitle: "CASA AMARELA EM TATAJUBA — CAMOCIM, CE",
   location: "Vila de Tatajuba, Camocim - CE",
   rating: 5,
-  exclusiveText: "Casa Pronta para Morar | Acabamento em Madeira | Vizinha de La Ventana e Avra",
-  summaryDescription: "À venda: casa pronta para morar na Vila de Tatajuba, com sala de estar, sala de jantar e cozinha integradas sob teto alto de madeira, quarto com ar-condicionado e varanda com deck. Fica ao lado dos lotes à venda da Terra Ventos, perto das vilas La Ventana e Avra.",
+  exclusiveText: "2 Quartos | 120 m² | Acabamento em Madeira | Vizinha de La Ventana e Avra",
+  summaryDescription: "À venda: casa pronta para morar na Vila de Tatajuba, com cerca de 120 m² construídos: dois quartos com ar-condicionado no térreo e, no primeiro piso, sala de estar e jantar integradas à cozinha sob teto alto de madeira, além de varanda com deck. Fica ao lado dos lotes à venda da Terra Ventos, perto das vilas La Ventana e Avra.",
   about: [
     "Casa pronta para morar na Vila de Tatajuba (Camocim-CE), uma das vilas mais charmosas do litoral oeste do Ceará, entre o mar, a lagoa e as dunas.",
     "Por dentro, a sala de estar, a sala de jantar e a cozinha se integram sob um teto alto de madeira, com mesa de jantar ampla, ilha na cozinha e mobiliário em madeira e fibras naturais.",
-    "Os quartos têm ar-condicionado, e a varanda com deck é o lugar para o fim de tarde.",
-    "É a maior das duas casas do mesmo terreno; a outra é o Bangalô, também à venda em anúncio separado. Fale com a Terra Ventos para receber medidas, planta e mais fotos."
+    "São cerca de 120 m² construídos em dois níveis: os dois quartos, com ar-condicionado, ficam no térreo; a sala de estar e jantar fica no primeiro piso. A casa não tem piscina, e a varanda com deck é o lugar para o fim de tarde.",
+    "É a maior das duas casas do mesmo terreno; a outra é o Bangalô, também à venda em anúncio separado. Fale com a Terra Ventos para receber a planta e mais fotos."
   ],
   infra: [
     "Casa pronta para morar",
     "Sala de estar, jantar e cozinha integradas",
     "Teto alto de madeira",
     "Cozinha com ilha",
-    "Quarto com ar-condicionado",
+    "2 quartos com ar-condicionado no térreo",
+    "Sala de estar e jantar no 1º piso",
+    "Cerca de 120 m² construídos",
     "Varanda com deck",
     "Vila de Tatajuba, perto de La Ventana e Avra"
   ],
   facilities: [
-    "Pronta para Morar",
+    "2 Quartos",
+    "120 m²",
     "Acabamento em Madeira",
     "Varanda com Deck",
     "Vila de Tatajuba"
@@ -3048,8 +3051,6 @@ export const oportunidadesData: OportunidadeDetalhe[] = [
   price: "R$ 2.300.000,00",
   installments: "Consulte condições",
   category: "venda",
-  // Oculto até chegarem medidas/fotos (Bernardo, 26/11)
-  unlisted: true
 },
 {
   id: "bangalo-tatajuba",
