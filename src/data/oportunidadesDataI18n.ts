@@ -4112,6 +4112,147 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
     category: "venda"
   },
   {
+    id: "terreno-1241m2-prea-rua-das-dunas",
+    slug: "terreno-1241m2-prea-rua-das-dunas",
+    title: "FOR SALE",
+    searchTitle: "1,241 sqm Lot in Preá — Rua das Dunas",
+    image: "/imoveis/terreno-1241m2-prea-rua-das-dunas-01-vista-aerea-praia-do-prea.webp",
+    badge: "Exclusive Opportunity",
+    propertyTitle: "1,241 SQM LOT IN PREÁ — RUA DAS DUNAS",
+    location: "Preá Beach, Cruz - CE",
+    rating: 5,
+    exclusiveText: "1,241 sqm | Corner on Rua das Dunas | About 350 m from the Sea | Preá Beach",
+    summaryDescription: "For sale: 1,241 sqm lot at Preá Beach, on the corner of Rua das Dunas and Rua Caponga, about 350 m from the sea. A good size for a high-end home with a pool, chalets or a guesthouse.",
+    about: [
+      "A 1,241 sqm lot at Preá Beach, on the corner of Rua das Dunas and Rua Caponga, about 350 m from the sea (in a straight line).",
+      "The area is in a part of Preá that mixes homes, guesthouses and open lots, with easy access to the beach and the village center. The size fits a high-end home with a pool and garden, a set of chalets or a small guesthouse.",
+      "Preá is one of the best kitesurfing spots in the world, next to Jericoacoara National Park, with steady wind most of the year and growing demand for vacation homes and lodging.",
+      "Contact Terra Ventos for the exact location, documents and payment terms."
+    ],
+    infra: [
+      "Total area: 1,241 sqm",
+      "Corner of Rua das Dunas and Rua Caponga",
+      "About 350 m from the sea (straight line)",
+      "Preá Beach, Cruz - CE"
+    ],
+    facilities: [
+      "1,241 sqm",
+      "Corner Lot",
+      "Close to the Sea",
+      "Preá Beach"
+    ],
+    priceTag: "Price",
+    price: "R$ 1,800,000.00",
+    installments: "Contact us for terms",
+    category: "venda"
+  },
+  {
+    id: "terreno-2000m2-prea",
+    slug: "terreno-2000m2-prea",
+    title: "FOR SALE",
+    searchTitle: "Lot of about 2,000 sqm in Preá",
+    image: "/imoveis/terreno-2000m2-prea-01-vista-aerea-praia-do-prea.webp",
+    badge: "Exclusive Opportunity",
+    propertyTitle: "LOT OF ABOUT 2,000 SQM AT PREÁ BEACH",
+    location: "Preá Beach, Cruz - CE",
+    rating: 5,
+    exclusiveText: "About 2,000 sqm | Inside Preá Village | About 600 m from the Sea | Preá Beach",
+    summaryDescription: "For sale: lot of about 2,000 sqm inside Preá village, about 600 m from the sea. A generous area for a home with pool and garden, chalets or a guesthouse.",
+    about: [
+      "A lot of about 2,000 sqm at Preá Beach, inside the village, about 600 m from the sea (in a straight line).",
+      "The location combines the best of both sides: close to the village's restaurants, guesthouses and shops, and a few minutes' walk from the beach. The generous area fits a high-end home with pool and garden, a set of chalets or a guesthouse.",
+      "Preá is one of the best kitesurfing spots in the world, next to Jericoacoara National Park, with steady wind most of the year and growing demand for vacation homes and lodging.",
+      "Contact Terra Ventos for the exact size, location, documents and payment terms."
+    ],
+    infra: [
+      "Total area: about 2,000 sqm",
+      "Inside Preá village",
+      "About 600 m from the sea (straight line)",
+      "Preá Beach, Cruz - CE"
+    ],
+    facilities: [
+      "About 2,000 sqm",
+      "Inside the Village",
+      "Close to the Sea",
+      "Preá Beach"
+    ],
+    priceTag: "Price",
+    price: "R$ 2,000,000.00",
+    installments: "Contact us for terms",
+    category: "venda"
+  },
+  {
+    id: "lotes-prea-rua-das-dunas",
+    slug: "lotes-prea-rua-das-dunas",
+    title: "FOR SALE",
+    searchTitle: "Lots in Preá — Rua das Dunas and Rua Águas Belas — 391 to 550 sqm",
+    image: "/imoveis/lotes-prea-rua-das-dunas-01-planta-lotes-disponiveis.webp",
+    badge: "New Release",
+    propertyTitle: "LOTS IN PREÁ — RUA DAS DUNAS AND RUA ÁGUAS BELAS",
+    location: "Preá Beach, Cruz - CE",
+    rating: 5,
+    exclusiveText: "5 Lots Available from 391 to 550 sqm | Corner and Double-Frontage Lots | About 300 m from the Sea | From R$ 470,000.00",
+    summaryDescription: "New subdivision at Preá Beach, between Rua das Dunas, Rua Águas Belas and Rua Prainha, about 300 m from the sea. Lots 5 to 9 are available, from 391 to 550 sqm, all with 2 or 3 frontages, from R$ 470k to R$ 759k.",
+    about: [
+      "New subdivision at Preá Beach, between Rua das Dunas, Rua Águas Belas and Rua Prainha, about 300 m from the sea (in a straight line).",
+      "Lots 5, 6, 7, 8 and 9 are available, from 391.03 sqm to 550.43 sqm. All have at least 2 street frontages; Lot 5 is a corner lot with 3 frontages and Lot 9 sits on the corner of Rua das Dunas and Rua Águas Belas.",
+      "The lot sizes suit a beach house with a pool, a vacation chalet or an investment in one of the fastest-appreciating areas on the Ceará coast. Preá is one of the best kitesurfing spots in the world, next to Jericoacoara National Park.",
+      "The plan with the division of the lots is in this page's gallery. Contact Terra Ventos for documents and payment terms."
+    ],
+    infra: [
+      "Available lots: 5, 6, 7, 8 and 9",
+      "Lots 1 to 4: not available",
+      "Lot 5: 391.03 sqm — corner, 3 frontages — R$ 470,000.00",
+      "Lot 6: 425.65 sqm — 2 frontages — R$ 511,000.00",
+      "Lot 7: 478.44 sqm — 2 frontages — R$ 574,000.00",
+      "Lot 8: 550.43 sqm — 2 frontages — R$ 661,000.00",
+      "Lot 9: 505.48 sqm — corner of Rua das Dunas and Rua Águas Belas — R$ 759,000.00",
+      "About 300 m from the sea (straight line)"
+    ],
+    facilities: [
+      "5 Lots Available",
+      "391 to 550 sqm",
+      "Corners and 2 Frontages",
+      "Close to the Sea"
+    ],
+    priceTag: "Price per lot",
+    price: "From R$ 470,000.00",
+    installments: "Lots 5 to 9: from R$ 470,000.00 to R$ 759,000.00",
+    category: "venda",
+    lotes: [
+      {
+        id: "lote-05",
+        label: "Lot 5 (391.03 sqm, corner, 3 frontages)",
+        priceTag: "Price",
+        price: "R$ 470,000.00"
+      },
+      {
+        id: "lote-06",
+        label: "Lot 6 (425.65 sqm, 2 frontages)",
+        priceTag: "Price",
+        price: "R$ 511,000.00"
+      },
+      {
+        id: "lote-07",
+        label: "Lot 7 (478.44 sqm, 2 frontages)",
+        priceTag: "Price",
+        price: "R$ 574,000.00"
+      },
+      {
+        id: "lote-08",
+        label: "Lot 8 (550.43 sqm, 2 frontages)",
+        priceTag: "Price",
+        price: "R$ 661,000.00"
+      },
+      {
+        id: "lote-09",
+        label: "Lot 9 (505.48 sqm, corner of Rua das Dunas and Rua Águas Belas)",
+        priceTag: "Price",
+        price: "R$ 759,000.00"
+      }
+    ]
+  },
+  {
     id: "piticcaia-lodge-pe-na-areia-prea",
     slug: "piticcaia-lodge-pe-na-areia-prea",
     title: "FOR SALE",
@@ -6259,6 +6400,147 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
     price: "R$ 1.500.000,00",
     installments: "Consulte las condiciones",
     category: "venda"
+  },
+  {
+    id: "terreno-1241m2-prea-rua-das-dunas",
+    slug: "terreno-1241m2-prea-rua-das-dunas",
+    title: "VENTA",
+    searchTitle: "Terreno de 1.241 m² en Preá — Rua das Dunas",
+    image: "/imoveis/terreno-1241m2-prea-rua-das-dunas-01-vista-aerea-praia-do-prea.webp",
+    badge: "Oportunidad Exclusiva",
+    propertyTitle: "TERRENO DE 1.241 m² EN PREÁ — RUA DAS DUNAS",
+    location: "Playa de Preá, Cruz - CE",
+    rating: 5,
+    exclusiveText: "1.241 m² | Esquina en la Rua das Dunas | A unos 350 m del mar | Playa de Preá",
+    summaryDescription: "En venta: terreno de 1.241 m² en la Playa de Preá, en la esquina de la Rua das Dunas con la Rua Caponga, a unos 350 m del mar. Buen tamaño para una casa de alto nivel con piscina, chalés o una posada.",
+    about: [
+      "Terreno de 1.241 m² en la Playa de Preá, en la esquina de la Rua das Dunas con la Rua Caponga, a unos 350 m del mar (en línea recta).",
+      "La zona combina casas, posadas y terrenos todavía libres, con fácil acceso a la playa y al centro de la villa. El tamaño permite una casa de alto nivel con piscina y jardín, un conjunto de chalés o una pequeña posada.",
+      "Preá es uno de los mejores spots de kitesurf del mundo, vecino del Parque Nacional de Jericoacoara, con viento constante buena parte del año y demanda creciente de casas de temporada y hospedaje.",
+      "Contacte a Terra Ventos para recibir la ubicación exacta, la documentación y las condiciones de pago."
+    ],
+    infra: [
+      "Área total: 1.241 m²",
+      "Esquina de la Rua das Dunas con la Rua Caponga",
+      "A unos 350 m del mar (en línea recta)",
+      "Playa de Preá, Cruz - CE"
+    ],
+    facilities: [
+      "1.241 m²",
+      "Esquina",
+      "Cerca del Mar",
+      "Playa de Preá"
+    ],
+    priceTag: "Precio",
+    price: "R$ 1.800.000,00",
+    installments: "Consulte condiciones",
+    category: "venda"
+  },
+  {
+    id: "terreno-2000m2-prea",
+    slug: "terreno-2000m2-prea",
+    title: "VENTA",
+    searchTitle: "Terreno de unos 2.000 m² en Preá",
+    image: "/imoveis/terreno-2000m2-prea-01-vista-aerea-praia-do-prea.webp",
+    badge: "Oportunidad Exclusiva",
+    propertyTitle: "TERRENO DE UNOS 2.000 m² EN LA PLAYA DE PREÁ",
+    location: "Playa de Preá, Cruz - CE",
+    rating: 5,
+    exclusiveText: "Unos 2.000 m² | Dentro de la villa de Preá | A unos 600 m del mar | Playa de Preá",
+    summaryDescription: "En venta: terreno de unos 2.000 m² dentro de la villa de Preá, a unos 600 m del mar. Área amplia para una casa con piscina y jardín, chalés o una posada.",
+    about: [
+      "Terreno de unos 2.000 m² en la Playa de Preá, dentro de la villa, a unos 600 m del mar (en línea recta).",
+      "La ubicación reúne lo mejor de los dos lados: cerca de los restaurantes, posadas y comercios de la villa, y a pocos minutos a pie de la playa. El área amplia permite una casa de alto nivel con piscina y jardín, un conjunto de chalés o una posada.",
+      "Preá es uno de los mejores spots de kitesurf del mundo, vecino del Parque Nacional de Jericoacoara, con viento constante buena parte del año y demanda creciente de casas de temporada y hospedaje.",
+      "Contacte a Terra Ventos para recibir la medida exacta, la ubicación, la documentación y las condiciones de pago."
+    ],
+    infra: [
+      "Área total: unos 2.000 m²",
+      "Dentro de la villa de Preá",
+      "A unos 600 m del mar (en línea recta)",
+      "Playa de Preá, Cruz - CE"
+    ],
+    facilities: [
+      "Unos 2.000 m²",
+      "Dentro de la Villa",
+      "Cerca del Mar",
+      "Playa de Preá"
+    ],
+    priceTag: "Precio",
+    price: "R$ 2.000.000,00",
+    installments: "Consulte condiciones",
+    category: "venda"
+  },
+  {
+    id: "lotes-prea-rua-das-dunas",
+    slug: "lotes-prea-rua-das-dunas",
+    title: "VENTA",
+    searchTitle: "Lotes en Preá — Rua das Dunas y Rua Águas Belas — 391 a 550 m²",
+    image: "/imoveis/lotes-prea-rua-das-dunas-01-planta-lotes-disponiveis.webp",
+    badge: "Lanzamiento",
+    propertyTitle: "LOTES EN PREÁ — RUA DAS DUNAS Y RUA ÁGUAS BELAS",
+    location: "Playa de Preá, Cruz - CE",
+    rating: 5,
+    exclusiveText: "5 Lotes Disponibles de 391 a 550 m² | Esquinas y Lotes con 2 Frentes | A unos 300 m del mar | Desde R$ 470.000,00",
+    summaryDescription: "Nuevo loteo en la Playa de Preá, entre la Rua das Dunas, la Rua Águas Belas y la Rua Prainha, a unos 300 m del mar. Disponibles los lotes 5 a 9, de 391 a 550 m², todos con 2 o 3 frentes, de R$ 470 mil a R$ 759 mil.",
+    about: [
+      "Nuevo loteo en la Playa de Preá, entre la Rua das Dunas, la Rua Águas Belas y la Rua Prainha, a unos 300 m del mar (en línea recta).",
+      "Están disponibles los lotes 5, 6, 7, 8 y 9, de 391,03 m² a 550,43 m². Todos tienen al menos 2 frentes; el Lote 5 es de esquina con 3 frentes y el Lote 9 está en la esquina de la Rua das Dunas con la Rua Águas Belas.",
+      "El tamaño de los lotes es ideal para una casa de playa con piscina, un chalé de temporada o una inversión en una de las zonas que más se valorizan en la costa de Ceará. Preá es uno de los mejores spots de kitesurf del mundo, vecino del Parque Nacional de Jericoacoara.",
+      "El plano con la división de los lotes está en la galería de esta página. Contacte a Terra Ventos para recibir la documentación y las condiciones de pago."
+    ],
+    infra: [
+      "Lotes disponibles: 5, 6, 7, 8 y 9",
+      "Lotes 1 a 4: no disponibles",
+      "Lote 5: 391,03 m² — esquina, 3 frentes — R$ 470.000,00",
+      "Lote 6: 425,65 m² — 2 frentes — R$ 511.000,00",
+      "Lote 7: 478,44 m² — 2 frentes — R$ 574.000,00",
+      "Lote 8: 550,43 m² — 2 frentes — R$ 661.000,00",
+      "Lote 9: 505,48 m² — esquina de la Rua das Dunas con la Rua Águas Belas — R$ 759.000,00",
+      "A unos 300 m del mar (en línea recta)"
+    ],
+    facilities: [
+      "5 Lotes Disponibles",
+      "391 a 550 m²",
+      "Esquinas y 2 Frentes",
+      "Cerca del Mar"
+    ],
+    priceTag: "Precio por lote",
+    price: "Desde R$ 470.000,00",
+    installments: "Lotes 5 a 9: de R$ 470.000,00 a R$ 759.000,00",
+    category: "venda",
+    lotes: [
+      {
+        id: "lote-05",
+        label: "Lote 5 (391,03 m², esquina, 3 frentes)",
+        priceTag: "Precio",
+        price: "R$ 470.000,00"
+      },
+      {
+        id: "lote-06",
+        label: "Lote 6 (425,65 m², 2 frentes)",
+        priceTag: "Precio",
+        price: "R$ 511.000,00"
+      },
+      {
+        id: "lote-07",
+        label: "Lote 7 (478,44 m², 2 frentes)",
+        priceTag: "Precio",
+        price: "R$ 574.000,00"
+      },
+      {
+        id: "lote-08",
+        label: "Lote 8 (550,43 m², 2 frentes)",
+        priceTag: "Precio",
+        price: "R$ 661.000,00"
+      },
+      {
+        id: "lote-09",
+        label: "Lote 9 (505,48 m², esquina de la Rua das Dunas con la Rua Águas Belas)",
+        priceTag: "Precio",
+        price: "R$ 759.000,00"
+      }
+    ]
   },
   {
     id: "piticcaia-lodge-pe-na-areia-prea",

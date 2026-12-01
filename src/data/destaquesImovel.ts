@@ -41,6 +41,9 @@ export const destaquesImovel: Record<string, DestaquesImovel> = {
   'vila-cangalha-camocim-leo': { quartos: '1–3', areaTerreno: '400 m²' },
 
   // Terrenos
+  'terreno-1241m2-prea-rua-das-dunas': { areaTerreno: '1.241 m²' },
+  'terreno-2000m2-prea': { areaTerreno: '~2.000 m²' },
+  'lotes-prea-rua-das-dunas': { areaTerreno: '391–550 m²' },
   'terreno-frente-mar-barrinha-5684m': { areaTerreno: '5.684 m²' },
   'terreno-frente-mar-velha-tatajuba-1158m': { areaTerreno: '1.158 m²' },
   'terreno-frente-mar-barrinha-415m-ckc': { areaTerreno: '415 m²' },
