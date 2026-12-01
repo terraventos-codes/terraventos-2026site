@@ -13,6 +13,19 @@ type ProjetosDestaqueProps = {
 
 const projetos = [
   {
+    id: "casa-aurora-prea-4-suites-piscina",
+    image: "/imoveis/casa-aurora-prea-4-suites-piscina-01-piscina-com-cascata-e-deck.webp",
+    tag: "VENDA",
+    location: "Praia do Preá, Cruz - CE",
+    title: "CASA AURORA — 4 SUÍTES COM PISCINA NA PRAIA DO PREÁ",
+    area: "400 m²",
+    beds: 4,
+    baths: 5,
+    price: "R$ 3.000.000,00",
+    detailIndex: 0,
+    pinned: true,
+  },
+  {
     id: "lotes-prea-rua-das-dunas",
     image: "/imoveis/lotes-prea-rua-das-dunas-01-planta-lotes-disponiveis.webp",
     tag: "VENDA",

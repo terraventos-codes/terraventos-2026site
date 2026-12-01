@@ -4197,6 +4197,77 @@ export const oportunidadesData: OportunidadeDetalhe[] = [
   ]
 },
 {
+  id: "casa-aurora-prea-4-suites-piscina",
+  slug: "casa-aurora-prea-4-suites-piscina",
+  title: "VENDA",
+  searchTitle: "Casa Aurora — 4 Suítes com Piscina — Praia do Preá",
+  image: "/imoveis/casa-aurora-prea-4-suites-piscina-01-piscina-com-cascata-e-deck.webp",
+  badge: "Oportunidade Exclusiva",
+  propertyTitle: "CASA AURORA — 4 SUÍTES COM PISCINA NA PRAIA DO PREÁ",
+  location: "Praia do Preá, Cruz - CE",
+  rating: 5,
+  exclusiveText: "4 Suítes | 400 m² Construídos | Piscina com Cascata | Espaço Gourmet | Cerca de 500 m da Praia",
+  summaryDescription: "À venda: casa de 400 m² construídos com 4 suítes, piscina com cascata e espaço gourmet com churrasqueira, a cerca de 500 m da Praia do Preá. Pronta para morar ou para alugar por temporada.",
+  about: [
+    "A Casa Aurora fica na Praia do Preá, a cerca de 500 m do mar, em rua calçada e tranquila. São 400 m² construídos, com ambientes amplos e integrados, pé-direito alto e acabamento em madeira e porcelanato.",
+    "No térreo: sala com pé-direito duplo, mezanino, lavabo, sala de jantar, cozinha americana planejada (fogão, forno e coifa) e três suítes com ar-condicionado. No andar de cima, a Suíte Família ocupa o andar inteiro: quarto com closet, banheiro com bancada dupla, sala integrada com sofá-cama e varanda.",
+    "A área externa tem piscina com cascata, deck de madeira, ducha e espaço gourmet com churrasqueira, bar e mesa para 8 pessoas, aberto para a piscina. Garagem coberta dentro da casa e lavanderia completam a casa.",
+    "Hoje a casa já funciona como casa de temporada para até 13 hóspedes. O Preá é um dos melhores spots de kitesurf do mundo, vizinho do Parque Nacional de Jericoacoara, com procura crescente por hospedagem."
+  ],
+  infra: [
+    "4 suítes com ar-condicionado (3 no térreo e a Suíte Família no andar de cima)",
+    "400 m² de área construída",
+    "Piscina com cascata e deck de madeira",
+    "Espaço gourmet com churrasqueira, bar e mesa para 8 pessoas",
+    "Sala com pé-direito duplo e mezanino",
+    "Cozinha americana planejada",
+    "Lavabo, lavanderia e garagem coberta",
+    "Cerca de 500 m da praia, em rua calçada",
+    "Hoje recebe até 13 hóspedes em temporada"
+  ],
+  facilities: [
+    "4 Suítes",
+    "400 m²",
+    "Piscina com Cascata",
+    "Espaço Gourmet",
+    "500 m da Praia"
+  ],
+  gallery: {
+    main: "/imoveis/casa-aurora-prea-4-suites-piscina-01-piscina-com-cascata-e-deck.webp",
+    sideTop: "/imoveis/casa-aurora-prea-4-suites-piscina-03-sala-pe-direito-duplo.webp",
+    sideBottom: "/imoveis/casa-aurora-prea-4-suites-piscina-16-suite-familia.webp",
+    extra: [
+      "/imoveis/casa-aurora-prea-4-suites-piscina-02-piscina-e-fachada.webp",
+      "/imoveis/casa-aurora-prea-4-suites-piscina-04-espaco-gourmet-e-deck.webp",
+      "/imoveis/casa-aurora-prea-4-suites-piscina-05-espaco-gourmet-e-estar.webp",
+      "/imoveis/casa-aurora-prea-4-suites-piscina-06-deck-e-churrasqueira.webp",
+      "/imoveis/casa-aurora-prea-4-suites-piscina-07-sala-e-jantar.webp",
+      "/imoveis/casa-aurora-prea-4-suites-piscina-08-sala-de-estar.webp",
+      "/imoveis/casa-aurora-prea-4-suites-piscina-09-mesa-de-jantar.webp",
+      "/imoveis/casa-aurora-prea-4-suites-piscina-10-cozinha-americana.webp",
+      "/imoveis/casa-aurora-prea-4-suites-piscina-11-cozinha-planejada.webp",
+      "/imoveis/casa-aurora-prea-4-suites-piscina-12-churrasqueira-e-bar.webp",
+      "/imoveis/casa-aurora-prea-4-suites-piscina-13-bar-gourmet.webp",
+      "/imoveis/casa-aurora-prea-4-suites-piscina-14-escada-madeira-e-vidro.webp",
+      "/imoveis/casa-aurora-prea-4-suites-piscina-15-mezanino.webp",
+      "/imoveis/casa-aurora-prea-4-suites-piscina-17-suite-familia-sala.webp",
+      "/imoveis/casa-aurora-prea-4-suites-piscina-18-suite-familia-varanda.webp",
+      "/imoveis/casa-aurora-prea-4-suites-piscina-19-suite-familia-banheiro.webp",
+      "/imoveis/casa-aurora-prea-4-suites-piscina-20-suite-1.webp",
+      "/imoveis/casa-aurora-prea-4-suites-piscina-21-suite-2.webp",
+      "/imoveis/casa-aurora-prea-4-suites-piscina-22-suite-3.webp",
+      "/imoveis/casa-aurora-prea-4-suites-piscina-23-banheiro-suite.webp",
+      "/imoveis/casa-aurora-prea-4-suites-piscina-24-varanda.webp"
+    ]
+  },
+  mapImage: "/mapa.avif",
+  mapUrl: "https://maps.google.com/maps?q=-2.8170962,-40.4202170&hl=pt-BR&z=17&output=embed",
+  priceTag: "Valor",
+  price: "R$ 3.000.000,00",
+  installments: "Consulte condições",
+  category: "venda"
+},
+{
   id: "piticcaia-lodge-pe-na-areia-prea",
   slug: "piticcaia-lodge-pe-na-areia-prea",
   title: "VENDA",
