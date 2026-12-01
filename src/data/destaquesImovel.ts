@@ -15,6 +15,7 @@ export type DestaquesImovel = {
 
 export const destaquesImovel: Record<string, DestaquesImovel> = {
   // Casas
+  'casa-aurora-prea-4-suites-piscina': { quartos: '4', suites: '4', banheiros: '5', areaConstruida: '400 m²' },
   'casa-3-quartos-piscina-cavalo-bravo-prea': { quartos: '3', suites: '2', banheiros: '4', areaTerreno: '1.300 m²', areaConstruida: '250 m²' },
   'prea-house': { quartos: '3', suites: '3', areaTerreno: '745 m²', areaConstruida: '261 m²' },
   'mansao-praia-do-prea': { quartos: '4', suites: '4' },

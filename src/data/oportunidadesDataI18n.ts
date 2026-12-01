@@ -4253,6 +4253,47 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
     ]
   },
   {
+    id: "casa-aurora-prea-4-suites-piscina",
+    slug: "casa-aurora-prea-4-suites-piscina",
+    title: "FOR SALE",
+    searchTitle: "Casa Aurora — 4 Suites with Pool — Preá Beach",
+    image: "/imoveis/casa-aurora-prea-4-suites-piscina-01-piscina-com-cascata-e-deck.webp",
+    badge: "Exclusive Opportunity",
+    propertyTitle: "CASA AURORA — 4 SUITES WITH POOL AT PREÁ BEACH",
+    location: "Preá Beach, Cruz - CE",
+    rating: 5,
+    exclusiveText: "4 Suites | 400 sqm Built | Pool with Waterfall | Gourmet Area | About 500 m from the Beach",
+    summaryDescription: "For sale: 400 sqm house with 4 suites, a pool with a waterfall and a gourmet area with barbecue, about 500 m from Preá Beach. Ready to live in or to rent out for vacation stays.",
+    about: [
+      "Casa Aurora is at Preá Beach, about 500 m from the sea, on a quiet paved street. It has 400 sqm of built area, with wide, integrated spaces, high ceilings and wood and porcelain finishes.",
+      "On the ground floor: a double-height living room, mezzanine, powder room, dining room, a fitted open kitchen (stove, oven and range hood) and three air-conditioned suites. Upstairs, the Family Suite takes the whole floor: bedroom with walk-in closet, bathroom with double vanity, an integrated lounge with sofa bed and a balcony.",
+      "Outside there is a pool with a waterfall, wooden deck, outdoor shower and a gourmet area with barbecue, bar and a table for 8, open to the pool. A covered garage inside the property and a laundry room complete the house.",
+      "Today the house already operates as a vacation rental for up to 13 guests. Preá is one of the best kitesurfing spots in the world, next to Jericoacoara National Park, with growing demand for lodging."
+    ],
+    infra: [
+      "4 air-conditioned suites (3 on the ground floor and the Family Suite upstairs)",
+      "400 sqm of built area",
+      "Pool with waterfall and wooden deck",
+      "Gourmet area with barbecue, bar and table for 8",
+      "Double-height living room and mezzanine",
+      "Fitted open kitchen",
+      "Powder room, laundry and covered garage",
+      "About 500 m from the beach, on a paved street",
+      "Currently hosts up to 13 vacation guests"
+    ],
+    facilities: [
+      "4 Suites",
+      "400 sqm",
+      "Pool with Waterfall",
+      "Gourmet Area",
+      "500 m from the Beach"
+    ],
+    priceTag: "Price",
+    price: "R$ 3,000,000.00",
+    installments: "Contact us for terms",
+    category: "venda"
+  },
+  {
     id: "piticcaia-lodge-pe-na-areia-prea",
     slug: "piticcaia-lodge-pe-na-areia-prea",
     title: "FOR SALE",
@@ -6541,6 +6582,47 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
         price: "R$ 759.000,00"
       }
     ]
+  },
+  {
+    id: "casa-aurora-prea-4-suites-piscina",
+    slug: "casa-aurora-prea-4-suites-piscina",
+    title: "VENTA",
+    searchTitle: "Casa Aurora — 4 Suites con Piscina — Playa de Preá",
+    image: "/imoveis/casa-aurora-prea-4-suites-piscina-01-piscina-com-cascata-e-deck.webp",
+    badge: "Oportunidad Exclusiva",
+    propertyTitle: "CASA AURORA — 4 SUITES CON PISCINA EN LA PLAYA DE PREÁ",
+    location: "Playa de Preá, Cruz - CE",
+    rating: 5,
+    exclusiveText: "4 Suites | 400 m² Construidos | Piscina con Cascada | Espacio Gourmet | A unos 500 m de la Playa",
+    summaryDescription: "En venta: casa de 400 m² construidos con 4 suites, piscina con cascada y espacio gourmet con parrilla, a unos 500 m de la Playa de Preá. Lista para vivir o para alquilar por temporada.",
+    about: [
+      "La Casa Aurora está en la Playa de Preá, a unos 500 m del mar, en una calle pavimentada y tranquila. Son 400 m² construidos, con ambientes amplios e integrados, techos altos y terminaciones en madera y porcelanato.",
+      "En la planta baja: sala con doble altura, entrepiso, toilette, comedor, cocina americana equipada (cocina, horno y campana) y tres suites con aire acondicionado. Arriba, la Suite Familia ocupa todo el piso: dormitorio con vestidor, baño con doble bacha, sala integrada con sofá cama y balcón.",
+      "El área externa tiene piscina con cascada, deck de madera, ducha y espacio gourmet con parrilla, bar y mesa para 8 personas, abierto a la piscina. Garaje cubierto dentro de la casa y lavadero completan la propiedad.",
+      "Hoy la casa ya funciona como alquiler de temporada para hasta 13 huéspedes. Preá es uno de los mejores spots de kitesurf del mundo, vecino del Parque Nacional de Jericoacoara, con demanda creciente de hospedaje."
+    ],
+    infra: [
+      "4 suites con aire acondicionado (3 en planta baja y la Suite Familia arriba)",
+      "400 m² construidos",
+      "Piscina con cascada y deck de madera",
+      "Espacio gourmet con parrilla, bar y mesa para 8 personas",
+      "Sala con doble altura y entrepiso",
+      "Cocina americana equipada",
+      "Toilette, lavadero y garaje cubierto",
+      "A unos 500 m de la playa, en calle pavimentada",
+      "Hoy recibe hasta 13 huéspedes en temporada"
+    ],
+    facilities: [
+      "4 Suites",
+      "400 m²",
+      "Piscina con Cascada",
+      "Espacio Gourmet",
+      "500 m de la Playa"
+    ],
+    priceTag: "Precio",
+    price: "R$ 3.000.000,00",
+    installments: "Consulte condiciones",
+    category: "venda"
   },
   {
     id: "piticcaia-lodge-pe-na-areia-prea",
