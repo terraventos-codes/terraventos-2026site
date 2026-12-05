@@ -4,6 +4,9 @@
   "functions": {
     "api/blog-page.js": {
       "includeFiles": "dist/index.html"
+    },
+    "api/blog-og.js": {
+      "includeFiles": "node_modules/@img/**"
     }
   },
   "redirects": [
