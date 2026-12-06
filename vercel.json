@@ -1,6 +1,14 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "functions": {
+    "api/blog-page.js": {
+      "includeFiles": "dist/index.html"
+    },
+    "api/blog-og.js": {
+      "includeFiles": "node_modules/@img/**"
+    }
+  },
   "redirects": [
     {
       "source": "/propriedade/terreno-50x50-matricula-prea(/?)",
@@ -44,6 +52,14 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/blog/:slug",
+      "destination": "/api/blog-page?slug=:slug&lang=pt"
+    },
+    {
+      "source": "/:lang(en|es)/blog/:slug",
+      "destination": "/api/blog-page?slug=:slug&lang=:lang"
+    },
     {
       "source": "/((?!assets|favicon\\.ico|api|bitupita|advogados|parceiros|founders|aboutme|llms\\.txt|robots\\.txt)[^.]*)",
       "destination": "/index.html"
