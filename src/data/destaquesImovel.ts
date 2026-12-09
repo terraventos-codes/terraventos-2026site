@@ -40,6 +40,8 @@ export const destaquesImovel: Record<string, DestaquesImovel> = {
   // Lançamentos
   'residencial-jacaranda-prea': { quartos: '3', suites: '3', banheiros: '4', areaConstruida: '130 m²' },
   'vila-cangalha-camocim-leo': { quartos: '1–3', areaTerreno: '400 m²' },
+  'vilarejo-barlavento-moreias-camocim': { quartos: '2', suites: '2', areaTerreno: 'a partir de 400 m²', areaConstruida: '140 m²' },
+  'morada-barlavento-lotes-moreias-camocim': { areaTerreno: '1.503 a 2.890 m²' },
 
   // Terrenos
   'terreno-1241m2-prea-rua-das-dunas': { areaTerreno: '1.241 m²' },
