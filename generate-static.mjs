@@ -19,17 +19,17 @@ const localeMeta = {
   pt: {
     code: 'pt_BR',
     homeTitle: 'Terra Ventos | Imóveis de Luxo e Investimentos no Ceará',
-    homeDesc: 'Curadoria exclusiva de imóveis de alto padrão e oportunidades de investimento no litoral cearense (Preá, Tatajuba, Bitupitá).',
+    homeDesc: 'A Terra Ventos é uma imobiliária de alto padrão com foco no litoral do Ceará. Atuamos nas regiões de Preá, Tatajuba, Barrinha e Bitupitá, oferecendo oportunidades únicas de investimento para brasileiros e estrangeiros em terrenos, lotes, casas de praia e projetos. Falamos Português, Inglês e Espanhol.',
   },
   en: {
     code: 'en_US',
     homeTitle: 'Terra Ventos | Luxury Real Estate and Investments in Ceará',
-    homeDesc: 'Exclusive curation of high-end properties and investment opportunities on the Ceará coast (Preá, Tatajuba, Bitupitá).',
+    homeDesc: 'Terra Ventos is a high-end real estate agency focused on the coast of Ceará, Brazil. We operate in Preá, Tatajuba, Barrinha and Bitupitá, offering unique investment opportunities for Brazilians and foreigners in land, lots, beach houses and projects. We speak Portuguese, English and Spanish.',
   },
   es: {
     code: 'es_ES',
     homeTitle: 'Terra Ventos | Inmuebles de Lujo e Inversiones en Ceará',
-    homeDesc: 'Curaduría exclusiva de propiedades de alto nivel y oportunidades de inversión en la costa de Ceará (Preá, Tatajuba, Bitupitá).',
+    homeDesc: 'Terra Ventos es una inmobiliaria de alto nivel enfocada en la costa de Ceará, Brasil. Actuamos en Preá, Tatajuba, Barrinha y Bitupitá, ofreciendo oportunidades únicas de inversión para brasileños y extranjeros en terrenos, lotes, casas de playa y proyectos. Hablamos portugués, inglés y español.',
   },
 };
 

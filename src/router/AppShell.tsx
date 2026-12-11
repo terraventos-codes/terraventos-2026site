@@ -159,8 +159,12 @@ export default function AppShell() {
     if (managesOwnSeo) return;
 
     const title = 'Terra Ventos | Imóveis de Luxo e Investimentos no Ceará';
-    const description =
-      'Curadoria exclusiva de imóveis de alto padrão e oportunidades de investimento no litoral cearense (Preá, Tatajuba, Bitupitá).';
+    const HOME_DESCRIPTIONS: Record<string, string> = {
+      pt: 'A Terra Ventos é uma imobiliária de alto padrão com foco no litoral do Ceará. Atuamos nas regiões de Preá, Tatajuba, Barrinha e Bitupitá, oferecendo oportunidades únicas de investimento para brasileiros e estrangeiros em terrenos, lotes, casas de praia e projetos. Falamos Português, Inglês e Espanhol.',
+      en: 'Terra Ventos is a high-end real estate agency focused on the coast of Ceará, Brazil. We operate in Preá, Tatajuba, Barrinha and Bitupitá, offering unique investment opportunities for Brazilians and foreigners in land, lots, beach houses and projects. We speak Portuguese, English and Spanish.',
+      es: 'Terra Ventos es una inmobiliaria de alto nivel enfocada en la costa de Ceará, Brasil. Actuamos en Preá, Tatajuba, Barrinha y Bitupitá, ofreciendo oportunidades únicas de inversión para brasileños y extranjeros en terrenos, lotes, casas de playa y proyectos. Hablamos portugués, inglés y español.',
+    };
+    const description = HOME_DESCRIPTIONS[lang] || HOME_DESCRIPTIONS.pt;
     const keywords = PAGE_KEYWORDS[cleanPath === '/propriedades' ? 'propriedades' : 'home'][lang as SeoLang] || PAGE_KEYWORDS.home.pt;
     const imageUrl = `${window.location.origin}${toOgImage('/banners/banners-01.webp')}`;
     const url = window.location.origin + displayLocation.pathname;
