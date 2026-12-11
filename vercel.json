@@ -10,6 +10,8 @@
     }
   },
   "redirects": [
+    { "source": "/propriedade/casa-praia-do-prea-5-suites-vlad-2", "destination": "/propriedade/casa-praia-do-prea-5-suites-vlad", "permanent": true },
+    { "source": "/:lang(en|es)/propriedade/casa-praia-do-prea-5-suites-vlad-2", "destination": "/:lang/propriedade/casa-praia-do-prea-5-suites-vlad", "permanent": true },
     {
       "source": "/propriedade/terreno-50x50-matricula-prea(/?)",
       "destination": "/propriedades",

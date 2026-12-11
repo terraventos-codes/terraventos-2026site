@@ -554,6 +554,7 @@ export const oportunidadesData: OportunidadeDetalhe[] = [
   {
     id: 'imovel-centro-praia',
     slug: 'imovel-centro-praia',
+    unlisted: true,
     title: 'VENDA',
     searchTitle: 'Imóvel no Centro - Praia',
     image: '/imoveis/imovel-centro-praia-01.webp',
@@ -713,6 +714,7 @@ export const oportunidadesData: OportunidadeDetalhe[] = [
   {
     id: 'imovel-duplex-vila-chapeu',
     slug: 'imovel-duplex-vila-chapeu',
+    unlisted: true,
     title: 'VENDA',
     searchTitle: 'Imóvel Duplex com 530m²',
     image: '/imoveis/imovel-duplex-vila-chapeu-01.webp',
@@ -1453,6 +1455,7 @@ export const oportunidadesData: OportunidadeDetalhe[] = [
   {
     id: 'casa-prea-5-suites-vlad-2',
     slug: 'casa-praia-do-prea-5-suites-vlad-2',
+    unlisted: true,
     title: 'VENDA',
     searchTitle: 'Casa 5 Suítes Praia do Preá',
     image: '/imoveis/casa-praia-do-prea-5-suites-vlad-2-01.webp',
