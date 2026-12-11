@@ -311,7 +311,6 @@ export default function AppShell() {
           </a>
           <a
             href={buildLocalizedPath(lang, '/ventoafavor')}
-            className="nav-comunidade-link"
             onClick={(e) => {
               e.preventDefault();
               // /ventoafavor é fullscreen (fora do AppShell) — leva consigo de onde veio

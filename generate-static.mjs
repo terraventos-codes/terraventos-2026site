@@ -202,7 +202,7 @@ function generatePage(targetPath, title, desc, img, url, langCode, langId, imgAl
       </main>
       <footer>
         <p>Terra Ventos | Imóveis de Luxo no Ceará</p>
-        <p>Contatos: +55 (85) 9 8557-2807 | info@terraventos.com.br</p>
+        <p>Contatos: +55 (85) 9 8557-2807 | WhatsApp</p>
         <p>Endereço: Rua Monsenhor Bruno, nº 1153, sala 608, Aldeota, Fortaleza - CE</p>
       </footer>
     </div>

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import './PaginaInstitucional.css';
+import ProtectedEmail from './ProtectedEmail';
 
 type PaginaInstitucionalProps = {
   pageType: 'quem-somos' | 'termos-e-condicoes' | 'politica-de-privacidade' | 'contato';
@@ -103,7 +104,7 @@ export default function PaginaInstitucional({ pageType, onBack }: PaginaInstituc
               <div className="inst-info-item">
                 <span className="inst-info-label">{t('institucional.contato.email')}</span>
                 <span className="inst-info-value">
-                  <a href="mailto:info@terraventos.com.br" className="inst-link">info@terraventos.com.br</a>
+                  <ProtectedEmail className="inst-link" />
                 </span>
               </div>
             </div>
