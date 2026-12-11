@@ -67,8 +67,8 @@ export default function handler(req, res) {
   // Se não houver slug, assumimos que é a Home Page
   if (!slug) {
     property = {
-      title: 'Terra Ventos | Imóveis de Luxo e Investimentos no Ceará',
-      description: 'Curadoria exclusiva de imóveis de alto padrão e oportunidades de investimento no litoral cearense (Preá, Tatajuba, Bitupitá).',
+      title: 'Terra Ventos | Imobiliária no Litoral do Ceará — Casas e Terrenos',
+      description: 'Imobiliária no litoral oeste do Ceará: casas de praia, terrenos e áreas frente mar no Preá, Barrinha, Tatajuba, Guriú, Guajiru, Icaraizinho, Curimãs e Bitupitá.',
       image: '/banners/2.png',
       url: baseUrl
     };

@@ -17,7 +17,7 @@ i18n
             shareSearchText: "Confira os imóveis que encontrei na Terra Ventos: "
           },
           seo: {
-            intro: "A Terra Ventos é uma curadoria exclusiva de imóveis de alto padrão no litoral do Ceará. Atuamos no Preá, Barrinha, Tatajuba, Guriú, Ilha do Guajiru, Icaraizinho e Curimãs, oferecendo oportunidades únicas de investimento em terrenos, casas de praia e projetos de ecoturismo de luxo. Com vento constante, infraestrutura em crescimento e valorização comprovada, o Ceará é hoje um dos destinos mais promissores para investidores do Brasil e do exterior."
+            intro: "A Terra Ventos é uma imobiliária especializada no litoral oeste do Ceará, de Icaraizinho a Bitupitá. Vendemos casas de praia, terrenos e áreas frente mar em Icaraizinho, Ilha do Guajiru, Barrinha, Preá, Tatajuba, Guriú, Curimãs e Bitupitá, com assessoria completa da busca à escritura: análise de documentação, due diligence e negociação. Vento constante, praias preservadas e infraestrutura em crescimento fazem da região uma das mais procuradas por compradores do Brasil e do exterior."
           },
           nav: {
             inicio: "Início",
@@ -79,7 +79,7 @@ i18n
             ordenarAsc: "Menor preço primeiro",
             ordenarDesc: "Maior preço primeiro",
             shareText: "Confira os imóveis disponíveis em ",
-            heroTag: "Curadoria exclusiva",
+            heroTag: "Imobiliária no litoral do Ceará",
             ctaVerImoveis: "Ver imóveis disponíveis",
             ctaWhatsapp: "Falar no WhatsApp",
             countLabel_one: "{{count}} imóvel disponível",
@@ -152,7 +152,7 @@ i18n
             badge: "Diferenciais da Terra Ventos",
             title: "ASSESSORIA COMPLETA<br/>DO INICIO AO FIM",
             items: {
-              "1": { title: "Curadoria Early Stage", text: "Identificação de ativos com alto potencial de valorização antes da exposição ao mercado aberto." },
+              "1": { title: "Seleção Early Stage", text: "Identificação de ativos com alto potencial de valorização antes da exposição ao mercado aberto." },
               "2": { title: "Networking", text: "Acesso a uma rede seleta de investidores e atletas dos esportes de vento." },
               "3": { title: "Atendimento Concierge", text: "Assessoria personalizada em todas as etapas, garantindo uma jornada de investimento fluida e sofisticada." },
               "4": { title: "Valorização Real", text: "Histórico comprovado de rentabilidade nas regiões com maior crescimento do litoral cearense." },
@@ -177,7 +177,7 @@ i18n
           form: {
             badge: "Receba as novidades",
             title: "VENTO SOPRA PRIMEIRO PARA<br />QUEM ESTA CONECTADO.",
-            subtitle: "Junte-se à nossa lista prioritária e receba curadoria de terrenos early stage, dados de valorização do litoral cearense e oportunidades que não chegam ao mercado aberto.",
+            subtitle: "Junte-se à nossa lista prioritária e receba em primeira mão terrenos e casas antes de chegarem ao mercado aberto, além de dados de valorização do litoral cearense.",
             fields: { first: "Nome", last: "Sobrenome", email: "E-mail", phone: "Telefone" },
             message: "Como podemos ajudar?",
             submit: "Enviar Mensagem",
@@ -194,17 +194,17 @@ i18n
           institucional: {
             quemSomos: {
               title: "QUEM SOMOS",
-              subtitle: "Curadoria de imóveis de luxo e investimentos estratégicos no litoral do Ceará.",
-              p1: "A Terra Ventos é especialista em curadoria de imóveis de alto padrão e oportunidades exclusivas de investimento no litoral do Ceará, com foco principal nos destinos do Preá, Tatajuba e Bitupitá.",
+              subtitle: "Imobiliária de casas de praia, terrenos e áreas frente mar no litoral oeste do Ceará.",
+              p1: "A Terra Ventos é uma imobiliária especializada em imóveis de alto padrão e oportunidades de investimento no litoral oeste do Ceará: Icaraizinho, Ilha do Guajiru, Barrinha, Preá, Tatajuba, Guriú, Curimãs e Bitupitá.",
               p2: "Nossa missão é conectar pessoas apaixonadas pelo estilo de vida à beira-mar e investidores com visão de futuro a ativos imobiliários altamente valorizados. Combinamos a essência rústica local com os mais altos padrões de design internacional.",
-              p3: "Com mais de 10 anos de experiência imobiliária no Ceará, oferecemos assessoria completa em todas as etapas: desde a curadoria inicial (early stage) e due diligence jurídico rigoroso até a auditoria fundiária, proporcionando total segurança patrimonial e valorização real.",
+              p3: "Com mais de 10 anos de experiência imobiliária no Ceará, oferecemos assessoria completa em todas as etapas: da seleção do imóvel e due diligence jurídico rigoroso até a auditoria fundiária e a escritura, com segurança patrimonial e transparência.",
               p4: "Seja para moradia, temporada no maior spot de kitesurf do mundo ou rentabilidade sustentável, a Terra Ventos é o seu porto seguro no litoral oeste cearense."
             },
             termos: {
               title: "TERMOS E CONDIÇÕES DE USO",
               subtitle: "Regras e diretrizes para navegação e serviços da Terra Ventos.",
               p1: "Estes termos regulam o uso do site e dos serviços fornecidos pela TERRAVENTOS EMPREENDIMENTOS E PARTICIPACOES LTDA, sob o CNPJ 60.726.249/0001-00. Ao navegar por este site, você declara estar ciente e concordar com os termos aqui dispostos.",
-              p2: "A Terra Ventos atua na curadoria e intermediação de ativos imobiliários, divulgação de oportunidades de investimento e hospedagens de temporada. As informações sobre valores, áreas e disponibilidade dos imóveis podem ser modificadas sem aviso prévio e devem ser confirmadas formalmente com nossos consultores.",
+              p2: "A Terra Ventos atua na intermediação imobiliária (compra e venda), na divulgação de oportunidades de investimento e em hospedagens de temporada. As informações sobre valores, áreas e disponibilidade dos imóveis podem ser modificadas sem aviso prévio e devem ser confirmadas formalmente com nossos consultores.",
               p3: "O conteúdo deste site, incluindo fotos, vídeos, textos e marcas, é de propriedade exclusiva ou licenciado pela Terra Ventos. Qualquer reprodução não autorizada sem citação prévia da fonte é estritamente proibida.",
               p4: "A empresa não garante que as informações contidas no site estejam livres de imprecisões técnicas e não se responsabiliza por perdas e danos decorrentes de decisões tomadas com base exclusiva em materiais publicitários genéricos."
             },
@@ -228,11 +228,11 @@ i18n
           },
           blog: {
             badge: "Insights & Mercado",
-            title: "ACOMPANHE NOSSA<br />CURADORIA NO BLOG",
+            title: "ACOMPANHE<br />NOSSO BLOG",
             readMore: "Leia mais",
             viewAll: "Ver todos os artigos",
             pageTitle: "Blog",
-            pageDescription: "Curadoria de artigos sobre investimento imobiliário e o litoral do Ceará.",
+            pageDescription: "Artigos sobre investimento imobiliário e o litoral do Ceará.",
             empty: "Ainda não há posts publicados.",
             loading: "Carregando…",
             publishedOn: "Publicado em",
@@ -280,7 +280,7 @@ i18n
             shareSearchText: "Check out the properties I found on Terra Ventos: "
           },
           seo: {
-            intro: "Terra Ventos is an exclusive curation of high-end properties on the coast of Ceará. We operate in Preá, Barrinha, Tatajuba, Guriú, Guajiru Island, Icaraizinho and Curimãs, offering unique investment opportunities in land, beach houses, and luxury ecotourism projects. With constant wind, growing infrastructure, and proven appreciation, Ceará is today one of the most promising destinations for investors from Brazil and abroad."
+            intro: "Terra Ventos is a real estate agency specialized in the west coast of Ceará, Brazil, from Icaraizinho to Bitupitá. We sell beach houses, land and beachfront plots in Icaraizinho, Guajiru Island, Barrinha, Preá, Tatajuba, Guriú, Curimãs and Bitupitá, with full support from search to deed: title review, due diligence and negotiation. Constant wind, unspoiled beaches and growing infrastructure make the region one of the most sought-after by buyers from Brazil and abroad."
           },
           nav: { inicio: "Home", propriedades: "Properties", oportunidades: "Opportunities", projetos: "Projects", estudo: "Market Research", regioes: "Regions", contato: "Contact Us", whatsappCta: "Chat on WhatsApp", whatsappMensagem: "Hi! I found Terra Ventos on your website and would like to know more about your properties.", quemSomos: "About Us", termos: "Terms & Conditions", privacidade: "Privacy Policy", contato_dedicado: "Contact", comunidade: "Community" },
           hero: {
@@ -310,7 +310,7 @@ i18n
             ordenarAsc: "Lowest price first",
             ordenarDesc: "Highest price first",
             shareText: "Check out the available properties in ",
-            heroTag: "Exclusive curation",
+            heroTag: "Real estate on the Ceará coast",
             ctaVerImoveis: "View available properties",
             ctaWhatsapp: "Chat on WhatsApp",
             countLabel_one: "{{count}} property available",
@@ -381,7 +381,7 @@ i18n
             badge: "Terra Ventos Differentials",
             title: "COMPLETE ADVISORY<br/>FROM START TO FINISH",
             items: {
-              "1": { title: "Early Stage Curation", text: "Identification of assets with high appreciation potential before exposure to the open market." },
+              "1": { title: "Early Stage Sourcing", text: "Identification of assets with high appreciation potential before exposure to the open market." },
               "2": { title: "Networking", text: "Access to a select network of investors and wind sports athletes." },
               "3": { title: "Concierge Service", text: "Personalized advice at all stages, ensuring a smooth and sophisticated investment journey." },
               "4": { title: "Real Appreciation", text: "Proven track record of profitability in the regions with the highest growth on the Ceará coast." },
@@ -406,7 +406,7 @@ i18n
           form: {
             badge: "Receive News",
             title: "THE WIND BLOWS FIRST FOR<br />THOSE WHO ARE CONNECTED.",
-            subtitle: "Join our priority list and receive early-stage land curation, appreciation data from the Ceará coast, and opportunities that don't reach the open market.",
+            subtitle: "Join our priority list and be the first to hear about land and houses before they reach the open market, plus appreciation data from the Ceará coast.",
             fields: { first: "First Name", last: "Last Name", email: "Email", phone: "Phone" },
             message: "How can we help you?",
             submit: "Send Message",
@@ -423,17 +423,17 @@ i18n
           institucional: {
             quemSomos: {
               title: "ABOUT US",
-              subtitle: "Curating luxury properties and strategic investments on the Ceará coast.",
-              p1: "Terra Ventos specializes in high-end real estate curation and exclusive investment opportunities along the Ceará coast, focusing on Preá, Tatajuba, and Bitupitá.",
+              subtitle: "Real estate agency for beach houses, land and beachfront plots on the west coast of Ceará.",
+              p1: "Terra Ventos is a real estate agency specialized in high-end properties and investment opportunities on the west coast of Ceará: Icaraizinho, Guajiru Island, Barrinha, Preá, Tatajuba, Guriú, Curimãs and Bitupitá.",
               p2: "Our mission is to connect beachfront lifestyle enthusiasts and forward-thinking investors with high-appreciating real estate assets, merging local rustic charm with international design standards.",
-              p3: "With over 10 years of real estate experience in Ceará, we provide full advisory across all stages: from early-stage curation and rigorous legal due diligence to land auditing, ensuring asset safety and strong growth.",
+              p3: "With over 10 years of real estate experience in Ceará, we provide full support at every stage: from property selection and rigorous legal due diligence to land title review and the deed, with asset security and transparency.",
               p4: "Whether you are looking for a beach home, a seasonal stay in the world's best kitesurfing spot, or sustainable appreciation, Terra Ventos is your trusted partner on Ceará's west coast."
             },
             termos: {
               title: "TERMS AND CONDITIONS",
               subtitle: "Rules and guidelines for browsing and using Terra Ventos services.",
               p1: "These terms regulate the use of this website and services provided by TERRAVENTOS EMPREENDIMENTOS E PARTICIPACOES LTDA, registered under CNPJ 60.726.249/0001-00. By browsing this site, you agree to comply with these terms.",
-              p2: "Terra Ventos operates in the curation and brokerage of real estate assets, investment opportunities, and seasonal vacation rentals. Price, area, and availability information are subject to change and must be verified with our consultants.",
+              p2: "Terra Ventos operates in real estate brokerage (sales and purchases), investment opportunities and seasonal vacation rentals. Price, area, and availability information are subject to change and must be verified with our consultants.",
               p3: "The contents of this website, including photographs, videos, copy, and logos, are the sole property of or licensed by Terra Ventos. Any unauthorized copy or usage is strictly prohibited.",
               p4: "We do not warrant that all site content is free of errors, and we accept no liability for losses or damages arising from decisions based solely on general promotional materials."
             },
@@ -457,11 +457,11 @@ i18n
           },
           blog: {
             badge: "Insights & Market",
-            title: "FOLLOW OUR<br />CURATION ON THE BLOG",
+            title: "FOLLOW<br />OUR BLOG",
             readMore: "Read more",
             viewAll: "View all articles",
             pageTitle: "Blog",
-            pageDescription: "Curated articles on real estate investment and the Ceará coast.",
+            pageDescription: "Articles on real estate investment and the Ceará coast.",
             empty: "No posts published yet.",
             loading: "Loading…",
             publishedOn: "Published on",
@@ -509,7 +509,7 @@ i18n
             shareSearchText: "Mira los inmuebles que encontré en Terra Ventos: "
           },
           seo: {
-            intro: "Terra Ventos es una curaduría exclusiva de propiedades de alto nivel en la costa de Ceará. Operamos en Preá, Barrinha, Tatajuba, Guriú, Isla de Guajiru, Icaraizinho y Curimãs, ofreciendo oportunidades únicas de inversión en terrenos, casas de playa y proyectos de ecoturismo de lujo. Con viento constante, infraestructura en crecimiento y valorización comprobada, Ceará es hoy uno de los destinos más prometedores para inversores de Brasil y del exterior."
+            intro: "Terra Ventos es una inmobiliaria especializada en la costa oeste de Ceará, Brasil, de Icaraizinho a Bitupitá. Vendemos casas de playa, terrenos y áreas frente al mar en Icaraizinho, Isla de Guajiru, Barrinha, Preá, Tatajuba, Guriú, Curimãs y Bitupitá, con asesoría completa desde la búsqueda hasta la escritura: revisión de documentos, due diligence y negociación. Viento constante, playas preservadas e infraestructura en crecimiento hacen de la región una de las más buscadas por compradores de Brasil y del exterior."
           },
           nav: { inicio: "Inicio", propriedades: "Propiedades", oportunidades: "Oportunidades", projetos: "Proyectos", estudo: "Estudio de Mercado", regioes: "Regiones", contato: "Contáctenos", whatsappCta: "Hablar por WhatsApp", whatsappMensagem: "¡Hola! Vi el sitio de Terra Ventos y me gustaría saber más sobre los inmuebles.", quemSomos: "Quiénes Somos", termos: "Términos y Condiciones", privacidade: "Política de Privacidad", contato_dedicado: "Contacto", comunidade: "Comunidad" },
           hero: {
@@ -549,7 +549,7 @@ i18n
             ordenarAsc: "Menor precio primero",
             ordenarDesc: "Mayor precio primero",
             shareText: "Mira los inmuebles disponibles en ",
-            heroTag: "Curaduría exclusiva",
+            heroTag: "Inmobiliaria en la costa de Ceará",
             ctaVerImoveis: "Ver inmuebles disponibles",
             ctaWhatsapp: "Hablar por WhatsApp",
             countLabel_one: "{{count}} inmueble disponible",
@@ -620,7 +620,7 @@ i18n
             badge: "Diferenciales de Terra Ventos",
             title: "ASESORÍA COMPLETA<br/>DE PRINCIPIO A FIN",
             items: {
-              "1": { title: "Curaduría Temprana", text: "Identificación de activos con alto potencial de apreciación antes de la exposición al mercado abierto." },
+              "1": { title: "Selección Temprana", text: "Identificación de activos con alto potencial de apreciación antes de la exposición al mercado abierto." },
               "2": { title: "Networking", text: "Acceso a una selecta red de inversores y atletas de deportes de viento." },
               "3": { title: "Atención Concierge", text: "Asesoramiento personalizado en todas las etapas, garantizando un viaje de inversión fluido y sofisticado." },
               "4": { title: "Apreciación Real", text: "Historial comprobado de rentabilidad en las regiones de mayor crecimiento en la costa de Ceará." },
@@ -645,7 +645,7 @@ i18n
           form: {
             badge: "Recibe Novedades",
             title: "EL VIENTO SOPLA PRIMERO PARA<br />LOS QUE ESTÁN CONECTADOS.",
-            subtitle: "Únase a nuestra lista de prioridad y reciba curaduría de tierras temprano, datos de apreciación de la costa de Ceará y oportunidades que no llegan al mercado abierto.",
+            subtitle: "Únase a nuestra lista prioritaria y reciba en primera mano terrenos y casas antes de que lleguen al mercado abierto, además de datos de valorización de la costa de Ceará.",
             fields: { first: "Nombre", last: "Apellido", email: "Correo", phone: "Teléfono" },
             message: "¿En qué te podemos ayudar?",
             submit: "Enviar Mensaje",
@@ -662,17 +662,17 @@ i18n
           institucional: {
             quemSomos: {
               title: "QUIÉNES SOMOS",
-              subtitle: "Curaduría de propiedades de lujo e inversiones estratégicas en la costa de Ceará.",
-              p1: "Terra Ventos se especializa en la curaduría de bienes raíces de alto nivel y oportunidades exclusivas de inversión en el litoral de Ceará, con enfoque en Preá, Tatajuba y Bitupitá.",
+              subtitle: "Inmobiliaria de casas de playa, terrenos y áreas frente al mar en la costa oeste de Ceará.",
+              p1: "Terra Ventos es una inmobiliaria especializada en propiedades de alto nivel y oportunidades de inversión en la costa oeste de Ceará: Icaraizinho, Isla de Guajiru, Barrinha, Preá, Tatajuba, Guriú, Curimãs y Bitupitá.",
               p2: "Nuestra misión es conectar a los entusiastas del estilo de vida frente al mar y a los inversores visionarios con activos inmobiliarios de alta valorización, uniendo la esencia rústica local con estándares internacionales de diseño.",
-              p3: "Con más de 10 años de experiencia inmobiliaria en Ceará, brindamos asesoría integral en todas las etapas: desde la curaduría inicial y una debida diligencia legal rigurosa hasta la auditoría de tierras, garantizando la seguridad del patrimonio y rentabilidades reales.",
+              p3: "Con más de 10 años de experiencia inmobiliaria en Ceará, brindamos asesoría integral en todas las etapas: desde la selección del inmueble y una debida diligencia legal rigurosa hasta la auditoría de tierras y la escritura, con seguridad patrimonial y transparencia.",
               p4: "Ya sea para residencia, alquiler vacacional en la mejor zona de kitesurf del mundo o rentabilidad sostenible, Terra Ventos es su socio de confianza en la costa oeste de Ceará."
             },
             termos: {
               title: "TÉRMINOS Y CONDICIONES",
               subtitle: "Reglas y directrices para la navegación y servicios de Terra Ventos.",
               p1: "Estos términos regulan el uso del sitio web y los servicios de TERRAVENTOS EMPREENDIMENTOS E PARTICIPACOES LTDA (CNPJ 60.726.249/0001-00). Al navegar en este sitio, usted acepta cumplir con estos términos.",
-              p2: "Terra Ventos actúa en la curaduría e intermediación de activos inmobiliarios, promoción de inversiones y alquileres vacacionales. La información de precios, áreas y disponibilidad está sujeta a cambios y debe ser verificada con nuestros asesores.",
+              p2: "Terra Ventos actúa en la intermediación inmobiliaria (compra y venta), la promoción de inversiones y alquileres vacacionales. La información de precios, áreas y disponibilidad está sujeta a cambios y debe ser verificada con nuestros asesores.",
               p3: "El contenido de este sitio (fotos, videos, textos y marcas) es propiedad exclusiva o licenciado por Terra Ventos. Queda prohibida la reproducción no autorizada.",
               p4: "La empresa no garantiza la ausencia total de errores técnicos en el sitio y no se responsabiliza por decisiones de inversión basadas exclusivamente en contenidos de divulgación general."
             },
@@ -696,11 +696,11 @@ i18n
           },
           blog: {
             badge: "Insights y Mercado",
-            title: "SIGA NUESTRA<br />CURADURÍA EN EL BLOG",
+            title: "SIGA<br />NUESTRO BLOG",
             readMore: "Leer más",
             viewAll: "Ver todos los artículos",
             pageTitle: "Blog",
-            pageDescription: "Curaduría de artículos sobre inversión inmobiliaria y el litoral de Ceará.",
+            pageDescription: "Artículos sobre inversión inmobiliaria y el litoral de Ceará.",
             empty: "Aún no hay posts publicados.",
             loading: "Cargando…",
             publishedOn: "Publicado el",

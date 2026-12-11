@@ -18,18 +18,18 @@ const baseUrl = 'https://www.terraventos.com';
 const localeMeta = {
   pt: {
     code: 'pt_BR',
-    homeTitle: 'Terra Ventos | Imóveis de Luxo e Investimentos no Ceará',
-    homeDesc: 'A Terra Ventos é uma imobiliária de alto padrão com foco no litoral do Ceará. Atuamos nas regiões de Preá, Tatajuba, Barrinha e Bitupitá, oferecendo oportunidades únicas de investimento para brasileiros e estrangeiros em terrenos, lotes, casas de praia e projetos. Falamos Português, Inglês e Espanhol.',
+    homeTitle: 'Terra Ventos | Imobiliária no Litoral do Ceará — Casas e Terrenos',
+    homeDesc: 'Imobiliária no litoral oeste do Ceará: casas de praia, terrenos e áreas frente mar no Preá, Barrinha, Tatajuba, Guriú, Guajiru, Icaraizinho, Curimãs e Bitupitá.',
   },
   en: {
     code: 'en_US',
-    homeTitle: 'Terra Ventos | Luxury Real Estate and Investments in Ceará',
-    homeDesc: 'Terra Ventos is a high-end real estate agency focused on the coast of Ceará, Brazil. We operate in Preá, Tatajuba, Barrinha and Bitupitá, offering unique investment opportunities for Brazilians and foreigners in land, lots, beach houses and projects. We speak Portuguese, English and Spanish.',
+    homeTitle: 'Terra Ventos | Real Estate Agency on the Ceará Coast, Brazil',
+    homeDesc: 'Real estate agency on Ceará\'s west coast, Brazil: beach houses, land and beachfront plots in Preá, Barrinha, Tatajuba, Guriú, Guajiru, Icaraizinho, Curimãs and Bitupitá.',
   },
   es: {
     code: 'es_ES',
-    homeTitle: 'Terra Ventos | Inmuebles de Lujo e Inversiones en Ceará',
-    homeDesc: 'Terra Ventos es una inmobiliaria de alto nivel enfocada en la costa de Ceará, Brasil. Actuamos en Preá, Tatajuba, Barrinha y Bitupitá, ofreciendo oportunidades únicas de inversión para brasileños y extranjeros en terrenos, lotes, casas de playa y proyectos. Hablamos portugués, inglés y español.',
+    homeTitle: 'Terra Ventos | Inmobiliaria en la Costa de Ceará, Brasil',
+    homeDesc: 'Inmobiliaria en la costa oeste de Ceará, Brasil: casas de playa, terrenos y áreas frente al mar en Preá, Barrinha, Tatajuba, Guriú, Guajiru, Icaraizinho, Curimãs y Bitupitá.',
   },
 };
 
@@ -69,6 +69,25 @@ if (!fs.existsSync(templatePath)) {
 
 const template = fs.readFileSync(templatePath, 'utf8');
 
+const LIST_LABEL = { pt: 'Imóveis à venda', en: 'Properties for sale', es: 'Inmuebles en venta' };
+
+/** "R$ 3.000.000,00" / "R$ 3,000,000" / "R$ 1,8 mi" → número (ou null se não der para ler). */
+function parsePrice(raw) {
+  if (!raw) return null;
+  const text = String(raw).toLowerCase();
+  const mi = text.match(/([\d.,]+)\s*(mi|milh)/);
+  if (mi) {
+    const n = Number(mi[1].replace(/\./g, '').replace(',', '.'));
+    return Number.isFinite(n) ? Math.round(n * 1_000_000) : null;
+  }
+  const digits = text.match(/[\d.,]+/g);
+  if (!digits) return null;
+  const longest = digits.sort((a, b) => b.length - a.length)[0];
+  const cleaned = longest.replace(/[.,]\d{2}$/, '').replace(/[.,]/g, '');
+  const n = Number(cleaned);
+  return Number.isFinite(n) && n >= 10000 ? n : null;
+}
+
 const SECTION_LABELS = {
   pt: { details: 'Detalhes do Imóvel', infra: 'Infraestrutura', facilities: 'Facilidades' },
   en: { details: 'Property Details', infra: 'Infrastructure', facilities: 'Facilities' },
@@ -84,6 +103,10 @@ function generatePage(targetPath, title, desc, img, url, langCode, langId, imgAl
   const socialImg = toOgImage(img);
   const fullImageUrl = socialImg.startsWith('http') ? socialImg : `${baseUrl}${socialImg}`;
   const displayTitle = title.includes('Terra Ventos') ? title : `${title} | Terra Ventos`;
+  // Meta description com no máximo ~160 caracteres (o Google corta o resto); o texto
+  // completo continua no corpo da página.
+  const fullDesc = desc;
+  desc = desc.length > 160 ? `${desc.slice(0, 157).replace(/\s+\S*$/, '')}…` : desc;
   const imageAltText = imgAlt || displayTitle;
 
   // Basico
@@ -136,6 +159,60 @@ function generatePage(targetPath, title, desc, img, url, langCode, langId, imgAl
     html = html.replace(/<meta property="og:image:alt" content=".*?" ?\/?>/g, `<meta property="og:image:alt" content="${imageAltText}" />`);
   }
 
+  // Dados estruturados do imóvel (Google e assistentes de IA): anúncio + oferta + trilha.
+  if (property && !property.unlisted) {
+    const numericPrice = parsePrice(property.price);
+    const listingName = title.replace(/\s*\|\s*Terra Ventos$/, '');
+    const listing = {
+      '@context': 'https://schema.org',
+      '@type': 'RealEstateListing',
+      name: listingName,
+      description: desc,
+      url,
+      image: fullImageUrl,
+      inLanguage: langId,
+      provider: { '@id': `${baseUrl}/#organization` },
+      about: {
+        '@type': 'Place',
+        name: listingName,
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: property.location || undefined,
+          addressRegion: 'CE',
+          addressCountry: 'BR',
+        },
+      },
+      ...(numericPrice
+        ? {
+            offers: {
+              '@type': 'Offer',
+              price: numericPrice,
+              priceCurrency: 'BRL',
+              availability: 'https://schema.org/InStock',
+              seller: { '@id': `${baseUrl}/#organization` },
+            },
+          }
+        : {}),
+    };
+    const homeUrl = langId === 'pt' ? `${baseUrl}/` : `${baseUrl}/${langId}/`;
+    const breadcrumb = {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Terra Ventos', item: homeUrl },
+        { '@type': 'ListItem', position: 2, name: LIST_LABEL[langId] || LIST_LABEL.pt, item: `${homeUrl}propriedades`.replace(/\/\/propriedades$/, '/propriedades') },
+        { '@type': 'ListItem', position: 3, name: listingName, item: url },
+      ],
+    };
+    const ld = (obj) => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`;
+    html = html.replace('</head>', `${ld(listing)}\n${ld(breadcrumb)}\n</head>`);
+  }
+
+  // Imóveis "unlisted" (vendidos/retirados) continuam acessíveis por link, mas fora do Google.
+  if (property && property.unlisted) {
+    html = html.replace('</head>', '<meta name="robots" content="noindex, follow" />\n</head>');
+  }
+
   // Injetar script para forçar o idioma no React (através do localStorage)
   const langScript = `<script>localStorage.setItem('i18nextLng', '${langId}');</script>`;
   html = html.replace('</head>', `${langScript}\n</head>`);
@@ -176,27 +253,30 @@ function generatePage(targetPath, title, desc, img, url, langCode, langId, imgAl
       <header>
         <img src="${baseUrl}/logo.avif" alt="Terra Ventos" />
         <nav>
-          <a href="${baseUrl}/">Início</a>
-          <a href="${baseUrl}/propriedades">Oportunidades</a>
+          <a href="${baseUrl}/">Terra Ventos</a>
+          <a href="${baseUrl}/propriedades">Imóveis à venda</a>
+          <a href="${baseUrl}/quem-somos">Quem somos</a>
+          <a href="${baseUrl}/contato">Contato</a>
         </nav>
       </header>
       <main>
         <h1>${displayTitle}</h1>
-        <p>${desc}</p>
+        <p>${fullDesc}</p>
         <img src="${fullImageUrl}" alt="${displayTitle}" />
         ${propertySection}
         <section>
           <h2>Sobre a Terra Ventos</h2>
-          <p>A Terra Ventos é especialista em curadoria de imóveis de luxo e investimentos exclusivos no litoral do Ceará. Com foco em destinos de alto padrão como Preá, Tatajuba e Bitupitá, oferecemos oportunidades únicas para quem busca sofisticação, conforto e rentabilidade no paraíso do kitesurf.</p>
-          <p>Nossa assessoria completa garante segurança jurídica e as melhores taxas de valorização para investidores nacionais e internacionais. Explore nossas casas de design, terrenos pé na areia e projetos exclusivos integrados à natureza.</p>
+          <p>A Terra Ventos é uma imobiliária (${CRECI}) especializada no litoral oeste do Ceará, de Icaraizinho a Bitupitá. Vendemos casas de praia, terrenos e áreas frente mar, com assessoria completa da busca à escritura: análise de documentação, due diligence e negociação. Atendemos em português, inglês e espanhol.</p>
         </section>
 
         <section>
-          <h2>Destinos em Destaque</h2>
+          <h2>Regiões de atuação</h2>
           <ul>
-            <li><strong>Preá:</strong> O epicentro do luxo rústico e do kitesurf mundial.</li>
-            <li><strong>Tatajuba:</strong> Beleza intocada e valorização acelerada.</li>
-            <li><strong>Bitupitá:</strong> A nova fronteira do investimento pé na areia.</li>
+            <li><a href="${baseUrl}/prea"><strong>Preá</strong></a> — vizinha de Jericoacoara, o maior spot de kitesurf do Ceará.</li>
+            <li><strong>Barrinha</strong> (Acaraú) — praias extensas e terrenos com matrícula.</li>
+            <li><a href="${baseUrl}/tatajuba"><strong>Tatajuba</strong></a> e <strong>Guriú</strong> (Camocim) — dunas, lagoas e natureza preservada.</li>
+            <li><strong>Ilha do Guajiru</strong> (Itarema) e <strong>Icaraizinho</strong> (Amontada) — vilas de pescadores e vento constante.</li>
+            <li><strong>Curimãs</strong> e <a href="${baseUrl}/bitupita"><strong>Bitupitá</strong></a> (Barroquinha) — o extremo oeste do Ceará, na divisa com o Piauí.</li>
           </ul>
         </section>
       </main>
@@ -226,9 +306,9 @@ const staticPages = [
       es: 'Quiénes Somos | Terra Ventos'
     },
     descriptions: {
-      pt: 'Curadoria de imóveis de luxo e investimentos estratégicos no litoral do Ceará.',
-      en: 'Curating luxury properties and strategic investments on the Ceará coast.',
-      es: 'Curaduría de propiedades de lujo e inversiones estratégicas en la costa de Ceará.'
+      pt: 'Imobiliária de casas de praia, terrenos e áreas frente mar no litoral oeste do Ceará, com assessoria completa da busca à escritura.',
+      en: 'Real estate agency for beach houses, land and beachfront plots on Ceará\'s west coast, with full support from search to deed.',
+      es: 'Inmobiliaria de casas de playa, terrenos y áreas frente al mar en la costa oeste de Ceará, con asesoría completa hasta la escritura.'
     }
   },
   {
@@ -374,15 +454,16 @@ Object.entries(locales).forEach(([langId, data]) => {
   // Listagem de Propriedades (Oportunidades)
   const listPath = path.resolve(distPath, langId === 'pt' ? '' : langId, 'propriedades', 'index.html');
   const listTitle = langId === 'pt'
-    ? 'Imóveis de Luxo no Ceará — Todas as Propriedades | Terra Ventos'
+    ? 'Imóveis à Venda no Litoral do Ceará — Casas, Terrenos e Frente Mar | Terra Ventos'
     : langId === 'en'
-      ? 'Luxury Real Estate in Ceará — All Properties | Terra Ventos'
-      : 'Inmuebles de Lujo en Ceará — Todas las Propiedades | Terra Ventos';
+      ? 'Properties for Sale on the Ceará Coast — Houses, Land, Beachfront | Terra Ventos'
+      : 'Inmuebles en Venta en la Costa de Ceará — Casas, Terrenos, Frente al Mar | Terra Ventos';
+  const listedCount = data.properties.filter((p) => !p.unlisted).length;
   const listDesc = langId === 'pt'
-    ? 'Explore 9+ imóveis exclusivos à beira-mar no litoral do Ceará. Terrenos, casas e projetos de alto padrão em Preá, Tatajuba e Bitupitá. Curadoria Terra Ventos.'
+    ? `${listedCount} imóveis à venda no litoral oeste do Ceará: casas de praia, terrenos e áreas frente mar no Preá, Barrinha, Tatajuba, Guriú, Guajiru e região.`
     : langId === 'en'
-      ? 'Browse 9+ exclusive beachfront properties on the Ceará coast. High-end land, houses, and projects in Preá, Tatajuba and Bitupitá. Terra Ventos curation.'
-      : 'Explora 9+ propiedades exclusivas frente al mar en la costa de Ceará. Terrenos, casas y proyectos de alto nivel en Preá, Tatajuba y Bitupitá.';
+      ? `${listedCount} properties for sale on Ceará's west coast, Brazil: beach houses, land and beachfront plots in Preá, Barrinha, Tatajuba, Guriú, Guajiru and more.`
+      : `${listedCount} inmuebles en venta en la costa oeste de Ceará, Brasil: casas de playa, terrenos y áreas frente al mar en Preá, Barrinha, Tatajuba, Guriú, Guajiru y más.`;
   const listImgAlt = langId === 'pt'
     ? 'Imóveis de Luxo no Ceará — Terra Ventos'
     : langId === 'en'
@@ -459,6 +540,45 @@ standalonePages.forEach(({ loc, priority }) => {
 });
 
 sitemap += `\n</urlset>`;
+
+// llms.txt — resumo para assistentes de IA (ChatGPT, Claude, Perplexity, Gemini),
+// gerado a cada build com os imóveis publicados no momento.
+{
+  const pt = locales.pt.properties.filter((p) => !p.unlisted);
+  const lines = pt.map((p) => {
+    const price = p.price ? ` — ${p.priceTag ? `${p.priceTag} ` : ''}${p.price}` : '';
+    return `- [${p.title}](${baseUrl}/propriedade/${p.slug}): ${p.location || ''}${price}`;
+  });
+  const llms = `# Terra Ventos
+> Imobiliária (${CRECI}) no litoral oeste do Ceará, Brasil — casas de praia, terrenos e áreas frente mar, de Icaraizinho a Bitupitá. Real estate agency on Ceará's west coast, Brazil. Atendimento em português, inglês e espanhol.
+
+## Sobre / About
+A Terra Ventos é uma imobiliária especializada no litoral oeste do Ceará. Vende casas de praia, terrenos e áreas frente mar, com assessoria completa da busca à escritura: análise de documentação, due diligence e negociação. Atende compradores do Brasil e do exterior.
+Terra Ventos is a real estate agency on the west coast of Ceará, Brazil (near Jericoacoara, the kitesurf coast). It sells beach houses, land and beachfront plots, with full support from search to deed: title review, due diligence and negotiation.
+
+## Regiões de atuação / Regions
+Icaraizinho (Amontada), Ilha do Guajiru (Itarema), Barrinha (Acaraú), Preá (Cruz, vizinha de Jericoacoara), Tatajuba e Guriú (Camocim), Curimãs e Bitupitá (Barroquinha).
+
+## Imóveis à venda agora / Properties for sale (${pt.length})
+${lines.join('\n')}
+
+Lista completa e filtros: ${baseUrl}/propriedades (EN: ${baseUrl}/en/propriedades · ES: ${baseUrl}/es/propriedades)
+Preços e disponibilidade podem mudar; confirme com a Terra Ventos.
+
+## Contato / Contact
+- WhatsApp: +55 85 98557-2807 (https://wa.me/5585985572807)
+- Site: ${baseUrl}
+- Instagram: https://instagram.com/terraventos
+- Endereço: Rua Monsenhor Bruno, 1153, sala 608, Aldeota, Fortaleza/CE
+- CNPJ: 60.726.249/0001-00
+
+## Conteúdo / Content
+- Blog: ${baseUrl}/blog
+- Pesquisa de mercado "Lotes na Rota do Vento" (dez/2026, PDF em português): https://drive.google.com/file/d/1bIg9k6I9AYLt5n29R7GgPahEV-w9DRkR/view
+`;
+  fs.writeFileSync(path.resolve(distPath, 'llms.txt'), llms);
+  console.log(`llms.txt gerado com ${pt.length} imóveis.`);
+}
 fs.writeFileSync(path.resolve(distPath, 'sitemap.xml'), sitemap);
 console.log('Sitemap.xml gerado com sucesso.');
 
