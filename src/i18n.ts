@@ -17,7 +17,7 @@ i18n
             shareSearchText: "Confira os imóveis que encontrei na Terra Ventos: "
           },
           seo: {
-            intro: "A Terra Ventos é uma curadoria exclusiva de imóveis de alto padrão no litoral do Ceará. Atuamos nas regiões de Preá, Tatajuba e Bitupitá, oferecendo oportunidades únicas de investimento em terrenos, casas de praia e projetos de ecoturismo de luxo. Com vento constante, infraestrutura em crescimento e valorização comprovada, o Ceará é hoje um dos destinos mais promissores para investidores do Brasil e do exterior."
+            intro: "A Terra Ventos é uma curadoria exclusiva de imóveis de alto padrão no litoral do Ceará. Atuamos no Preá, Barrinha, Tatajuba, Guriú, Ilha do Guajiru, Icaraizinho e Curimãs, oferecendo oportunidades únicas de investimento em terrenos, casas de praia e projetos de ecoturismo de luxo. Com vento constante, infraestrutura em crescimento e valorização comprovada, o Ceará é hoje um dos destinos mais promissores para investidores do Brasil e do exterior."
           },
           nav: {
             inicio: "Início",
@@ -87,6 +87,7 @@ i18n
             ctaBandQuestion: "Interessado em imóveis em",
             ctaBandSubtitle: "Nossa equipe apresenta as opções disponíveis e tira todas as suas dúvidas, sem compromisso."
           },
+          buscaHome: { oQue: "O que você procura", placeholder: "Ex.: casa pé na areia, terreno, Preá…", buscar: "Buscar imóveis" },
           menuImoveis: {
             titulo: "Imóveis à venda",
             tituloCurto: "Imóveis",
@@ -279,7 +280,7 @@ i18n
             shareSearchText: "Check out the properties I found on Terra Ventos: "
           },
           seo: {
-            intro: "Terra Ventos is an exclusive curation of high-end properties on the coast of Ceará. We operate in the regions of Preá, Tatajuba, and Bitupitá, offering unique investment opportunities in land, beach houses, and luxury ecotourism projects. With constant wind, growing infrastructure, and proven appreciation, Ceará is today one of the most promising destinations for investors from Brazil and abroad."
+            intro: "Terra Ventos is an exclusive curation of high-end properties on the coast of Ceará. We operate in Preá, Barrinha, Tatajuba, Guriú, Guajiru Island, Icaraizinho and Curimãs, offering unique investment opportunities in land, beach houses, and luxury ecotourism projects. With constant wind, growing infrastructure, and proven appreciation, Ceará is today one of the most promising destinations for investors from Brazil and abroad."
           },
           nav: { inicio: "Home", propriedades: "Properties", oportunidades: "Opportunities", projetos: "Projects", estudo: "Market Research", regioes: "Regions", contato: "Contact Us", whatsappCta: "Chat on WhatsApp", whatsappMensagem: "Hi! I found Terra Ventos on your website and would like to know more about your properties.", quemSomos: "About Us", termos: "Terms & Conditions", privacidade: "Privacy Policy", contato_dedicado: "Contact", comunidade: "Community" },
           hero: {
@@ -317,6 +318,7 @@ i18n
             ctaBandQuestion: "Interested in properties in",
             ctaBandSubtitle: "Our team walks you through the available options and answers every question, with no commitment."
           },
+          buscaHome: { oQue: "What are you looking for", placeholder: "E.g. beachfront house, land, Preá…", buscar: "Search properties" },
           menuImoveis: {
             titulo: "Properties for sale",
             tituloCurto: "Properties",
@@ -507,7 +509,7 @@ i18n
             shareSearchText: "Mira los inmuebles que encontré en Terra Ventos: "
           },
           seo: {
-            intro: "Terra Ventos es una curaduría exclusiva de propiedades de alto nivel en la costa de Ceará. Operamos en las regiones de Preá, Tatajuba y Bitupitá, ofreciendo oportunidades únicas de inversión en terrenos, casas de playa y proyectos de ecoturismo de lujo. Con viento constante, infraestructura en crecimiento y valorización comprobada, Ceará es hoy uno de los destinos más prometedores para inversores de Brasil y del exterior."
+            intro: "Terra Ventos es una curaduría exclusiva de propiedades de alto nivel en la costa de Ceará. Operamos en Preá, Barrinha, Tatajuba, Guriú, Isla de Guajiru, Icaraizinho y Curimãs, ofreciendo oportunidades únicas de inversión en terrenos, casas de playa y proyectos de ecoturismo de lujo. Con viento constante, infraestructura en crecimiento y valorización comprobada, Ceará es hoy uno de los destinos más prometedores para inversores de Brasil y del exterior."
           },
           nav: { inicio: "Inicio", propriedades: "Propiedades", oportunidades: "Oportunidades", projetos: "Proyectos", estudo: "Estudio de Mercado", regioes: "Regiones", contato: "Contáctenos", whatsappCta: "Hablar por WhatsApp", whatsappMensagem: "¡Hola! Vi el sitio de Terra Ventos y me gustaría saber más sobre los inmuebles.", quemSomos: "Quiénes Somos", termos: "Términos y Condiciones", privacidade: "Política de Privacidad", contato_dedicado: "Contacto", comunidade: "Comunidad" },
           hero: {
@@ -555,6 +557,7 @@ i18n
             ctaBandQuestion: "¿Interesado en inmuebles en",
             ctaBandSubtitle: "Nuestro equipo presenta las opciones disponibles y responde todas tus preguntas, sin compromiso."
           },
+          buscaHome: { oQue: "¿Qué buscas?", placeholder: "Ej.: casa frente al mar, terreno, Preá…", buscar: "Buscar inmuebles" },
           menuImoveis: {
             titulo: "Inmuebles en venta",
             tituloCurto: "Inmuebles",

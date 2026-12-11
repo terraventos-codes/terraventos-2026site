@@ -1,0 +1,103 @@
+.busca-home {
+  position: relative;
+  z-index: 5;
+  padding: 28px 5% 8px;
+  background: #fff;
+}
+
+.busca-home-form {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid rgba(20, 36, 49, 0.08);
+  border-radius: 24px;
+  box-shadow: 0 14px 36px rgba(20, 36, 49, 0.1);
+}
+
+.busca-home-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.busca-home-field span {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8a7a62;
+  padding-left: 4px;
+}
+
+.busca-home-field input,
+.busca-home-field select {
+  height: 50px;
+  width: 100%;
+  border: 1px solid rgba(20, 36, 49, 0.14);
+  border-radius: 14px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 0.95rem;
+  color: #142431;
+  background: #f8f6f2;
+  outline: none;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.busca-home-field input:focus,
+.busca-home-field select:focus {
+  border-color: #142431;
+  background: #fff;
+}
+
+.busca-home-botao {
+  height: 50px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 28px;
+  border: none;
+  border-radius: 999px;
+  background: #142431;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.busca-home-botao:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(20, 36, 49, 0.25);
+}
+
+@media (max-width: 900px) {
+  .busca-home-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .busca-home-field--texto,
+  .busca-home-botao {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 520px) {
+  .busca-home {
+    padding: 20px 16px 4px;
+  }
+
+  .busca-home-form {
+    grid-template-columns: 1fr;
+    padding: 14px;
+    border-radius: 20px;
+  }
+}

@@ -10,61 +10,68 @@ import Assessoria from '../components/Assessoria';
 import Depoimentos from '../components/Depoimentos';
 import FormularioLuxo from '../components/FormularioLuxo';
 import BlogSection from '../components/BlogSection';
+import BuscaImoveisHome from '../components/BuscaImoveisHome';
 import { oportunidadesData, type OportunidadeDetalhe } from '../data/oportunidadesData';
 import { getOportunidadesData } from '../data/oportunidadesDataI18n';
 import { useTransitionNavigate } from '../router/useTransitionNavigate';
-import { scrollToSection } from '../utils/scrollToSection';
 
-// Slides do cabeçalho: abertura da marca, imóveis em destaque (mais recentes) e a Casa Terra Ventos.
-// Para trocar um imóvel em destaque, basta trocar o id abaixo (o id do imóvel em oportunidadesData).
-type HeroSlide =
-  | { kind: 'brand'; image: string; copyIndex: number; action: 'contato' | 'regioes' }
-  | { kind: 'property'; id: string };
+// Slides do cabeçalho: só imóveis à venda do site. A seleção muda todo dia
+// (sorteio fixo por data, no fuso de Fortaleza), então cada dia mostra outros imóveis
+// e todos os visitantes do mesmo dia veem os mesmos destaques.
+const HERO_SLIDE_COUNT = 5;
+const FORTALEZA_UTC_OFFSET_MS = 3 * 60 * 60 * 1000;
 
-const heroSlides: HeroSlide[] = [
-  { kind: 'brand', image: '/banners/banners-04.webp', copyIndex: 3, action: 'contato' },
-  { kind: 'property', id: 'piticcaia-lodge-pe-na-areia-prea' },
-  { kind: 'property', id: 'vilarejo-barlavento-moreias-camocim' },
-  { kind: 'property', id: 'villa-casa-suica-kite-villas-guajiru' },
-  { kind: 'brand', image: '/banners/banners-03.webp', copyIndex: 2, action: 'regioes' },
-];
+function mulberry32(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function pickDailyHeroProperties(): OportunidadeDetalhe[] {
+  const eligible = oportunidadesData.filter(
+    (item) =>
+      !item.unlisted &&
+      item.category !== 'temporada' &&
+      Boolean(item.gallery?.main || item.image) &&
+      Boolean(item.price),
+  );
+  const dayNumber = Math.floor((Date.now() - FORTALEZA_UTC_OFFSET_MS) / 86_400_000);
+  const random = mulberry32(dayNumber * 2654435761);
+  const shuffled = [...eligible];
+  for (let i = shuffled.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled.slice(0, HERO_SLIDE_COUNT);
+}
 
 export default function HomePage() {
   const { t, i18n } = useTranslation();
   const transitionNavigate = useTransitionNavigate();
   const [heroSlideIndex, setHeroSlideIndex] = useState(0);
+  const [heroProperties] = useState(pickDailyHeroProperties);
+  const slideCount = Math.max(heroProperties.length, 1);
 
   useEffect(() => {
     const intervalId = window.setInterval(() => {
-      setHeroSlideIndex((prev) => (prev + 1) % heroSlides.length);
+      setHeroSlideIndex((prev) => (prev + 1) % slideCount);
     }, 9000);
     return () => window.clearInterval(intervalId);
-  }, []);
+  }, [slideCount]);
 
   const handleSelectOpportunity = (item: OportunidadeDetalhe) => {
     transitionNavigate(`/propriedade/${item.slug}`);
   };
 
   const localizedOps = getOportunidadesData(i18n.language);
-  const titles = t('hero.titles', { returnObjects: true }) as string[];
-  const subtitles = t('hero.subtitles', { returnObjects: true }) as string[];
-  const tags = t('hero.tags', { returnObjects: true }) as string[];
-
-  const resolvedSlides = heroSlides.flatMap((slide) => {
-    if (slide.kind === 'brand') {
-      return [{
-        key: slide.image,
-        image: slide.image,
-        tag: tags[slide.copyIndex],
-        title: titles[slide.copyIndex],
-        subtitle: subtitles[slide.copyIndex],
-        cta: slide.action === 'regioes' ? t('nav.regioes') : t('hero.saberMais'),
-        onClick: () => scrollToSection(slide.action),
-      }];
-    }
-    const item = oportunidadesData.find((o) => o.id === slide.id);
-    const local = localizedOps.find((o) => o.id === slide.id);
-    if (!item || !local || item.unlisted) return [];
+  const resolvedSlides = heroProperties.flatMap((item) => {
+    const local = localizedOps.find((o) => o.id === item.id);
+    if (!local) return [];
     const [name, ...rest] = local.propertyTitle.split(' — ');
     return [{
       key: item.id,
@@ -98,7 +105,7 @@ export default function HomePage() {
             <button
               className="hero-nav-arrow prev"
               onClick={() =>
-                setHeroSlideIndex((prev) => (prev - 1 + heroSlides.length) % heroSlides.length)
+                setHeroSlideIndex((prev) => (prev - 1 + slideCount) % slideCount)
               }
               aria-label="Anterior"
             >
@@ -108,7 +115,7 @@ export default function HomePage() {
             </button>
             <button
               className="hero-nav-arrow next"
-              onClick={() => setHeroSlideIndex((prev) => (prev + 1) % heroSlides.length)}
+              onClick={() => setHeroSlideIndex((prev) => (prev + 1) % slideCount)}
               aria-label="Próximo"
             >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -150,6 +157,8 @@ export default function HomePage() {
           </div>
         </section>
       </div>
+
+      <BuscaImoveisHome />
 
       {/* SEO: Conteúdo descritivo visível para buscadores e leitores */}
       <section className="seo-intro-content">
