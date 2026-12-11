@@ -251,8 +251,7 @@ export default function AppShell() {
         </div>
 
         <nav className="nav-links">
-          <LocalizedLink to="/">{t('nav.inicio')}</LocalizedLink>
-          <LocalizedLink to="/propriedades">{t('nav.oportunidades')}</LocalizedLink>
+          <LocalizedLink to="/propriedades" className="nav-propriedades-link">{t('nav.propriedades')}</LocalizedLink>
           <a
             href="#projetos"
             onClick={(e) => {
