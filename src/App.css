@@ -448,52 +448,60 @@ button.header-back-button {
 }
 
 .header-contact-button {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  height: 48px;
-  border-radius: 40px;
-  border: none;
-  padding: 0 24px;
+  gap: 9px;
+  height: 46px;
+  border-radius: 999px;
+  border: 1px solid rgba(37, 211, 102, 0.35);
+  padding: 0 20px 0 16px;
   cursor: pointer;
-  background-color: #111827;
+  background: #142431;
   color: #ffffff;
   font-family: inherit;
-  font-weight: 500;
-  font-size: 0.92rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  letter-spacing: 0.01em;
+  text-decoration: none;
   white-space: nowrap;
   flex-shrink: 0;
   transition:
     transform 0.25s ease,
     background-color 0.25s ease,
     box-shadow 0.25s ease,
-    color 0.25s ease;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    border-color 0.25s ease;
+  box-shadow: 0 4px 14px rgba(20, 36, 49, 0.18);
 }
 
 .header-contact-button:hover {
-  background-color: #c4b096;
-  color: #111827;
+  background: #1fae55;
+  border-color: #1fae55;
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(196, 176, 150, 0.45);
+  box-shadow: 0 8px 20px rgba(37, 211, 102, 0.35);
 }
 
-.contact-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background-color: #22c55e;
-  box-shadow: 0 0 6px rgba(34, 197, 94, 0.5);
+.contact-wa-icon {
+  color: #25d366;
+  flex-shrink: 0;
+  transition: color 0.25s ease;
+}
+
+.header-contact-button:hover .contact-wa-icon {
+  color: #ffffff;
+}
+
+.contact-label-short {
+  display: none;
 }
 
 .contact-arrow {
-  margin-left: 2px;
-  opacity: 0.8;
-  transition: transform 0.25s ease;
+  opacity: 0.7;
+  transition: transform 0.25s ease, opacity 0.25s ease;
 }
 
 .header-contact-button:hover .contact-arrow {
+  opacity: 1;
   transform: translate(2px, -2px);
 }
 
@@ -613,6 +621,14 @@ button.header-back-button {
 
   .header-contact-button .contact-arrow {
     display: none;
+  }
+
+  .contact-label-full {
+    display: none;
+  }
+
+  .contact-label-short {
+    display: inline;
   }
 
   .main-content {
@@ -1399,5 +1415,131 @@ section.is-visible .reveal-cta {
     font-size: 0.95rem;
     text-align: left;
     line-height: 1.65;
+  }
+}
+
+/* ── Menu "Imóveis à venda" (dropdown) ───────────────────────── */
+.nav-imoveis {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.nav-propriedades-link {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-imoveis-caret {
+  transition: transform 0.2s ease;
+}
+
+.nav-imoveis:hover .nav-imoveis-caret,
+.nav-imoveis:focus-within .nav-imoveis-caret {
+  transform: rotate(180deg);
+}
+
+.nav-imoveis-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(150px, auto));
+  gap: 4px 28px;
+  padding: 20px 22px 16px;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 18px 40px rgba(20, 36, 49, 0.16);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+  z-index: 1000;
+}
+
+/* ponte invisível para o mouse não "cair" no espaço entre o botão e o menu */
+.nav-imoveis-menu::before {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: 0;
+  right: 0;
+  height: 12px;
+}
+
+.nav-imoveis:hover .nav-imoveis-menu,
+.nav-imoveis:focus-within .nav-imoveis-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.nav-imoveis-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.nav-imoveis-heading {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8a7a62;
+  padding: 0 0 8px;
+}
+
+.nav-links .nav-imoveis-menu a {
+  padding: 7px 0;
+  border-radius: 0;
+  font-size: 0.92rem;
+  opacity: 0.9;
+}
+
+.nav-links .nav-imoveis-menu a:hover {
+  opacity: 1;
+  color: #142431;
+  transform: translateX(3px);
+}
+
+.nav-links .nav-imoveis-menu a::before,
+.nav-links .nav-imoveis-menu a::after {
+  display: none !important;
+}
+
+.nav-links .nav-imoveis-menu .nav-imoveis-all {
+  grid-column: 1 / -1;
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(20, 36, 49, 0.1);
+  font-weight: 600;
+  color: #142431;
+}
+
+/* Atalho "Imóveis" no celular (o menu principal some em telas pequenas) */
+.nav-imoveis-mobile {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  /* No celular o WhatsApp já fica no botão flutuante; o cabeçalho cabe em uma linha */
+  .header-contact-button {
+    display: none !important;
+  }
+
+  .nav-imoveis-mobile {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: #142431;
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
   }
 }

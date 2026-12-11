@@ -27,6 +27,8 @@ i18n
             estudo: "Pesquisa de Mercado",
             regioes: "Regiões",
             contato: "Entrar em contato",
+            whatsappCta: "Falar no WhatsApp",
+            whatsappMensagem: "Olá! Vim pelo site da Terra Ventos e gostaria de saber mais sobre os imóveis.",
             quemSomos: "Quem Somos",
             termos: "Termos e Condições",
             privacidade: "Política de Privacidade",
@@ -84,6 +86,18 @@ i18n
             countLabel_other: "{{count}} imóveis disponíveis",
             ctaBandQuestion: "Interessado em imóveis em",
             ctaBandSubtitle: "Nossa equipe apresenta as opções disponíveis e tira todas as suas dúvidas, sem compromisso."
+          },
+          menuImoveis: {
+            titulo: "Imóveis à venda",
+            tituloCurto: "Imóveis",
+            subtitulo: "Casas, terrenos e áreas frente mar no litoral oeste do Ceará",
+            porRegiao: "Por região",
+            porTipo: "Por tipo",
+            verTodos: "Ver todos os imóveis",
+            todasRegioes: "Todas as regiões",
+            todosTipos: "Todos",
+            regioes: { prea: "Preá", barrinha: "Barrinha", tatajuba: "Tatajuba", guriu: "Guriú", guajiru: "Ilha do Guajiru", icaraizinho: "Icaraizinho", curimas: "Curimãs" },
+            tipos: { casas: "Casas", terrenos: "Terrenos", "frente-mar": "Frente mar", lancamentos: "Lançamentos", temporada: "Aluguel por temporada" }
           },
           categorias: {
             all: "Todas",
@@ -267,7 +281,7 @@ i18n
           seo: {
             intro: "Terra Ventos is an exclusive curation of high-end properties on the coast of Ceará. We operate in the regions of Preá, Tatajuba, and Bitupitá, offering unique investment opportunities in land, beach houses, and luxury ecotourism projects. With constant wind, growing infrastructure, and proven appreciation, Ceará is today one of the most promising destinations for investors from Brazil and abroad."
           },
-          nav: { inicio: "Home", propriedades: "Properties", oportunidades: "Opportunities", projetos: "Projects", estudo: "Market Research", regioes: "Regions", contato: "Contact Us", quemSomos: "About Us", termos: "Terms & Conditions", privacidade: "Privacy Policy", contato_dedicado: "Contact", comunidade: "Community" },
+          nav: { inicio: "Home", propriedades: "Properties", oportunidades: "Opportunities", projetos: "Projects", estudo: "Market Research", regioes: "Regions", contato: "Contact Us", whatsappCta: "Chat on WhatsApp", whatsappMensagem: "Hi! I found Terra Ventos on your website and would like to know more about your properties.", quemSomos: "About Us", termos: "Terms & Conditions", privacidade: "Privacy Policy", contato_dedicado: "Contact", comunidade: "Community" },
           hero: {
             cta: "View Projects",
             tags: ["Terra Ventos Launch", "Beachfront Opportunity", "Event Venue", "Investments on the coast of Ceará"],
@@ -302,6 +316,18 @@ i18n
             countLabel_other: "{{count}} properties available",
             ctaBandQuestion: "Interested in properties in",
             ctaBandSubtitle: "Our team walks you through the available options and answers every question, with no commitment."
+          },
+          menuImoveis: {
+            titulo: "Properties for sale",
+            tituloCurto: "Properties",
+            subtitulo: "Houses, land and beachfront plots on Ceará's west coast",
+            porRegiao: "By region",
+            porTipo: "By type",
+            verTodos: "See all properties",
+            todasRegioes: "All regions",
+            todosTipos: "All",
+            regioes: { prea: "Preá", barrinha: "Barrinha", tatajuba: "Tatajuba", guriu: "Guriú", guajiru: "Guajiru Island", icaraizinho: "Icaraizinho", curimas: "Curimãs" },
+            tipos: { casas: "Houses", terrenos: "Land", "frente-mar": "Beachfront", lancamentos: "New developments", temporada: "Holiday rentals" }
           },
           categorias: {
             all: "All",
@@ -483,7 +509,7 @@ i18n
           seo: {
             intro: "Terra Ventos es una curaduría exclusiva de propiedades de alto nivel en la costa de Ceará. Operamos en las regiones de Preá, Tatajuba y Bitupitá, ofreciendo oportunidades únicas de inversión en terrenos, casas de playa y proyectos de ecoturismo de lujo. Con viento constante, infraestructura en crecimiento y valorización comprobada, Ceará es hoy uno de los destinos más prometedores para inversores de Brasil y del exterior."
           },
-          nav: { inicio: "Inicio", propriedades: "Propiedades", oportunidades: "Oportunidades", projetos: "Proyectos", estudo: "Estudio de Mercado", regioes: "Regiones", contato: "Contáctenos", quemSomos: "Quiénes Somos", termos: "Términos y Condiciones", privacidade: "Política de Privacidad", contato_dedicado: "Contacto", comunidade: "Comunidad" },
+          nav: { inicio: "Inicio", propriedades: "Propiedades", oportunidades: "Oportunidades", projetos: "Proyectos", estudo: "Estudio de Mercado", regioes: "Regiones", contato: "Contáctenos", whatsappCta: "Hablar por WhatsApp", whatsappMensagem: "¡Hola! Vi el sitio de Terra Ventos y me gustaría saber más sobre los inmuebles.", quemSomos: "Quiénes Somos", termos: "Términos y Condiciones", privacidade: "Política de Privacidad", contato_dedicado: "Contacto", comunidade: "Comunidad" },
           hero: {
             cta: "Ver Proyectos",
             tags: ["Lanzamiento Terra Ventos", "Oportunidad Frente al Mar", "Lugar de Eventos", "Inversiones en la costa de Ceará"],
@@ -528,6 +554,18 @@ i18n
             countLabel_other: "{{count}} inmuebles disponibles",
             ctaBandQuestion: "¿Interesado en inmuebles en",
             ctaBandSubtitle: "Nuestro equipo presenta las opciones disponibles y responde todas tus preguntas, sin compromiso."
+          },
+          menuImoveis: {
+            titulo: "Inmuebles en venta",
+            tituloCurto: "Inmuebles",
+            subtitulo: "Casas, terrenos y áreas frente al mar en la costa oeste de Ceará",
+            porRegiao: "Por región",
+            porTipo: "Por tipo",
+            verTodos: "Ver todos los inmuebles",
+            todasRegioes: "Todas las regiones",
+            todosTipos: "Todos",
+            regioes: { prea: "Preá", barrinha: "Barrinha", tatajuba: "Tatajuba", guriu: "Guriú", guajiru: "Isla de Guajiru", icaraizinho: "Icaraizinho", curimas: "Curimãs" },
+            tipos: { casas: "Casas", terrenos: "Terrenos", "frente-mar": "Frente al mar", lancamentos: "Lanzamientos", temporada: "Alquiler vacacional" }
           },
           categorias: {
             all: "Todas",

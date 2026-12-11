@@ -9,6 +9,8 @@ import { normalizeString } from '../utils/normalizeString';
 import { readSearchParams, syncSearchParams } from '../utils/urlFilterSync';
 import PropertyCard from './PropertyCard';
 import { CRECI } from '../data/creci';
+import { useLocation } from 'react-router-dom';
+import { REGIOES_COM_IMOVEIS, TIPOS_COM_IMOVEIS, matchesRegiao, matchesTipo } from '../utils/propertyFacets';
 
 interface ListagemPropriedadesProps {
   items: OportunidadeDetalhe[];
@@ -21,6 +23,18 @@ const ListagemPropriedades: React.FC<ListagemPropriedadesProps> = ({ items, onSe
   const initialParams = useRef(readSearchParams());
   const [searchTerm, setSearchTerm] = useState(() => initialParams.current.get('q') || '');
   const [selectedFilter, setSelectedFilter] = useState<string>(() => initialParams.current.get('filtro') || 'all');
+  const [selectedRegiao, setSelectedRegiao] = useState<string | null>(() => readSearchParams().get('regiao'));
+  const [selectedTipo, setSelectedTipo] = useState<string | null>(() => readSearchParams().get('tipo'));
+  const location = useLocation();
+
+  // O menu "Imóveis à venda" navega para /propriedades?regiao=...&tipo=... mesmo quando
+  // a página já está aberta: reaplica os filtros vindos da URL nesse caso.
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    setSelectedRegiao(params.get('regiao'));
+    setSelectedTipo(params.get('tipo'));
+  }, [location.search, location.key]);
+
   const [userMaxPrice, setUserMaxPrice] = useState<number | null>(() => {
     const raw = initialParams.current.get('precoMax');
     const parsed = raw ? Number(raw) : NaN;
@@ -48,12 +62,14 @@ const ListagemPropriedades: React.FC<ListagemPropriedadesProps> = ({ items, onSe
       syncSearchParams({
         q: searchTerm || null,
         filtro: selectedFilter !== 'all' ? selectedFilter : null,
+        regiao: selectedRegiao,
+        tipo: selectedTipo,
         precoMax: userMaxPrice !== null ? String(userMaxPrice) : null,
         precoMin: userMinPrice !== null ? String(userMinPrice) : null,
       });
     }, 300);
     return () => window.clearTimeout(debounce);
-  }, [searchTerm, selectedFilter, userMaxPrice, userMinPrice]);
+  }, [searchTerm, selectedFilter, selectedRegiao, selectedTipo, userMaxPrice, userMinPrice]);
 
   const filteredItems = useMemo(() => {
     const searchNormalized = normalizeString(searchTerm);
@@ -78,13 +94,14 @@ const ListagemPropriedades: React.FC<ListagemPropriedadesProps> = ({ items, onSe
       if (parsed !== null) itemPrice = parsed;
       const matchesPrice = itemPrice >= currentMinPrice && itemPrice <= currentMaxPrice;
 
-      return matchesSearch && matchesFilter && matchesPrice;
+      const matchesFacets = matchesRegiao(item.slug, selectedRegiao) && matchesTipo(item.slug, selectedTipo);
+
+      return matchesSearch && matchesFilter && matchesPrice && matchesFacets;
     });
-  }, [items, searchTerm, selectedFilter, currentMinPrice, currentMaxPrice, priceRangeData]);
+  }, [items, searchTerm, selectedFilter, selectedRegiao, selectedTipo, currentMinPrice, currentMaxPrice, priceRangeData]);
 
   const showTaiba = false; /* Terreno de Taíba (< 750k) comentado a pedido do usuário */
 
-  const filterOptions = ['all', 'venda', 'lancamento', 'temporada', 'investimento'];
 
   return (
     <section className="listing-page" data-reveal-managed="true">
@@ -95,8 +112,12 @@ const ListagemPropriedades: React.FC<ListagemPropriedadesProps> = ({ items, onSe
             <polyline points="12 19 5 12 12 5"></polyline>
           </svg>
         </LocalizedLink>
-        <h1 className="listing-title">{t('nav.oportunidades')}</h1>
-        <p className="listing-subtitle">{t('oportunidades.badge')}</p>
+        <h1 className="listing-title">
+          {selectedRegiao
+            ? `${t('menuImoveis.titulo')} — ${t(`menuImoveis.regioes.${selectedRegiao}`)}`
+            : t('menuImoveis.titulo')}
+        </h1>
+        <p className="listing-subtitle">{t('menuImoveis.subtitulo')}</p>
       </div>
 
       <div className="listing-controls">
@@ -117,7 +138,7 @@ const ListagemPropriedades: React.FC<ListagemPropriedadesProps> = ({ items, onSe
             title={t('common.shareSearch') || 'Compartilhar busca'}
             onClick={async () => {
               const shareData = {
-                title: t('nav.oportunidades') || 'Oportunidades Terra Ventos',
+                title: t('menuImoveis.titulo') || 'Imóveis à venda — Terra Ventos',
                 text: searchTerm
                   ? `${t('common.shareSearchText')}${searchTerm}`
                   : t('common.shareSearchText'),
@@ -151,14 +172,44 @@ const ListagemPropriedades: React.FC<ListagemPropriedadesProps> = ({ items, onSe
           </button>
         </div>
 
-        <div className="filter-chips">
-          {filterOptions.map((filter) => (
+        <div className="filter-chips" role="group" aria-label={t('menuImoveis.porRegiao')}>
+          <button
+            className={`filter-chip ${!selectedRegiao ? 'active' : ''}`}
+            onClick={() => setSelectedRegiao(null)}
+          >
+            {t('menuImoveis.todasRegioes')}
+          </button>
+          {REGIOES_COM_IMOVEIS.map((regiao) => (
             <button
-              key={filter}
-              className={`filter-chip ${selectedFilter === filter ? 'active' : ''}`}
-              onClick={() => setSelectedFilter(filter)}
+              key={regiao}
+              className={`filter-chip ${selectedRegiao === regiao ? 'active' : ''}`}
+              onClick={() => setSelectedRegiao(regiao)}
             >
-              {t(`categorias.${filter}`)}
+              {t(`menuImoveis.regioes.${regiao}`)}
+            </button>
+          ))}
+        </div>
+
+        <div className="filter-chips" role="group" aria-label={t('menuImoveis.porTipo')}>
+          <button
+            className={`filter-chip ${!selectedTipo && selectedFilter === 'all' ? 'active' : ''}`}
+            onClick={() => {
+              setSelectedTipo(null);
+              setSelectedFilter('all');
+            }}
+          >
+            {t('menuImoveis.todosTipos')}
+          </button>
+          {TIPOS_COM_IMOVEIS.map((tipo) => (
+            <button
+              key={tipo}
+              className={`filter-chip ${selectedTipo === tipo ? 'active' : ''}`}
+              onClick={() => {
+                setSelectedTipo(tipo);
+                setSelectedFilter('all');
+              }}
+            >
+              {t(`menuImoveis.tipos.${tipo}`)}
             </button>
           ))}
         </div>
