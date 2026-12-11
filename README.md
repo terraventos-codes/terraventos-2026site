@@ -7,7 +7,7 @@ Site institucional e de captação de oportunidades imobiliárias da Terra Vento
 - Landing page com hero section, navegação por âncoras e CTA de contato.
 - Seção de oportunidades com seleção de item e visualização de página individual de detalhes.
 - Seção de projetos em destaque com interação para abrir detalhes.
-- Blocos de conteúdo sobre cidades/regiões, estudo dos ventos e mapa.
+- Blocos de conteúdo sobre cidades/regiões, pesquisa de mercado e mapa.
 - Seções de prova social: assessoria, depoimentos e formulário de contato.
 - Transições de página (`/` e `/pagina-individual`) com `history.pushState`.
 - Animações de entrada por scroll com `IntersectionObserver`.

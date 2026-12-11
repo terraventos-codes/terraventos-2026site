@@ -17,9 +17,19 @@ export default function Oportunidades({ onSelect }: OportunidadesProps) {
   const transitionNavigate = useTransitionNavigate();
   const allLocalizedData = getOportunidadesData(i18n.language);
   
-  const activeIds = ['09', '05', '03'];
-  const displayData = oportunidadesData.filter(item => activeIds.includes(item.id));
-  const localizedData = allLocalizedData.filter(item => activeIds.includes(item.id || ''));
+  // Imóveis mais recentes do site (ver planilha "Controle de Imoveis Publicados"), na ordem em que aparecem.
+  const activeIds = [
+    'casa-aurora-prea-4-suites-piscina',
+    'lotes-prea-rua-das-dunas',
+    'casa-amarela-tatajuba',
+    'terreno-frente-mar-velha-tatajuba-1158m',
+  ];
+  const displayData = activeIds
+    .map((id) => oportunidadesData.find((item) => item.id === id && !item.unlisted))
+    .filter((item): item is OportunidadeDetalhe => Boolean(item));
+  const localizedData = displayData
+    .map((item) => allLocalizedData.find((l) => l.id === item.id))
+    .filter((item): item is OportunidadeDetalhe => Boolean(item));
   
   const [activeIndex, setActiveIndex] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
@@ -78,17 +88,11 @@ export default function Oportunidades({ onSelect }: OportunidadesProps) {
           <div className="ops-icon">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
               {(() => {
-                const currentId = activeItem?.id;
-                if (currentId === '09') return (
+                const isLand = /terreno|lote/i.test(activeItem?.slug || '');
+                if (isLand) return (
                   <>
                     <title>Área</title>
                     <path d="M12 2L4 12H8L4 20H11V24H13V20H20L16 12H20L12 2Z" />
-                  </>
-                );
-                if (currentId === '03') return (
-                  <>
-                    <title>Investimento</title>
-                    <path d="M17 8C8 10 5.9 16.19 3.82 21.34L5.71 22L6.66 19.7C7.14 19.87 7.64 20 8 20C19 20 22 3 22 3C22 3 21 8 17 8Z" />
                   </>
                 );
                 return (

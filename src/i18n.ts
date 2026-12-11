@@ -21,9 +21,10 @@ i18n
           },
           nav: {
             inicio: "Início",
+            propriedades: "Propriedades",
             oportunidades: "Oportunidades",
             projetos: "Projetos",
-            estudo: "Estudo dos Ventos",
+            estudo: "Pesquisa de Mercado",
             regioes: "Regiões",
             contato: "Entrar em contato",
             quemSomos: "Quem Somos",
@@ -55,6 +56,7 @@ i18n
             card: {
               experience: "10+ anos de experiência\nimobiliária no Ceará"
             },
+            verImovel: "Ver imóvel",
             saberMais: "Quero saber mais"
           },
           oportunidades: {
@@ -116,18 +118,18 @@ i18n
             }
           },
           estudo: {
-            badge: "Estudo dos Ventos",
-            title: "ESTUDO<br />DOS VENTOS",
-            desc: "Terra Ventos apresenta: Quais locais mais crescem em valorização, onde está menos explorado e com o maior potencial. <strong>Mergulhe em dados e análise potencial do Litoral Cearense.</strong>",
+            badge: "Pesquisa de Mercado",
+            title: "PESQUISA<br />DE MERCADO",
+            desc: "Lotes na Rota do Vento: quanto custa o m², quem está comprando e o que checar antes de investir. <strong>11 empreendimentos comparados entre o Ceará e o Piauí, dezembro de 2026.</strong>",
             stats: {
-              "1": "Cidades analisadas", "2": "de ventos constante", "3": "de valorização ao ano", "4": "técnico e ambiental"
+              "1": "empreendimentos comparados", "2": "m² mais comum na rota", "3": "lote vs. terra bruta no Preá", "4": "ocupação média de temporada em Cruz"
             },
-            cta: "Ver o estudo completo",
-            videoInfo: ["Fundador e CEO Terra Ventos", "Estudo dos Ventos - clique para assistir", "Reproduzir vídeo"],
+            cta: "Baixar a pesquisa (PDF)",
+            videoInfo: ["Fundador e CEO Terra Ventos", "Clique para assistir", "Reproduzir vídeo"],
             watchFull: "Assista o vídeo completo"
           },
           mapa: {
-            title: "ESTUDO DOS VENTOS PELO LITORAL DE CEARA",
+            title: "A ROTA DO VENTO PELO LITORAL DO CEARÁ",
             activateInstructions: "Clique para interagir com o mapa",
             deactivate: "Travar mapa para scroll"
           },
@@ -265,13 +267,14 @@ i18n
           seo: {
             intro: "Terra Ventos is an exclusive curation of high-end properties on the coast of Ceará. We operate in the regions of Preá, Tatajuba, and Bitupitá, offering unique investment opportunities in land, beach houses, and luxury ecotourism projects. With constant wind, growing infrastructure, and proven appreciation, Ceará is today one of the most promising destinations for investors from Brazil and abroad."
           },
-          nav: { inicio: "Home", oportunidades: "Opportunities", projetos: "Projects", estudo: "Wind Study", regioes: "Regions", contato: "Contact Us", quemSomos: "About Us", termos: "Terms & Conditions", privacidade: "Privacy Policy", contato_dedicado: "Contact", comunidade: "Community" },
+          nav: { inicio: "Home", propriedades: "Properties", oportunidades: "Opportunities", projetos: "Projects", estudo: "Market Research", regioes: "Regions", contato: "Contact Us", quemSomos: "About Us", termos: "Terms & Conditions", privacidade: "Privacy Policy", contato_dedicado: "Contact", comunidade: "Community" },
           hero: {
             cta: "View Projects",
             tags: ["Terra Ventos Launch", "Beachfront Opportunity", "Event Venue", "Investments on the coast of Ceará"],
             titles: ["WIND<br />STUDY", "INVEST IN<br />BITUPITÁ, CEARÁ", "DISCOVER<br />CASA TERRA<br />VENTOS IN PREÁ", "INVEST WITH THE<br />WIND IN YOUR FAVOR."],
             subtitles: ["Sports Tourism & Real Estate<br />Investment on Ceará's west coast", "Exclusive <b>beachfront</b> land projects<br />with estimated 20% per year appreciation.", "Experience beachfront excellence at the biggest<br />kitesurf & wingfoil spot in Ceará.", "Land, houses, and exclusive projects with legal<br />security, real appreciation, and full advisory."],
             card: { experience: "10+ years of real estate\nexperience in Ceará" },
+            verImovel: "View property",
             saberMais: "Learn more"
           },
           oportunidades: {
@@ -333,16 +336,16 @@ i18n
             }
           },
           estudo: {
-            badge: "Wind Study",
-            title: "WIND<br />STUDY",
-            desc: "Terra Ventos presents: Which locations grow most in value, where is least explored and with the greatest potential. <strong>Dive into data and potential analysis of the Ceará Coast.</strong>",
-            stats: { "1": "Analyzed cities", "2": "months of constant wind", "3": "yearly appreciation", "4": "technical environmental areas" },
-            cta: "View full study",
-            videoInfo: ["Founder and CEO Terra Ventos", "Wind Study - click to watch", "Play video"],
+            badge: "Market Research",
+            title: "MARKET<br />RESEARCH",
+            desc: "Lots on the Wind Route: what a square metre costs, who is buying and what to check before investing. <strong>11 developments compared across Ceará and Piauí, December 2026.</strong>",
+            stats: { "1": "developments compared", "2": "most common price per m²", "3": "lot vs. raw land in Preá", "4": "average short-term rental occupancy in Cruz" },
+            cta: "Download the research (PDF, in Portuguese)",
+            videoInfo: ["Founder and CEO Terra Ventos", "Click to watch", "Play video"],
             watchFull: "Watch full video"
           },
           mapa: {
-            title: "WIND STUDY BY THE CEARA COAST",
+            title: "THE WIND ROUTE ALONG THE CEARÁ COAST",
             activateInstructions: "Click to interact with the map",
             deactivate: "Lock map for scroll"
           },
@@ -480,7 +483,7 @@ i18n
           seo: {
             intro: "Terra Ventos es una curaduría exclusiva de propiedades de alto nivel en la costa de Ceará. Operamos en las regiones de Preá, Tatajuba y Bitupitá, ofreciendo oportunidades únicas de inversión en terrenos, casas de playa y proyectos de ecoturismo de lujo. Con viento constante, infraestructura en crecimiento y valorización comprobada, Ceará es hoy uno de los destinos más prometedores para inversores de Brasil y del exterior."
           },
-          nav: { inicio: "Inicio", oportunidades: "Oportunidades", projetos: "Proyectos", estudo: "Estudio de los Vientos", regioes: "Regiones", contato: "Contáctenos", quemSomos: "Quiénes Somos", termos: "Términos y Condiciones", privacidade: "Política de Privacidad", contato_dedicado: "Contacto", comunidade: "Comunidad" },
+          nav: { inicio: "Inicio", propriedades: "Propiedades", oportunidades: "Oportunidades", projetos: "Proyectos", estudo: "Estudio de Mercado", regioes: "Regiones", contato: "Contáctenos", quemSomos: "Quiénes Somos", termos: "Términos y Condiciones", privacidade: "Política de Privacidad", contato_dedicado: "Contacto", comunidade: "Comunidad" },
           hero: {
             cta: "Ver Proyectos",
             tags: ["Lanzamiento Terra Ventos", "Oportunidad Frente al Mar", "Lugar de Eventos", "Inversiones en la costa de Ceará"],
@@ -497,6 +500,7 @@ i18n
               "Terrenos, casas y proyectos exclusivos con seguridad<br />jurídica, apreciación real y asesoría completa."
             ],
             card: { experience: "10+ años de experiencia\nen Ceará" },
+            verImovel: "Ver propiedad",
             saberMais: "Quiero saber más"
           },
           oportunidades: {
@@ -558,16 +562,16 @@ i18n
             }
           },
           estudo: {
-            badge: "Estudio de Vientos",
-            title: "ESTUDIO<br />DE VIENTOS",
-            desc: "Terra Ventos presenta: Qué ubicaciones crecen más en valor, dónde está menos explorado y con mayor potencial. <strong>Sumérgete en los datos y análisis de potencial de la Costa Ceará.</strong>",
-            stats: { "1": "Ciudades analizadas", "2": "meses de viento constante", "3": "apreciación anual", "4": "áreas técnicas y ambientales" },
-            cta: "Ver estudio completo",
-            videoInfo: ["Fundador e CEO Terra Ventos", "Estudio de Vientos - clic para ver", "Reproducir vídeo"],
+            badge: "Estudio de Mercado",
+            title: "ESTUDIO<br />DE MERCADO",
+            desc: "Lotes en la Ruta del Viento: cuánto cuesta el m², quién está comprando y qué revisar antes de invertir. <strong>11 emprendimientos comparados entre Ceará y Piauí, diciembre de 2026.</strong>",
+            stats: { "1": "emprendimientos comparados", "2": "precio del m² más común", "3": "lote vs. tierra bruta en Preá", "4": "ocupación media de alquiler temporario en Cruz" },
+            cta: "Descargar el estudio (PDF, en portugués)",
+            videoInfo: ["Fundador e CEO Terra Ventos", "Clic para ver", "Reproducir vídeo"],
             watchFull: "Ver el vídeo completo"
           },
           mapa: {
-            title: "ESTUDIO DE LOS VIENTOS POR EL LITORAL DE CEARA",
+            title: "LA RUTA DEL VIENTO POR EL LITORAL DE CEARÁ",
             activateInstructions: "Haz clic para interactuar com o mapa",
             deactivate: "Bloquear mapa para scroll"
           },

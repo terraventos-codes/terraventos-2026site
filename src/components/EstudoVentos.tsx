@@ -3,19 +3,17 @@ import { createPortal } from 'react-dom';
 import './EstudoVentos.css';
 import { useTranslation } from 'react-i18next';
 
-const DRIVE_PT = 'https://drive.google.com/uc?export=download&id=1TC6NxCt3KOu2ZRwGjnwg-hA75cnz3t0b';
-const DRIVE_EN = 'https://drive.google.com/uc?export=download&id=1YQm0cqP2BtMgxTqaG6RDVYvo49u_rgKm';
+// Pesquisa de Mercado - Lotes na Rota do Vento (dez/2026), PDF em português
+const PESQUISA_URL = 'https://drive.google.com/uc?export=download&id=1bIg9k6I9AYLt5n29R7GgPahEV-w9DRkR';
 
 const VIDEO_ID = '1177444750';
 
 export default function EstudoVentos() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const videoInfo = t('estudo.videoInfo', { returnObjects: true }) as string[];
   const stats = t('estudo.stats', { returnObjects: true }) as Record<string, string>;
   const [modalOpen, setModalOpen] = useState(false);
-  const [langPickerOpen, setLangPickerOpen] = useState(false);
   const previewRef = useRef<HTMLIFrameElement>(null);
-  const lang = i18n.language.split('-')[0];
 
   // Seek preview back to 0 every 15 seconds to avoid iframe refresh blink
   useEffect(() => {
@@ -71,7 +69,7 @@ export default function EstudoVentos() {
         <div className="estudo-modal-video">
           <iframe
             src={`https://player.vimeo.com/video/${VIDEO_ID}?autoplay=1&title=0&byline=0&portrait=0`}
-            title="Estudo dos Ventos — Terra Ventos"
+            title="Terra Ventos"
             allow="autoplay; fullscreen; picture-in-picture"
             allowFullScreen
           />
@@ -132,41 +130,31 @@ export default function EstudoVentos() {
 
             <div className="estudo-stats">
               <div className="estudo-stat">
-                <span className="stat-value">+15</span>
+                <span className="stat-value">11</span>
                 <span className="stat-label">{stats['1']}</span>
               </div>
               <div className="estudo-stat">
-                <span className="stat-value">9 meses</span>
+                <span className="stat-value">R$ 650–1.000</span>
                 <span className="stat-label">{stats['2']}</span>
               </div>
               <div className="estudo-stat">
-                <span className="stat-value">+20%</span>
+                <span className="stat-value">4–12x</span>
                 <span className="stat-label">{stats['3']}</span>
               </div>
               <div className="estudo-stat">
-                <span className="stat-value">APAs</span>
+                <span className="stat-value">26%</span>
                 <span className="stat-label">{stats['4']}</span>
               </div>
             </div>
 
-            {lang === 'es' ? (
-              <button
-                className="estudo-btn"
-                type="button"
-                onClick={() => setLangPickerOpen(true)}
-              >
-                {t('estudo.cta')}
-              </button>
-            ) : (
-              <a
-                className="estudo-btn"
-                href={lang === 'en' ? DRIVE_EN : DRIVE_PT}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {t('estudo.cta')}
-              </a>
-            )}
+            <a
+              className="estudo-btn"
+              href={PESQUISA_URL}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t('estudo.cta')}
+            </a>
           </div>
         </div>
       </section>
@@ -174,53 +162,6 @@ export default function EstudoVentos() {
       {/* Modal rendered directly inside document.body via portal */}
       {modal}
 
-      {/* Language picker modal for ES users */}
-      {langPickerOpen && createPortal(
-        <div
-          className="lang-picker-backdrop"
-          onClick={() => setLangPickerOpen(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Escolha o idioma do documento"
-        >
-          <div className="lang-picker-box" onClick={(e) => e.stopPropagation()}>
-            <button
-              className="lang-picker-close"
-              onClick={() => setLangPickerOpen(false)}
-              aria-label="Fechar"
-            >
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </button>
-            <p className="lang-picker-title">¿En qué idioma deseas descargar?</p>
-            <div className="lang-picker-flags">
-              <a
-                className="lang-picker-flag-btn"
-                href={DRIVE_PT}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() => setLangPickerOpen(false)}
-              >
-                <img src="https://flagcdn.com/w80/br.png" alt="Português" />
-                <span>Português</span>
-              </a>
-              <a
-                className="lang-picker-flag-btn"
-                href={DRIVE_EN}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() => setLangPickerOpen(false)}
-              >
-                <img src="https://flagcdn.com/w80/us.png" alt="English" />
-                <span>English</span>
-              </a>
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
     </>
   );
 }

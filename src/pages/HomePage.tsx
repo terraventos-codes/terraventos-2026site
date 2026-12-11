@@ -15,7 +15,19 @@ import { getOportunidadesData } from '../data/oportunidadesDataI18n';
 import { useTransitionNavigate } from '../router/useTransitionNavigate';
 import { scrollToSection } from '../utils/scrollToSection';
 
-const heroSlides = ['/banners/banners-01.webp', '/banners/banners-02.webp', '/banners/banners-03.webp', '/banners/banners-04.webp'] as const;
+// Slides do cabeçalho: abertura da marca, imóveis em destaque (mais recentes) e a Casa Terra Ventos.
+// Para trocar um imóvel em destaque, basta trocar o id abaixo (o id do imóvel em oportunidadesData).
+type HeroSlide =
+  | { kind: 'brand'; image: string; copyIndex: number; action: 'contato' | 'regioes' }
+  | { kind: 'property'; id: string };
+
+const heroSlides: HeroSlide[] = [
+  { kind: 'brand', image: '/banners/banners-04.webp', copyIndex: 3, action: 'contato' },
+  { kind: 'property', id: 'piticcaia-lodge-pe-na-areia-prea' },
+  { kind: 'property', id: 'vilarejo-barlavento-moreias-camocim' },
+  { kind: 'property', id: 'villa-casa-suica-kite-villas-guajiru' },
+  { kind: 'brand', image: '/banners/banners-03.webp', copyIndex: 2, action: 'regioes' },
+];
 
 export default function HomePage() {
   const { t, i18n } = useTranslation();
@@ -25,7 +37,7 @@ export default function HomePage() {
   useEffect(() => {
     const intervalId = window.setInterval(() => {
       setHeroSlideIndex((prev) => (prev + 1) % heroSlides.length);
-    }, 12000);
+    }, 9000);
     return () => window.clearInterval(intervalId);
   }, []);
 
@@ -33,21 +45,52 @@ export default function HomePage() {
     transitionNavigate(`/propriedade/${item.slug}`);
   };
 
+  const localizedOps = getOportunidadesData(i18n.language);
+  const titles = t('hero.titles', { returnObjects: true }) as string[];
+  const subtitles = t('hero.subtitles', { returnObjects: true }) as string[];
+  const tags = t('hero.tags', { returnObjects: true }) as string[];
+
+  const resolvedSlides = heroSlides.flatMap((slide) => {
+    if (slide.kind === 'brand') {
+      return [{
+        key: slide.image,
+        image: slide.image,
+        tag: tags[slide.copyIndex],
+        title: titles[slide.copyIndex],
+        subtitle: subtitles[slide.copyIndex],
+        cta: slide.action === 'regioes' ? t('nav.regioes') : t('hero.saberMais'),
+        onClick: () => scrollToSection(slide.action),
+      }];
+    }
+    const item = oportunidadesData.find((o) => o.id === slide.id);
+    const local = localizedOps.find((o) => o.id === slide.id);
+    if (!item || !local || item.unlisted) return [];
+    const [name, ...rest] = local.propertyTitle.split(' — ');
+    return [{
+      key: item.id,
+      image: item.gallery?.main || item.image,
+      tag: local.badge,
+      title: name,
+      subtitle: [rest.join(' — '), local.location, [local.priceTag, local.price].filter(Boolean).join(' ')]
+        .filter(Boolean)
+        .join('<br />'),
+      cta: t('hero.verImovel'),
+      onClick: () => handleSelectOpportunity(item),
+    }];
+  });
+
   return (
     <>
       <div className="hero-background">
         <section className="hero" id="inicio">
           <div className="hero-slides" aria-hidden="true">
-            {heroSlides.map((src, index) => {
-              const isActive = index === heroSlideIndex;
-              return (
-                <div
-                  key={src}
-                  className={`hero-slide ${isActive ? 'is-active' : ''}`}
-                  style={{ backgroundImage: `url('${src}')` }}
-                />
-              );
-            })}
+            {resolvedSlides.map((slide, index) => (
+              <div
+                key={slide.key}
+                className={`hero-slide ${index === heroSlideIndex ? 'is-active' : ''}`}
+                style={{ backgroundImage: `url('${slide.image}')` }}
+              />
+            ))}
           </div>
           <div className="hero-overlay" aria-hidden="true" />
 
@@ -75,53 +118,23 @@ export default function HomePage() {
           </div>
 
           <div className="hero-text-container">
-            {[0, 1, 2, 3].map((index) => {
-              const titles = t('hero.titles', { returnObjects: true }) as string[];
-              const subtitles = t('hero.subtitles', { returnObjects: true }) as string[];
-              const tags = t('hero.tags', { returnObjects: true }) as string[];
-              const isActive = heroSlideIndex === index;
+            {resolvedSlides.map((slide, index) => (
+              <div key={slide.key} className={`hero-content-group ${heroSlideIndex === index ? 'is-active' : ''}`}>
+                <div className="hero-tag">{slide.tag}</div>
+                <h2 className="hero-title" dangerouslySetInnerHTML={{ __html: slide.title }} />
+                <p className="hero-subtitle" dangerouslySetInnerHTML={{ __html: slide.subtitle }} />
 
-              return (
-                <div key={index} className={`hero-content-group ${isActive ? 'is-active' : ''}`}>
-                  <div className="hero-tag">{tags[index]}</div>
-                  <h2 className="hero-title" dangerouslySetInnerHTML={{ __html: titles[index] }} />
-                  <p className="hero-subtitle" dangerouslySetInnerHTML={{ __html: subtitles[index] }} />
-
-                  <div className="hero-cta-wrapper">
-                    <button
-                      className="cta-button secondary"
-                      type="button"
-                      onClick={() => {
-                        if (index === 1) {
-                          const bitupita = oportunidadesData.find((o) => o.id === '02');
-                          if (bitupita) handleSelectOpportunity(bitupita);
-                        } else if (index === 0) {
-                          scrollToSection('estudo');
-                        } else if (index === 2) {
-                          scrollToSection('regioes');
-                        } else {
-                          scrollToSection('contato');
-                        }
-                      }}
-                    >
-                      {(() => {
-                        if (index === 0) return t('estudo.cta');
-                        if (index === 1) {
-                          const found = getOportunidadesData(i18n.language).find((o) => o.id === '02');
-                          return found ? found.badge : 'Venda';
-                        }
-                        if (index === 2) return t('nav.regioes');
-                        return t('hero.saberMais');
-                      })()}
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                        <line x1="7" y1="17" x2="17" y2="7"></line>
-                        <polyline points="7 7 17 7 17 17"></polyline>
-                      </svg>
-                    </button>
-                  </div>
+                <div className="hero-cta-wrapper">
+                  <button className="cta-button secondary" type="button" onClick={slide.onClick}>
+                    {slide.cta}
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <line x1="7" y1="17" x2="17" y2="7"></line>
+                      <polyline points="7 7 17 7 17 17"></polyline>
+                    </svg>
+                  </button>
                 </div>
-              );
-            })}
+              </div>
+            ))}
           </div>
 
           <div className="floating-card">

@@ -21,6 +21,16 @@
       "permanent": false
     },
     {
+      "source": "/propriedade/terrenos-bitupita(/?)",
+      "destination": "/propriedades",
+      "permanent": false
+    },
+    {
+      "source": "/:lang(en|es)/propriedade/terrenos-bitupita(/?)",
+      "destination": "/:lang/propriedades",
+      "permanent": false
+    },
+    {
       "source": "/propriedade/casa-beira-mar-tatajuba",
       "destination": "/propriedades",
       "permanent": false

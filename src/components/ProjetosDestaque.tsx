@@ -473,18 +473,6 @@ const projetos = [
     detailIndex: 1,
   },
   {
-    id: "02",
-    image: "/imoveis/terrenos-bitupita-01.webp",
-    tag: "VENDA",
-    location: "Bitupitá, Ceará, Brasil",
-    title: "Terrenos em Bitupitá",
-    area: "4.300 m²",
-    beds: null,
-    baths: null,
-    price: "A partir de R$ 150 MIL",
-    detailIndex: 3,
-  },
-  {
     id: "03",
     image: "/imoveis/vila-do-ingles-23-piscina-palmeiras.webp",
     tag: "TEMPORADA",
