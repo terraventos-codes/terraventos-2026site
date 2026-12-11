@@ -1,6 +1,7 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
+import { COPY_OVERRIDES } from './i18nCopy';
 
 i18n
   .use(LanguageDetector)
@@ -744,5 +745,10 @@ i18n
       escapeValue: false
     }
   });
+
+// Textos de marca (chamadas/títulos/CTAs) por cima dos textos base.
+for (const [lng, copy] of Object.entries(COPY_OVERRIDES)) {
+  i18n.addResourceBundle(lng, 'translation', copy, true, true);
+}
 
 export default i18n;

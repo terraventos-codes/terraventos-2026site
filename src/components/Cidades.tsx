@@ -4,13 +4,6 @@ import { useTranslation } from 'react-i18next';
 
 const cidadesData = [
   {
-    id: 1,
-    image: '/cards/cards-02.webp',
-    title: 'Cumbuco, Ceará',
-    description:
-      'Infraestrutura completa e proximidade estratégica com Fortaleza. Um mercado maduro, com liquidez imediata e fluxo constante de turistas internacionais o ano todo.',
-  },
-  {
     id: 2,
     image: '/cards/cards-09.webp',
     title: 'Tatajuba, Ceará',
@@ -37,13 +30,6 @@ const cidadesData = [
     title: 'Preá, Ceará',
     description:
       'Epicentro do kitesurf global com infraestrutura consolidada e demanda internacional constante.',
-  },
-  {
-    id: 6,
-    image: '/cards/cards-04.webp',
-    title: 'Flecheiras, Ceará',
-    description:
-      'Infraestrutura de luxo consolidada e demanda internacional recorde. Onde o estilo de vida cosmopolita encontra a melhor janela de vento do planeta.',
   },
   {
     id: 7,
