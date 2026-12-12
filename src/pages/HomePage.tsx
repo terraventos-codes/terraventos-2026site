@@ -11,6 +11,7 @@ import Depoimentos from '../components/Depoimentos';
 import FormularioLuxo from '../components/FormularioLuxo';
 import BlogSection from '../components/BlogSection';
 import BuscaImoveisHome from '../components/BuscaImoveisHome';
+import heroImages from '../data/heroImages.json';
 import { oportunidadesData, type OportunidadeDetalhe } from '../data/oportunidadesData';
 import { getOportunidadesData } from '../data/oportunidadesDataI18n';
 import { useTransitionNavigate } from '../router/useTransitionNavigate';
@@ -18,6 +19,8 @@ import { useTransitionNavigate } from '../router/useTransitionNavigate';
 // Slides do cabeçalho: só imóveis à venda do site. A seleção muda todo dia
 // (sorteio fixo por data, no fuso de Fortaleza), então cada dia mostra outros imóveis
 // e todos os visitantes do mesmo dia veem os mesmos destaques.
+// Só imóveis com foto principal em alta resolução e horizontal (lista gerada no build).
+const HERO_OK = new Set<string>(heroImages);
 const HERO_SLIDE_COUNT = 5;
 const FORTALEZA_UTC_OFFSET_MS = 3 * 60 * 60 * 1000;
 
@@ -37,6 +40,7 @@ function pickDailyHeroProperties(): OportunidadeDetalhe[] {
     (item) =>
       !item.unlisted &&
       item.category !== 'temporada' &&
+      HERO_OK.has(item.slug) &&
       Boolean(item.gallery?.main || item.image) &&
       Boolean(item.price),
   );
