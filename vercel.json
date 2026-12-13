@@ -73,7 +73,7 @@
       "destination": "/api/blog-page?slug=:slug&lang=:lang"
     },
     {
-      "source": "/((?!assets|favicon\\.ico|api|bitupita|advogados|parceiros|founders|aboutme|llms\\.txt|robots\\.txt)[^.]*)",
+      "source": "/((?!assets|favicon\\.ico|api|bitupita|advogados|parceiros|founders|aboutme|oppcastelhano|llms\\.txt|robots\\.txt)[^.]*)",
       "destination": "/index.html"
     }
   ],
