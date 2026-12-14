@@ -64,7 +64,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding-top:30px}
 </div>
 <main id="doc"></main>
 <script>
-const SALT="C6RGt33KP1hWm11Q1QeApg==",ITER=600000;
+const SALT="2vEsLHQ2i1B49vvBgD7KRg==",ITER=600000;
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const TYPES={webp:"image/webp",mp4:"video/mp4"};
 async function keyFrom(pw){
@@ -72,24 +72,25 @@ async function keyFrom(pw){
   return crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(SALT),iterations:ITER,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
 }
 async function dec(key,url){
-  const buf=new Uint8Array(await (await fetch(url)).arrayBuffer());
+  const r=await fetch(url);if(!r.ok)throw new Error("net");
+  const buf=new Uint8Array(await r.arrayBuffer());
   return crypto.subtle.decrypt({name:"AES-GCM",iv:buf.slice(0,12)},key,buf.slice(12));
 }
 async function unlock(pw){
   const key=await keyFrom(pw);
-  const html=new TextDecoder().decode(await dec(key,"data/content.bin"));
+  const html=new TextDecoder().decode(await dec(key,"/oppcastelhano/data/content.bin"));
   const doc=document.getElementById("doc");
   doc.innerHTML=html;document.getElementById("gate").style.display="none";doc.style.display="block";
   try{sessionStorage.setItem("tv-opp",pw)}catch(e){}
   for(const el of doc.querySelectorAll("[data-enc]")){
     const name=el.dataset.enc,ext=name.split(".").pop();
-    dec(key,"data/"+name+".bin").then(b=>{el.src=URL.createObjectURL(new Blob([b],{type:TYPES[ext]}))}).catch(()=>{});
+    dec(key,"/oppcastelhano/data/"+name+".bin").then(b=>{el.src=URL.createObjectURL(new Blob([b],{type:TYPES[ext]}))}).catch(()=>{});
   }
 }
 document.getElementById("f").addEventListener("submit",async e=>{
   e.preventDefault();const btn=document.getElementById("go"),err=document.getElementById("err");
   btn.disabled=true;err.textContent="";
-  try{await unlock(document.getElementById("pw").value)}catch(x){err.textContent="Senha incorreta."}
+  try{await unlock(document.getElementById("pw").value)}catch(x){err.textContent=x.message==="net"?"Erro ao carregar. Tente de novo.":"Senha incorreta."}
   btn.disabled=false;
 });
 (async()=>{let s=null;try{s=sessionStorage.getItem("tv-opp")}catch(e){}if(s){try{await unlock(s)}catch(e){}}})();
