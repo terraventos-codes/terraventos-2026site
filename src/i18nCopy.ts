@@ -8,6 +8,14 @@
 type Copy = Record<string, unknown>;
 
 const pt: Copy = {
+  fundador: {
+    badge: 'Fundador',
+    cargo: 'Fundador e CEO da Terra Ventos',
+    alt: 'Retrato ilustrado de Bernardo Carvalho Wertheim',
+    bio1: 'Criado no Rio de Janeiro, Bernardo passou uma década em Londres, entre a Bloomberg Television e agências como Digitas e DDB. Depois fundou a The Bridge, rede global de profissionais digitais adquirida pelo Gi Group Holding em 2023.',
+    bio2: 'Hoje mora no Preá, de onde comanda a Terra Ventos. Também é Investor & Partner para a América Latina na Gestio Capital, conselheiro da ONG Generation e apoiador de projetos de proteção animal na região.',
+    cta: 'Conheça a história',
+  },
   hero: {
     card: { experience: '10+ anos lendo o vento\ne o mercado do Ceará' },
     verImovel: 'Conhecer este imóvel',
@@ -85,6 +93,14 @@ const pt: Copy = {
 };
 
 const en: Copy = {
+  fundador: {
+    badge: 'Founder',
+    cargo: 'Founder and CEO of Terra Ventos',
+    alt: 'Illustrated portrait of Bernardo Carvalho Wertheim',
+    bio1: 'Raised in Rio de Janeiro, Bernardo spent a decade in London, between Bloomberg Television and agencies such as Digitas and DDB. He then founded The Bridge, a global network of digital professionals acquired by Gi Group Holding in 2023.',
+    bio2: 'Today he lives in Preá, where he runs Terra Ventos. He is also Investor & Partner for Latin America at Gestio Capital, a Board Advisor to the NGO Generation and a supporter of local animal-welfare projects.',
+    cta: 'Read his story',
+  },
   hero: {
     card: { experience: '10+ years reading the wind\nand the Ceará market' },
     verImovel: 'Discover this property',
@@ -162,6 +178,14 @@ const en: Copy = {
 };
 
 const es: Copy = {
+  fundador: {
+    badge: 'Fundador',
+    cargo: 'Fundador y CEO de Terra Ventos',
+    alt: 'Retrato ilustrado de Bernardo Carvalho Wertheim',
+    bio1: 'Criado en Río de Janeiro, Bernardo pasó una década en Londres, entre Bloomberg Television y agencias como Digitas y DDB. Después fundó The Bridge, una red global de profesionales digitales adquirida por Gi Group Holding en 2023.',
+    bio2: 'Hoy vive en Preá, desde donde dirige Terra Ventos. También es Investor & Partner para América Latina en Gestio Capital, consejero de la ONG Generation y apoya proyectos de protección animal en la región.',
+    cta: 'Conoce su historia',
+  },
   hero: {
     card: { experience: '10+ años leyendo el viento\ny el mercado de Ceará' },
     verImovel: 'Conocer este inmueble',

@@ -1,0 +1,110 @@
+.fundador-section {
+  background: #f3f0e9;
+  color: #142431;
+  margin: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 80px 48px 0;
+  overflow: hidden;
+}
+
+.fundador-container {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+  gap: 72px;
+  align-items: end;
+}
+
+/* O retrato tem fundo branco: multiply funde com o fundo da seção.
+   Ele encosta na borda de baixo, onde o desenho termina. */
+.fundador-retrato {
+  display: block;
+  width: 100%;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+
+.fundador-texto {
+  align-self: center;
+  padding-bottom: 80px;
+}
+
+.fundador-badge {
+  display: inline-block;
+  background-color: #C4B096;
+  color: #111827;
+  padding: 4px 16px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-family: 'Diodrum', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.fundador-nome {
+  font-family: 'Avenir', sans-serif;
+  font-size: 2.4rem;
+  font-weight: 400;
+  line-height: 1.15;
+  color: #142431;
+  margin: 20px 0 8px;
+}
+
+.fundador-cargo {
+  font-family: 'Diodrum', sans-serif;
+  font-size: 1rem;
+  color: rgba(20, 36, 49, 0.75);
+  margin: 0 0 24px;
+}
+
+.fundador-bio {
+  font-family: 'Diodrum', sans-serif;
+  font-size: 1rem;
+  line-height: 1.65;
+  margin: 0 0 16px;
+}
+
+.fundador-link {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 14px 34px;
+  border-radius: 30px;
+  background-color: #142431;
+  color: #f3f0e9;
+  font-weight: 600;
+  text-decoration: none;
+  transition: filter 0.2s;
+}
+
+.fundador-link:hover {
+  filter: brightness(1.25);
+}
+
+@media (max-width: 768px) {
+  .fundador-section {
+    padding: 56px 20px 0;
+  }
+
+  .fundador-container {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    text-align: center;
+  }
+
+  /* No celular: texto primeiro, retrato encostado na base */
+  .fundador-retrato {
+    order: 2;
+    max-width: 280px;
+    margin: 0 auto;
+  }
+
+  .fundador-texto {
+    padding-bottom: 24px;
+  }
+
+  .fundador-nome {
+    font-size: 1.8rem;
+  }
+}

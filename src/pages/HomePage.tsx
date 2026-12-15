@@ -9,6 +9,7 @@ import Mapa from '../components/Mapa';
 import Assessoria from '../components/Assessoria';
 import Depoimentos from '../components/Depoimentos';
 import FormularioLuxo from '../components/FormularioLuxo';
+import Fundador from '../components/Fundador';
 import BlogSection from '../components/BlogSection';
 import BuscaImoveisHome from '../components/BuscaImoveisHome';
 import heroImages from '../data/heroImages.json';
@@ -191,6 +192,7 @@ export default function HomePage() {
       <section className="beach-banner beach-banner--dji"></section>
       <Depoimentos />
       <FormularioLuxo />
+      <Fundador />
     </>
   );
 }

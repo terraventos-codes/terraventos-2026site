@@ -117,18 +117,8 @@ export default function EstudoVentos() {
               </button>
 
               <div className="estudo-video-info">
-                <img
-                  className="estudo-video-retrato"
-                  src="/bernardo-retrato.webp"
-                  alt="Bernardo Carvalho Wertheim"
-                  width={480}
-                  height={480}
-                  loading="lazy"
-                />
-                <div>
-                  <h4>Bernardo Carvalho Wertheim</h4>
-                  <p>{videoInfo[0]}</p>
-                </div>
+                <h4>Bernardo Carvalho Wertheim</h4>
+                <p>{videoInfo[0]}</p>
               </div>
             </div>
           </div>
