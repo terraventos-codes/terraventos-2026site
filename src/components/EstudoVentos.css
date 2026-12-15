@@ -130,12 +130,37 @@
 .estudo-video-info {
   position: absolute;
   bottom: 0px;
+  z-index: 16;
+  pointer-events: none;
+  box-sizing: border-box;
   left: 0px;
   width: 100%;
   padding: 40px 32px 24px 32px;
   background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 100%);
   color: #fff;
   text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.estudo-video-retrato {
+  width: 96px;
+  height: 96px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+@media (max-width: 600px) {
+  .estudo-video-info {
+    gap: 14px;
+  }
+
+  .estudo-video-retrato {
+    width: 72px;
+    height: 72px;
+  }
 }
 
 .estudo-video-info h4 {

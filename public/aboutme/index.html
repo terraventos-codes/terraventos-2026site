@@ -87,6 +87,8 @@ main,header.top,footer{position:relative;z-index:2}
 #globe.drag{cursor:grabbing}
 .drag-hint{position:absolute;right:4%;top:2%;font-family:var(--hand);font-size:22px;color:var(--ink-soft);transform:rotate(-6deg)}
 .drag-hint::after{content:"";display:block;width:60px;height:22px;margin:2px 0 0 30px;border-bottom:1.4px solid var(--ink-soft);border-radius:0 0 40px 40px;transform:rotate(12deg)}
+.retrato{margin:0 auto;padding:clamp(40px,7vw,90px) 18px;width:min(86vw,400px);box-sizing:border-box}
+.retrato img{display:block;width:100%;height:auto}
 .places-lab{margin-top:34px;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--ink-soft)}
 .places{list-style:none;display:flex;flex-wrap:wrap;gap:6px 6px;margin-top:12px;max-width:560px}
 .places button{font-family:var(--display);font-size:20px;padding:4px 12px;border-radius:999px;border:1px solid transparent;transition:border-color .8s ease,background .8s ease}
@@ -268,6 +270,8 @@ footer small{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:
     <p class="drag-hint" aria-hidden="true" data-i18n="h.drag">drag me</p>
   </div>
 </section>
+
+<figure class="retrato reveal"><img src="/aboutme/retrato-bernardo.webp" alt="Bernardo C. Wertheim" width="720" height="1084" loading="lazy"></figure>
 
 <!-- 01 ORIGINS -->
 <section class="chapter" id="origins" data-world="1">
