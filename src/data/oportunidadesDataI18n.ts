@@ -4017,6 +4017,56 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
     category: "venda"
   },
   {
+    id: "lote-143-vila-carnauba-frente-lagoa-prea",
+    slug: "lote-143-vila-carnauba-frente-lagoa-prea",
+    title: "FOR SALE",
+    searchTitle: "Lot 143 at Vila Carnaúba — Lagoon Front — 592.81 sqm — Preá",
+    image: "/imoveis/lote-143-vila-carnauba-frente-lagoa-prea-01-lagoa-beach-club-vila-carnauba.webp",
+    badge: "Lagoon Front",
+    propertyTitle: "LAGOON-FRONT LOT AT VILA CARNAÚBA — 592.81 SQM — PREÁ BEACH",
+    location: "Preá Beach, Cruz - CE",
+    rating: 5,
+    exclusiveText: "Facing Lagoon 05 | 592.81 sqm | Vila Carnaúba community | About 800 m from the beach",
+    summaryDescription: "For sale: Lot 143 at Vila Carnaúba, the gated community of the Anantara hotel at Preá Beach. 592.81 sqm facing Lagoon 05, a lagoon reserved for the homes around it, about 800 m from the beach.",
+    about: [
+      "Lot 143 at Vila Carnaúba, a high-end gated community at Preá Beach where the Anantara Preá Hotel & Spa is being built. The lot has 592.81 sqm and faces Lagoon 05.",
+      "Lagoon 05 has about 4,000 sqm of water and is reserved for the 11 homes around it, as is the sand strip along its shore. The lot has about 25 m of frontage on Alameda do Cardeiro, 34 m of depth and 10 m on the lagoon side.",
+      "The lot is in Phase 1, which already has its occupancy permit, with internal roads, bike paths, gatehouse and water and sewage treatment. Electric carts get around inside the community, and the kite club is on the beach, about 800 m in a straight line. According to the developer, the Anantara hotel, the Sunset Club and the permanent Kite Club are planned for the 2027 and 2028 seasons.",
+      "Use is residential, with plans approved by the community's building committee. Rentals go through the community's rental program or for stays longer than 4 days. Contact Terra Ventos to receive the full lot sheet, documentation and terms."
+    ],
+    infra: [
+      "Lot area: 592.81 sqm",
+      "Facing Lagoon 05 (reserved for the surrounding homes)",
+      "About 25 m frontage and 34 m depth",
+      "Phase 1 with occupancy permit",
+      "About 800 m from the beach (straight line)",
+      "Vila Carnaúba community, Preá Beach, Cruz - CE"
+    ],
+    facilities: [
+      "592.81 sqm",
+      "Lagoon Front",
+      "Gated Community",
+      "Kite Club",
+      "Preá Beach"
+    ],
+    documents: [
+      {
+        label: "Plan of Lot 143 and Lagoon 05",
+        url: "/documentos/lote-143-vila-carnauba-frente-lagoa-prea-planta-lote-143-lagoa-05.pdf",
+        legend: "Detail of the community masterplan with the lot highlighted, approximate measurements and Lagoon 05."
+      },
+      {
+        label: "Masterplan: the lot in the community",
+        url: "/documentos/lote-143-vila-carnauba-frente-lagoa-prea-masterplan-lote-143-no-condominio.pdf",
+        legend: "Location of Lot 143 in Vila Carnaúba, with the gatehouse, lagoons and the planned hotel, Sunset Club and Kite Club."
+      }
+    ],
+    priceTag: "Price",
+    price: "ON REQUEST",
+    installments: "Contact us for terms",
+    category: "venda"
+  },
+  {
     id: "terreno-frente-mar-barrinha-5684m",
     slug: "terreno-frente-mar-barrinha-5684m",
     title: "FOR SALE",
@@ -6484,6 +6534,56 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
     ],
     priceTag: "Valor",
     price: "R$ 3.500.000,00",
+    installments: "Consulte las condiciones",
+    category: "venda"
+  },
+  {
+    id: "lote-143-vila-carnauba-frente-lagoa-prea",
+    slug: "lote-143-vila-carnauba-frente-lagoa-prea",
+    title: "VENTA",
+    searchTitle: "Lote 143 en Vila Carnaúba — Frente a la Laguna — 592,81 m² — Preá",
+    image: "/imoveis/lote-143-vila-carnauba-frente-lagoa-prea-01-lagoa-beach-club-vila-carnauba.webp",
+    badge: "Frente a la Laguna",
+    propertyTitle: "LOTE FRENTE A LA LAGUNA EN VILA CARNAÚBA — 592,81 m² — PLAYA DE PREÁ",
+    location: "Playa de Preá, Cruz - CE",
+    rating: 5,
+    exclusiveText: "Frente a la Laguna 05 | 592,81 m² | Condominio Vila Carnaúba | A unos 800 m de la playa",
+    summaryDescription: "En venta: Lote 143 en Vila Carnaúba, el condominio del hotel Anantara en la Playa de Preá. Son 592,81 m² frente a la Laguna 05, de uso exclusivo de las casas a su alrededor, a unos 800 m de la playa.",
+    about: [
+      "Lote 143 en Vila Carnaúba, condominio de alto nivel en la Playa de Preá donde se está construyendo el Anantara Preá Hotel & Spa. El lote tiene 592,81 m² y está frente a la Laguna 05.",
+      "La Laguna 05 tiene unos 4.000 m² de espejo de agua y es de uso exclusivo de las 11 unidades a su alrededor, igual que la franja de arena de su orilla. El lote tiene unos 25 m de frente a la Alameda do Cardeiro, 34 m de fondo y 10 m del lado de la laguna.",
+      "El lote está en la Fase 1, que ya tiene certificado de habitabilidad, con vías internas, ciclovías, portería y plantas de tratamiento de agua y saneamiento. Dentro del condominio circulan carritos eléctricos, y el club de kite está en la playa, a unos 800 m en línea recta. Según la desarrolladora, el hotel Anantara, el Sunset Club y el Kite Club definitivo están previstos para las temporadas 2027 y 2028.",
+      "El uso es residencial, con proyecto aprobado por el comité de obras del condominio. El alquiler se hace por el programa de alquiler del condominio o por períodos de más de 4 días. Hable con Terra Ventos para recibir la ficha completa del lote, la documentación y las condiciones."
+    ],
+    infra: [
+      "Área del lote: 592,81 m²",
+      "Frente a la Laguna 05 (uso exclusivo de las unidades a su alrededor)",
+      "Unos 25 m de frente y 34 m de fondo",
+      "Fase 1 con certificado de habitabilidad",
+      "A unos 800 m de la playa (en línea recta)",
+      "Condominio Vila Carnaúba, Playa de Preá, Cruz - CE"
+    ],
+    facilities: [
+      "592,81 m²",
+      "Frente a la Laguna",
+      "Condominio Cerrado",
+      "Kite Club",
+      "Playa de Preá"
+    ],
+    documents: [
+      {
+        label: "Plano del Lote 143 y la Laguna 05",
+        url: "/documentos/lote-143-vila-carnauba-frente-lagoa-prea-planta-lote-143-lagoa-05.pdf",
+        legend: "Recorte del masterplan del condominio con el lote destacado, las medidas aproximadas y la Laguna 05."
+      },
+      {
+        label: "Masterplan: el lote en el condominio",
+        url: "/documentos/lote-143-vila-carnauba-frente-lagoa-prea-masterplan-lote-143-no-condominio.pdf",
+        legend: "Ubicación del Lote 143 en Vila Carnaúba, con portería, lagunas y el hotel, Sunset Club y Kite Club previstos."
+      }
+    ],
+    priceTag: "Valor",
+    price: "A CONSULTAR",
     installments: "Consulte las condiciones",
     category: "venda"
   },
