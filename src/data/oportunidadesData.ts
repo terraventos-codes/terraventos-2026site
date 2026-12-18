@@ -4035,6 +4035,52 @@ export const oportunidadesData: OportunidadeDetalhe[] = [
   category: "venda"
 },
 {
+  id: "lote-143-vila-carnauba-frente-lagoa-prea",
+  slug: "lote-143-vila-carnauba-frente-lagoa-prea",
+  title: "VENDA",
+  searchTitle: "Lote 143 no Vila Carnaúba — Frente para a Lagoa — 592,81 m² — Preá",
+  image: "/imoveis/lote-143-vila-carnauba-frente-lagoa-prea-01-planta-lote-frente-lagoa.webp",
+  badge: "Frente Lagoa",
+  propertyTitle: "LOTE DE FRENTE PARA A LAGOA NO VILA CARNAÚBA — 592,81 m² — PRAIA DO PREÁ",
+  location: "Praia do Preá, Cruz - CE",
+  rating: 5,
+  exclusiveText: "Frente para a Lagoa 05 | 592,81 m² | Condomínio Vila Carnaúba | Cerca de 800 m da praia",
+  summaryDescription: "À venda: Lote 143 no Vila Carnaúba, o condomínio do Hotel Anantara na Praia do Preá. São 592,81 m² de frente para a Lagoa 05, uma lagoa de uso exclusivo das casas ao redor, a cerca de 800 m da praia.",
+  about: [
+    "Lote 143 no Vila Carnaúba, condomínio de alto padrão na Praia do Preá onde está sendo construído o Hotel & Spa Anantara Preá. O lote tem 592,81 m² e fica de frente para a Lagoa 05.",
+    "A Lagoa 05 tem cerca de 4 mil m² de espelho d'água e é de uso exclusivo das 11 unidades ao redor. A faixa de areia em volta da lagoa também é reservada a esses moradores. O lote tem cerca de 25 m de frente para a Alameda do Cardeiro, 34 m de profundidade e 10 m na beira da lagoa.",
+    "O lote fica na Fase 1, que já tem habite-se, com vias internas, ciclovias, portaria e estações de tratamento de água e esgoto. Dentro do condomínio circulam carrinhos elétricos, e o clube de kite fica na praia, a cerca de 800 m em linha reta. Segundo a incorporadora, o hotel Anantara, o Sunset Club e o Kite Club definitivo estão previstos para as temporadas de 2027 e 2028.",
+    "O uso é residencial, com projeto aprovado pelo comitê de obras do condomínio. A locação é feita pelo programa de locação do condomínio ou por períodos acima de 4 dias. Fale com a Terra Ventos para receber a ficha completa do lote, a documentação e as condições."
+  ],
+  infra: [
+    "Área do lote: 592,81 m²",
+    "Frente para a Lagoa 05 (uso exclusivo das unidades ao redor)",
+    "Cerca de 25 m de frente e 34 m de profundidade",
+    "Fase 1 com habite-se",
+    "Cerca de 800 m da praia (em linha reta)",
+    "Condomínio Vila Carnaúba, Praia do Preá, Cruz - CE"
+  ],
+  facilities: [
+    "592,81 m²",
+    "Frente Lagoa",
+    "Condomínio Fechado",
+    "Kite Club",
+    "Praia do Preá"
+  ],
+  gallery: {
+    main: "/imoveis/lote-143-vila-carnauba-frente-lagoa-prea-01-planta-lote-frente-lagoa.webp",
+    sideTop: "/imoveis/lote-143-vila-carnauba-frente-lagoa-prea-02-masterplan-vila-carnauba.webp",
+    sideBottom: "/imoveis/lote-143-vila-carnauba-frente-lagoa-prea-03-bar-de-praia-vila-carnauba.webp",
+    extra: []
+  },
+  mapImage: "/mapa.avif",
+  mapUrl: "https://maps.google.com/maps?q=-2.8175,-40.4100&hl=pt-BR&z=14&output=embed",
+  priceTag: "Valor",
+  price: "SOB CONSULTA",
+  installments: "Consulte condições",
+  category: "venda"
+},
+{
   id: "terreno-1241m2-prea-rua-das-dunas",
   slug: "terreno-1241m2-prea-rua-das-dunas",
   title: "VENDA",
