@@ -131,7 +131,7 @@ const projetos = [
   },
   {
     id: "lote-143-vila-carnauba-frente-lagoa-prea",
-    image: "/imoveis/lote-143-vila-carnauba-frente-lagoa-prea-01-planta-lote-frente-lagoa.webp",
+    image: "/imoveis/lote-143-vila-carnauba-frente-lagoa-prea-01-lagoa-beach-club-vila-carnauba.webp",
     tag: "VENDA",
     location: "Praia do Preá, Cruz - CE",
     title: "LOTE DE FRENTE PARA A LAGOA NO VILA CARNAÚBA — 592,81 m²",

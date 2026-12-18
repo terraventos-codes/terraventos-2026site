@@ -4039,7 +4039,7 @@ export const oportunidadesData: OportunidadeDetalhe[] = [
   slug: "lote-143-vila-carnauba-frente-lagoa-prea",
   title: "VENDA",
   searchTitle: "Lote 143 no Vila Carnaúba — Frente para a Lagoa — 592,81 m² — Preá",
-  image: "/imoveis/lote-143-vila-carnauba-frente-lagoa-prea-01-planta-lote-frente-lagoa.webp",
+  image: "/imoveis/lote-143-vila-carnauba-frente-lagoa-prea-01-lagoa-beach-club-vila-carnauba.webp",
   badge: "Frente Lagoa",
   propertyTitle: "LOTE DE FRENTE PARA A LAGOA NO VILA CARNAÚBA — 592,81 m² — PRAIA DO PREÁ",
   location: "Praia do Preá, Cruz - CE",
@@ -4068,13 +4068,32 @@ export const oportunidadesData: OportunidadeDetalhe[] = [
     "Praia do Preá"
   ],
   gallery: {
-    main: "/imoveis/lote-143-vila-carnauba-frente-lagoa-prea-01-planta-lote-frente-lagoa.webp",
-    sideTop: "/imoveis/lote-143-vila-carnauba-frente-lagoa-prea-02-masterplan-vila-carnauba.webp",
-    sideBottom: "/imoveis/lote-143-vila-carnauba-frente-lagoa-prea-03-bar-de-praia-vila-carnauba.webp",
-    extra: []
+    main: "/imoveis/lote-143-vila-carnauba-frente-lagoa-prea-01-lagoa-beach-club-vila-carnauba.webp",
+    sideTop: "/imoveis/lote-143-vila-carnauba-frente-lagoa-prea-02-lagoa-vila-carnauba.webp",
+    sideBottom: "/imoveis/lote-143-vila-carnauba-frente-lagoa-prea-03-kite-lift-vila-carnauba.webp",
+    extra: [
+      '/imoveis/lote-143-vila-carnauba-frente-lagoa-prea-04-lagoa-praia-vila-carnauba.webp',
+      '/imoveis/lote-143-vila-carnauba-frente-lagoa-prea-05-vista-aerea-casas-vila-carnauba.webp',
+      '/imoveis/lote-143-vila-carnauba-frente-lagoa-prea-06-kite-center-duotone-prea.webp',
+      '/imoveis/lote-143-vila-carnauba-frente-lagoa-prea-07-sunset-bar-vila-carnauba.webp',
+      '/imoveis/lote-143-vila-carnauba-frente-lagoa-prea-08-quadras-esportivas-vila-carnauba.webp',
+      '/imoveis/lote-143-vila-carnauba-frente-lagoa-prea-09-restaurante-vista-lagoa.webp'
+    ]
   },
   mapImage: "/mapa.avif",
   mapUrl: "https://maps.google.com/maps?q=-2.8175,-40.4100&hl=pt-BR&z=14&output=embed",
+  documents: [
+    {
+      label: "Planta do Lote 143 e da Lagoa 05",
+      url: "/documentos/lote-143-vila-carnauba-frente-lagoa-prea-planta-lote-143-lagoa-05.pdf",
+      legend: "Recorte do masterplan do condomínio com o lote destacado, as medidas aproximadas e a Lagoa 05."
+    },
+    {
+      label: "Masterplan: o lote no condomínio",
+      url: "/documentos/lote-143-vila-carnauba-frente-lagoa-prea-masterplan-lote-143-no-condominio.pdf",
+      legend: "Posição do Lote 143 no Vila Carnaúba, com portaria, lagoas, hotel, Sunset Club e Kite Club previstos."
+    }
+  ],
   priceTag: "Valor",
   price: "SOB CONSULTA",
   installments: "Consulte condições",

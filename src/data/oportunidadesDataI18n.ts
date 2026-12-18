@@ -4021,7 +4021,7 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
     slug: "lote-143-vila-carnauba-frente-lagoa-prea",
     title: "FOR SALE",
     searchTitle: "Lot 143 at Vila Carnaúba — Lagoon Front — 592.81 sqm — Preá",
-    image: "/imoveis/lote-143-vila-carnauba-frente-lagoa-prea-01-planta-lote-frente-lagoa.webp",
+    image: "/imoveis/lote-143-vila-carnauba-frente-lagoa-prea-01-lagoa-beach-club-vila-carnauba.webp",
     badge: "Lagoon Front",
     propertyTitle: "LAGOON-FRONT LOT AT VILA CARNAÚBA — 592.81 SQM — PREÁ BEACH",
     location: "Preá Beach, Cruz - CE",
@@ -4048,6 +4048,18 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
       "Gated Community",
       "Kite Club",
       "Preá Beach"
+    ],
+    documents: [
+      {
+        label: "Plan of Lot 143 and Lagoon 05",
+        url: "/documentos/lote-143-vila-carnauba-frente-lagoa-prea-planta-lote-143-lagoa-05.pdf",
+        legend: "Detail of the community masterplan with the lot highlighted, approximate measurements and Lagoon 05."
+      },
+      {
+        label: "Masterplan: the lot in the community",
+        url: "/documentos/lote-143-vila-carnauba-frente-lagoa-prea-masterplan-lote-143-no-condominio.pdf",
+        legend: "Location of Lot 143 in Vila Carnaúba, with the gatehouse, lagoons and the planned hotel, Sunset Club and Kite Club."
+      }
     ],
     priceTag: "Price",
     price: "ON REQUEST",
@@ -6530,7 +6542,7 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
     slug: "lote-143-vila-carnauba-frente-lagoa-prea",
     title: "VENTA",
     searchTitle: "Lote 143 en Vila Carnaúba — Frente a la Laguna — 592,81 m² — Preá",
-    image: "/imoveis/lote-143-vila-carnauba-frente-lagoa-prea-01-planta-lote-frente-lagoa.webp",
+    image: "/imoveis/lote-143-vila-carnauba-frente-lagoa-prea-01-lagoa-beach-club-vila-carnauba.webp",
     badge: "Frente a la Laguna",
     propertyTitle: "LOTE FRENTE A LA LAGUNA EN VILA CARNAÚBA — 592,81 m² — PLAYA DE PREÁ",
     location: "Playa de Preá, Cruz - CE",
@@ -6557,6 +6569,18 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
       "Condominio Cerrado",
       "Kite Club",
       "Playa de Preá"
+    ],
+    documents: [
+      {
+        label: "Plano del Lote 143 y la Laguna 05",
+        url: "/documentos/lote-143-vila-carnauba-frente-lagoa-prea-planta-lote-143-lagoa-05.pdf",
+        legend: "Recorte del masterplan del condominio con el lote destacado, las medidas aproximadas y la Laguna 05."
+      },
+      {
+        label: "Masterplan: el lote en el condominio",
+        url: "/documentos/lote-143-vila-carnauba-frente-lagoa-prea-masterplan-lote-143-no-condominio.pdf",
+        legend: "Ubicación del Lote 143 en Vila Carnaúba, con portería, lagunas y el hotel, Sunset Club y Kite Club previstos."
+      }
     ],
     priceTag: "Valor",
     price: "A CONSULTAR",
