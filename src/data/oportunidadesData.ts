@@ -1678,6 +1678,13 @@ export const oportunidadesData: OportunidadeDetalhe[] = [
       'Cozinheira e limpeza disponíveis à parte'
     ],
     facilities: ['Piscina Privativa', 'Ar-condicionado', 'Área Gourmet', 'Churrasqueira', 'Quadra de Esportes', 'Guarda de Kite', 'Estacionamento', 'Detector de Fumaça'],
+    documents: [
+      {
+        label: 'Guia: casa para reformar no Preá',
+        url: '/documentos/guia-terra-ventos-casa-para-reformar-no-prea.pdf',
+        legend: 'O que avaliar antes de comprar: localização, documentação, projeto e custos.'
+      }
+    ],
     gallery: {
       main: '/imoveis/vila-do-ingles-23-piscina-palmeiras.webp',
       sideTop: '/imoveis/vila-do-ingles-21-anfitriao-bernardo-cachorro.webp',
