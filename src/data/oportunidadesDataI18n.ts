@@ -4017,6 +4017,53 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
     category: "venda"
   },
   {
+    id: "casa-mobiliada-velha-tatajuba-3-quartos",
+    slug: "casa-mobiliada-velha-tatajuba-3-quartos",
+    title: "FOR SALE",
+    searchTitle: "Furnished House in Old Tatajuba, 3 Bedrooms, 100 m from the Beach — Camocim, CE",
+    image: "/imoveis/casa-mobiliada-velha-tatajuba-3-quartos-02-fachada-hora-azul.webp",
+    badge: "Furnished",
+    propertyTitle: "FURNISHED HOUSE IN OLD TATAJUBA, 100 m FROM THE BEACH — CAMOCIM, CE",
+    location: "Old Tatajuba (Vila São Francisco), Camocim - CE",
+    rating: 5,
+    exclusiveText: "3 Bedrooms | 3 Bathrooms | 110 sqm | 562.5 sqm Lot | 100 m from the Beach | Furnished",
+    summaryDescription: "For sale: a ready, furnished beach house in Old Tatajuba, 100 m from the sea and facing the kite spot. 110 sqm indoors over two floors, 3 bedrooms, 3 bathrooms and two wooden decks (the upper one in ipê, with sea view), on a 562.5 sqm lot.",
+    about: [
+      "A ready beach house in Old Tatajuba (Vila São Francisco), the historic and quieter part of Tatajuba, in Camocim, Ceará. It is 100 m from the beach, facing one of the best kitesurf spots on the coast, with views of the sea and the dunes.",
+      "The house has two floors, sits 50 cm above the ground and is built in masonry and wood, with a handmade ceramic tile roof. On the ground floor, two glass sliding doors open fully onto the cumaru deck (40 sqm). There you find the open kitchen, the dining table, the living area, a bathroom with shower and the ground-floor bedroom, with a queen bed and dune view.",
+      "Upstairs are two air-conditioned bedrooms with sea view, each with its own bathroom, a king bed that splits into two singles, mosquito net, work desk and wardrobes. They open onto the upper ipê deck (25 sqm), with hammocks facing the sea.",
+      "Outside there is a garden with automatic irrigation, barbecue, outdoor shower, kite rack, parking and a thatched annex used as gear storage. The house has Wi-Fi, hot water and a water filter, and is sold furnished and decorated. A quad bike can be negotiated separately.",
+      "The property for sale is the back half of a 1,125 sqm lot: 562.5 sqm (22.5 × 25 m), where the house, decks, garden and parking are. The front half is not part of the sale. Tatajuba's central village is about 1.5 km along the beach, and Jericoacoara about 40 min by 4x4 or quad bike.",
+      "Possession registered for over 35 years, with titling in progress at IDACE. Contact Terra Ventos to receive the full presentation of the house."
+    ],
+    infra: [
+      "Lot for sale: 562.5 sqm (22.5 × 25 m), the back half of a 1,125 sqm lot",
+      "Indoor area: 110 sqm over two floors",
+      "Lower cumaru deck: 40 sqm",
+      "Upper ipê deck: 25 sqm, with hammocks and sea view",
+      "3 bedrooms and 3 bathrooms, sleeps 6",
+      "2 upstairs bedrooms with air conditioning, private bathroom and sea view",
+      "Kitchen open to the living and dining area",
+      "Sold furnished and decorated",
+      "Garden with automatic irrigation, barbecue, outdoor shower, kite rack and parking",
+      "Thatched annex for gear",
+      "100 m from the beach, facing the kite spot",
+      "Possession registered for over 35 years, with titling in progress at IDACE"
+    ],
+    facilities: [
+      "3 Bedrooms",
+      "3 Bathrooms",
+      "110 sqm",
+      "Furnished",
+      "100 m from the Beach",
+      "Kite Spot"
+    ],
+    priceTag: "Price",
+    price: "R$ 2,100,000.00",
+    installments: "Negotiable",
+    category: "venda"
+  },
+  {
     id: "lote-143-vila-carnauba-frente-lagoa-prea",
     slug: "lote-143-vila-carnauba-frente-lagoa-prea",
     title: "FOR SALE",
@@ -6535,6 +6582,53 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
     priceTag: "Valor",
     price: "R$ 3.500.000,00",
     installments: "Consulte las condiciones",
+    category: "venda"
+  },
+  {
+    id: "casa-mobiliada-velha-tatajuba-3-quartos",
+    slug: "casa-mobiliada-velha-tatajuba-3-quartos",
+    title: "VENTA",
+    searchTitle: "Casa Amueblada en la Vieja Tatajuba, 3 Habitaciones, a 100 m de la Playa — Camocim, CE",
+    image: "/imoveis/casa-mobiliada-velha-tatajuba-3-quartos-02-fachada-hora-azul.webp",
+    badge: "Amueblada",
+    propertyTitle: "CASA AMUEBLADA EN LA VIEJA TATAJUBA, A 100 m DE LA PLAYA — CAMOCIM, CE",
+    location: "Vieja Tatajuba (Vila São Francisco), Camocim - CE",
+    rating: 5,
+    exclusiveText: "3 Habitaciones | 3 Baños | 110 m² | Terreno de 562,5 m² | 100 m de la Playa | Amueblada",
+    summaryDescription: "En venta: casa de playa lista y amueblada en la Vieja Tatajuba, a 100 m del mar y frente al spot de kite. 110 m² cerrados en dos plantas, 3 habitaciones, 3 baños y dos decks de madera (el de arriba en ipê, con vista al mar), en un terreno de 562,5 m².",
+    about: [
+      "Casa de playa lista en la Vieja Tatajuba (Vila São Francisco), la parte histórica y más tranquila de Tatajuba, en Camocim, Ceará. Está a 100 m de la playa, frente a uno de los mejores spots de kitesurf del litoral, con vista al mar y a las dunas.",
+      "La casa tiene dos plantas, está elevada 50 cm del suelo y fue construida en mampostería y madera, con techo de teja cerámica artesanal. En la planta baja, dos puertas corredizas de vidrio se abren por completo al deck de cumarú (40 m²). Allí están la cocina integrada, la mesa de comedor, la sala, un baño con ducha y la habitación de la planta baja, con cama queen y vista a la duna.",
+      "Arriba hay dos habitaciones con aire acondicionado y vista al mar, cada una con baño propio, cama king que se divide en dos individuales, mosquitero, mesa de trabajo y armarios. Se abren al deck superior en ipê (25 m²), con hamacas frente al mar.",
+      "En el exterior hay jardín con riego automático, parrilla, ducha exterior, rack de kite, estacionamiento y un anexo de paja que sirve de depósito de equipos. La casa tiene Wi-Fi, agua caliente y filtro de agua, y se vende con muebles y decoración. Un cuatriciclo puede negociarse aparte.",
+      "El inmueble en venta es la mitad trasera de un terreno de 1.125 m²: 562,5 m² (22,5 × 25 m), donde están la casa, los decks, el jardín y el estacionamiento. La mitad delantera no forma parte de la venta. El centro de Tatajuba está a unos 1,5 km por la playa, y Jericoacoara a unos 40 min en 4x4 o cuatriciclo.",
+      "Posesión registrada hace más de 35 años, con titulación en curso en el IDACE. Hable con Terra Ventos para recibir la presentación completa de la casa."
+    ],
+    infra: [
+      "Terreno en venta: 562,5 m² (22,5 × 25 m), la mitad trasera de un terreno de 1.125 m²",
+      "Área cerrada: 110 m² en dos plantas",
+      "Deck inferior de cumarú: 40 m²",
+      "Deck superior de ipê: 25 m², con hamacas y vista al mar",
+      "3 habitaciones y 3 baños, para 6 personas",
+      "2 habitaciones arriba con aire acondicionado, baño propio y vista al mar",
+      "Cocina integrada a la sala y al comedor",
+      "Se vende amueblada y decorada",
+      "Jardín con riego automático, parrilla, ducha exterior, rack de kite y estacionamiento",
+      "Anexo de paja para equipos",
+      "A 100 m de la playa, frente al spot de kite",
+      "Posesión registrada hace más de 35 años, con titulación en curso en el IDACE"
+    ],
+    facilities: [
+      "3 Habitaciones",
+      "3 Baños",
+      "110 m²",
+      "Amueblada",
+      "100 m de la Playa",
+      "Spot de Kite"
+    ],
+    priceTag: "Valor",
+    price: "R$ 2.100.000,00",
+    installments: "Negociable",
     category: "venda"
   },
   {
