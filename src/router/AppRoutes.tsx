@@ -8,6 +8,7 @@ import RegiaoPage from '../pages/RegiaoPage';
 import InstitucionalPage from '../pages/InstitucionalPage';
 import PropriedadeIndividualPage from '../pages/PropriedadeIndividualPage';
 import VentoAfavorPage from '../pages/VentoAfavorPage';
+import GuiaReformaPage from '../pages/GuiaReformaPage';
 import Pagina404 from '../components/Pagina404';
 import BlogIndexPage from '../pages/BlogIndexPage';
 import BlogPostPage from '../pages/BlogPostPage';
@@ -45,6 +46,7 @@ function chromedRoutes() {
       <Route path="politica-de-privacidade" element={<InstitucionalPage pageType="politica-de-privacidade" />} />
       <Route path="contato" element={<InstitucionalPage pageType="contato" />} />
       <Route path="propriedade/:slug" element={<PropriedadeIndividualPage />} />
+      <Route path="guia-casa-para-reformar" element={<GuiaReformaPage />} />
       <Route path="blog" element={<BlogIndexPage />} />
       <Route path="blog/:slug" element={<BlogPostPage />} />
       <Route path="*" element={<NotFoundRoute />} />

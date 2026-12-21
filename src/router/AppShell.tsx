@@ -156,6 +156,7 @@ export default function AppShell() {
       '/tatajuba',
       '/prea',
       '/bitupita',
+      '/guia-casa-para-reformar',
     ].includes(cleanPath);
     if (managesOwnSeo) return;
 

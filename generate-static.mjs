@@ -298,6 +298,21 @@ function generatePage(targetPath, title, desc, img, url, langCode, langId, imgAl
 // isso caíam no fallback SPA (HTML da home) para qualquer crawler sem JS.
 const staticPages = [
   {
+    slug: 'guia-casa-para-reformar',
+    unlisted: true, // página de entrega do guia (link da DM VILA), fora do sitemap
+    image: '/guia-casa-para-reformar.webp',
+    titles: {
+      pt: 'Guia grátis: como avaliar uma casa para reformar no Preá | Terra Ventos',
+      en: 'Guia grátis: como avaliar uma casa para reformar no Preá | Terra Ventos',
+      es: 'Guia grátis: como avaliar uma casa para reformar no Preá | Terra Ventos'
+    },
+    descriptions: {
+      pt: 'Baixe o guia da Terra Ventos: o caso real da Vila do Inglês, as 4 decisões que fizeram diferença e o checklist antes de fechar negócio.',
+      en: 'Baixe o guia da Terra Ventos: o caso real da Vila do Inglês, as 4 decisões que fizeram diferença e o checklist antes de fechar negócio.',
+      es: 'Baixe o guia da Terra Ventos: o caso real da Vila do Inglês, as 4 decisões que fizeram diferença e o checklist antes de fechar negócio.'
+    }
+  },
+  {
     slug: 'quem-somos',
     priority: 0.7,
     titles: {
