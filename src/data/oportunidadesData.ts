@@ -3129,11 +3129,12 @@ export const oportunidadesData: OportunidadeDetalhe[] = [
   location: "Velha Tatajuba, Camocim - CE",
   rating: 5,
   exclusiveText: "FRENTE MAR | 1.158 m² | 15 m de frente para a praia | 65 m de profundidade | Com cabana",
-  summaryDescription: "À venda: terreno frente mar de 1.158 m² na Velha Tatajuba, com 15 metros de frente para a praia e cerca de 65 metros de profundidade, com uma cabana de cobertura de palha já construída. Planta georreferenciada disponível.",
+  summaryDescription: "À venda: terreno frente mar de 1.158 m² na Velha Tatajuba, com 15 metros de frente para a praia e cerca de 65 metros de profundidade, com uma cabana de cobertura de palha já construída. Venda dos direitos de posse, com regularização fundiária em processo no IDACE.",
   about: [
-    "Pé na areia na Velha Tatajuba: a frente do terreno é voltada direto para a praia, no litoral de Camocim, no oeste do Ceará.",
+    "Pé na areia na Velha Tatajuba: a frente do terreno é voltada direto para a praia, na Vila São Francisco, no litoral de Camocim, no oeste do Ceará.",
     "São 1.158 m², com 15 metros de frente para a praia e cerca de 65 metros de profundidade, com acesso pela rua de servidão na lateral. No terreno já existe uma cabana de alvenaria com cobertura de palha.",
     "Tatajuba é conhecida pelas dunas, pela lagoa e pelo vento constante, perto de Jericoacoara e dos melhores spots de kitesurf da região. O terreno serve para uma casa de praia, um refúgio para kitesurfistas ou um projeto de hospedagem pequeno.",
+    "Documentação: venda dos direitos de posse. O terreno não tem matrícula e está em processo de regularização fundiária no IDACE.",
     "O terreno tem planta georreferenciada com responsável técnico. Fale com a Terra Ventos para receber a planta, os documentos e a localização exata."
   ],
   infra: [
@@ -3144,14 +3145,17 @@ export const oportunidadesData: OportunidadeDetalhe[] = [
     "Cabana de alvenaria com cobertura de palha",
     "Acesso por rua de servidão",
     "Planta georreferenciada com responsável técnico",
-    "Velha Tatajuba, Camocim - CE"
+    "Venda dos direitos de posse (sem matrícula)",
+    "Regularização fundiária em processo no IDACE",
+    "Vila São Francisco, Velha Tatajuba, Camocim - CE"
   ],
   facilities: [
     "Frente Mar",
     "1.158 m²",
     "15 m de Frente",
     "Com Cabana",
-    "Georreferenciado"
+    "Georreferenciado",
+    "Direitos de Posse"
   ],
   gallery: {
     main: "/imoveis/terreno-frente-mar-velha-tatajuba-1158m-01-drone-lote-frente-mar.webp",
@@ -3169,7 +3173,7 @@ export const oportunidadesData: OportunidadeDetalhe[] = [
   mapUrl: "https://maps.google.com/maps?q=-2.847718,-40.676158&hl=pt-BR&z=18&output=embed",
   priceTag: "Valor",
   price: "R$ 700.000,00",
-  installments: "Consulte condições",
+  installments: "Venda dos direitos de posse",
   category: "venda"
 },
 {
