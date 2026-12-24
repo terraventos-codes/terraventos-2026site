@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#15242f">
+<title>Consulta por município · Terra Ventos</title>
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app/app.css">
+<link rel="stylesheet" href="/app/consulta/consulta.css">
+</head>
+<body class="cons">
+<header class="top">
+  <a href="/" class="brand" aria-label="Terra Ventos, página inicial"><img src="/logo.avif" alt="Terra Ventos"></a>
+  <a class="volta" href="/app">Raio-X do terreno</a>
+</header>
+<main class="cx">
+  <h1>Consulta por município</h1>
+  <p class="lead">Plano diretor, zoneamento ambiental, SPU e o texto das leis de Acaraú, Cruz e Camocim.</p>
+  <div class="seg mun" id="mun" role="group" aria-label="Município"><button data-m="acarau">Acaraú</button><button data-m="cruz">Cruz</button><button data-m="camocim">Camocim</button></div>
+  <form id="busca" role="search"><label for="q">Buscar dentro das leis</label><div class="cp"><input id="q" type="search" autocomplete="off" placeholder="Ex.: recuo, pousada, duna"><button>Buscar</button></div>
+    <div class="sug" id="sug"></div></form>
+  <div id="achados" aria-live="polite"></div>
+  <div id="ficha"></div>
+  <footer><p>Resumo informativo feito com leis e bases públicas. O texto da busca foi lido por computador e pode ter erros: confira sempre no PDF. Só a declaração do município e a da SPU valem como resposta oficial.</p></footer>
+</main>
+<script src="/app/consulta/consulta.js"></script>
+</body>
+</html>
