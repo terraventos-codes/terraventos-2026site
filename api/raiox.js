@@ -82,7 +82,43 @@ async function paga(corpo) {
   return [200, { erro: 'fonte', msg: String((d.errors || [])[0] || d.code_message || d.code).slice(0, 220) }];
 }
 
+// Link do Google Maps -> coordenada. O link curto (maps.app.goo.gl) não traz a coordenada: é preciso seguir o redirecionamento.
+// Só segue endereços do próprio Google, para a função não virar um proxy aberto.
+const GOOGLE = /^(maps\.app\.goo\.gl|goo\.gl|g\.co|share\.google|maps\.google\.com(\.br)?|(www\.)?google\.com(\.br)?)$/i;
+export function coordDoMapa(t) {
+  let u = String(t); try { u = decodeURIComponent(u); } catch {}
+  const m = u.match(/!3d(-?\d{1,2}\.\d{3,})!4d(-?\d{1,3}\.\d{3,})/) || u.match(/[?&](?:q|query|ll|center|destination)=(?:loc:)?(-?\d{1,2}\.\d{3,}),\s*\+?(-?\d{1,3}\.\d{3,})/)
+    || u.match(/\/(?:search|place|dir)\/(-?\d{1,2}\.\d{3,}),\s*\+?(-?\d{1,3}\.\d{3,})/) || u.match(/@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/);
+  if (m) return [+m[1], +m[2]];
+  const g = [...u.matchAll(/(\d{1,3})°\s*(\d{1,2})['’′]\s*([\d.]+)["”″]?\s*\+?([NSEWLO])/gi)];   // pino solto: 2°49'10.6"S 40°24'22.0"W
+  if (g.length >= 2) { const v = g.slice(0, 2).map((k) => (+k[1] + k[2] / 60 + k[3] / 3600) * (/[SWO]/i.test(k[4]) ? -1 : 1)); return /[NS]/i.test(g[0][4]) ? v : [v[1], v[0]]; }
+  return null;
+}
+async function mapa(link) {
+  let u = link, nome = '';
+  for (let i = 0; i < 6; i++) {
+    let x; try { x = new URL(u); } catch { return null; }
+    if (x.protocol !== 'https:' || !GOOGLE.test(x.hostname)) return null;
+    const c = coordDoMapa(u); const n = decodeURIComponent(u).match(/\/maps\/place\/([^/@]+)/);
+    if (n && !/^-?\d/.test(n[1])) nome = n[1].replace(/\+/g, ' ').slice(0, 80);
+    if (c) return { lat: c[0], lon: c[1], nome };
+    const r = await fetch(u, { redirect: 'manual', headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36', 'Accept-Language': 'pt-BR' }, signal: AbortSignal.timeout(8000) });
+    const loc = r.headers.get('location');
+    if (r.status >= 300 && r.status < 400 && loc) { u = new URL(loc, u).href; continue; }
+    if (!r.ok) throw new Error('google');
+    const h = (await r.text()).slice(0, 900000);
+    const c2 = coordDoMapa(h) || (() => { const k = h.match(/\[\[\[\d+(?:\.\d+)?,(-?\d{1,3}\.\d{3,}),(-?\d{1,2}\.\d{3,})\]/); return k ? [+k[2], +k[1]] : null; })();
+    return c2 ? { lat: c2[0], lon: c2[1], nome } : null;
+  }
+  return null;
+}
+
 export default async function handler(req, res) {
+  if (req.method === 'GET' && req.query.a === 'mapa') {
+    const u = String(req.query.u || '').trim().slice(0, 600);
+    try { const r = await mapa(/^https?:\/\//i.test(u) ? u.replace(/^http:/i, 'https:') : 'https://' + u); res.setHeader('Cache-Control', r ? 'public, s-maxage=86400' : 'no-store'); return res.status(200).json(r || { erro: 'sem_coordenada' }); }
+    catch { res.setHeader('Cache-Control', 'no-store'); return res.status(200).json({ erro: 'fonte' }); }
+  }
   if (req.method === 'GET' && req.query.a === 'vivo') {
     const b = String(req.query.bbox || '').split(',').map(Number);
     if (b.length !== 4 || b.some((x) => !isFinite(x)) || b[0] >= b[2] || b[1] >= b[3] || b[2] - b[0] > 0.12 || b[3] - b[1] > 0.12 || b[0] < REGIAO[0] || b[1] < REGIAO[1] || b[2] > REGIAO[2] || b[3] > REGIAO[3]) return res.status(400).json({ erro: 'area' });

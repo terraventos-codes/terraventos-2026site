@@ -17,6 +17,19 @@
 <link rel="stylesheet" href="/app/home.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-busca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+<symbol id="i-envia" viewBox="0 0 24 24"><path d="M12 16V4m0 0-4.5 4.5M12 4l4.5 4.5M5 16v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3"/></symbol>
+<symbol id="i-pino" viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+<symbol id="i-toque" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3"/></symbol>
+<symbol id="i-lapis" viewBox="0 0 24 24"><path d="m4 20 1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1Z"/></symbol>
+<symbol id="i-mapa" viewBox="0 0 24 24"><path d="m9 4-5 2v14l5-2 6 2 5-2V4l-5 2-6-2Zm0 0v14m6-12v14"/></symbol>
+<symbol id="i-lista" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+<symbol id="i-lei" viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6V4Zm3 6h6m-6 4h6"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-cheia" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="i-camadas" viewBox="0 0 24 24"><path d="m12 4 8 4-8 4-8-4 8-4Zm-8 8 8 4 8-4M4 16l8 4 8-4"/></symbol>
+</defs></svg>
 <div class="porta" id="porta">
   <form id="portaF">
     <img src="/logo.avif" alt="Terra Ventos" width="174">
@@ -29,66 +42,69 @@
   </form>
 </div>
 <header class="top">
-  <a href="/" class="brand" aria-label="Terra Ventos, página inicial"><img src="/logo.avif" alt="Terra Ventos"></a>
-  <nav class="menu" aria-label="Seções"><a href="/app" aria-current="page">Mapa</a><a href="/app/consulta/">Leis por município</a><button id="btSair">Sair</button></nav>
+  <a href="/app" class="brand" aria-label="Raio-X do litoral, início"><img src="/logo.avif" alt="Terra Ventos"></a>
+  <div class="topo-acoes">
+    <button class="tb red" data-faz="ajuda" aria-label="Ajuda: como usar">?</button>
+    <button class="tb red" id="btMenu" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg class="ic"><use href="#i-menu"/></svg></button>
+  </div>
+  <nav id="menu" class="menu-cx" aria-label="Menu" hidden>
+    <a href="/app">Analisar um terreno</a><a href="#tBuscar" data-faz="terrenos">Terrenos à venda e em análise</a><a href="/app/consulta/">Leis por município</a><a href="#fontesD" data-faz="fontes">De onde vêm os dados</a><a href="#" data-faz="ajuda">Como usar</a><a href="https://www.terraventos.com/">Site da Terra Ventos</a><button id="btSair">Sair</button>
+  </nav>
 </header>
 
 <main>
   <section class="mapa" aria-label="Mapa do litoral">
     <div id="map"></div>
-    <div class="camadas"><button id="btCamadas" aria-expanded="false" aria-controls="painelCamadas">Camadas</button>
+    <div class="camadas"><button id="btCheia" aria-pressed="false" aria-label="Mapa em tela cheia" title="Tela cheia"><svg class="ic"><use href="#i-cheia"/></svg></button><button id="btCamadas" aria-expanded="false" aria-controls="painelCamadas"><svg class="ic"><use href="#i-camadas"/></svg><span>Camadas</span></button>
       <div id="painelCamadas" hidden></div></div>
     <div id="leg" hidden><span><i style="background:#ff5a45"></i>Preservação</span><span><i style="background:#ffc13d"></i>Uso restrito</span><span><i style="background:#6fcf83"></i>Uso sustentável</span></div>
     <div id="posBar" hidden><span>Arraste o ponto até o lugar do terreno</span><label>Girar <input type="range" id="giro" min="-90" max="90" value="0"></label><button id="pFim">Analisar aqui</button><button id="pX">Cancelar</button></div>
     <div id="desenhoBar" hidden><span>Toque nos cantos do terreno</span><button id="dFim">Concluir</button><button id="dUndo">Desfazer</button><button id="dX">Cancelar</button></div>
-    <div id="pontoBar" hidden><span>Toque no mapa, no lugar que você quer consultar</span><button id="ptX">Cancelar</button></div>
+    <p id="aviso" role="status" hidden></p>
     <nav class="praias" id="praias" aria-label="Ir para a praia"></nav>
   </section>
 
   <section class="painel">
-    <button id="btVolta" class="volta-geral" hidden>Voltar à visão geral</button>
+    <button id="btVolta" class="volta-geral" hidden>Voltar ao início</button>
     <div id="home">
-      <p class="hand">Antes de comprar, confira.</p>
-      <h1>Raio-X do litoral</h1>
-      <p class="lead">O que está à venda, o que estamos analisando e o que as bases oficiais dizem, de Bitupitá a Icaraizinho.</p>
-
+      <h1>Analisar um terreno</h1>
       <form id="busca" role="search" autocomplete="off">
-        <label for="q">Buscar praia, terreno, coordenada ou link do Google Maps</label>
-        <input id="q" type="search" placeholder="Praia, terreno ou coordenada" aria-controls="sug">
+        <label for="q">Link do Google Maps</label>
+        <input id="q" type="search" inputmode="url" enterkeyhint="go" placeholder="Cole o link do Google Maps" aria-controls="sug">
+        <button type="button" id="btCola" data-faz="link">Colar</button>
         <ul id="sug" hidden></ul>
       </form>
-
-      <div class="tipos" id="tipos" role="group" aria-label="O que mostrar no mapa">
-        <button data-g="v" aria-pressed="true"><i class="pin pin-v"></i><b>À venda</b><span>nosso portfólio</span><em id="nV">0</em></button>
-        <button data-g="a" aria-pressed="true"><i class="pin pin-a"></i><b>Em análise</b><span>buscas novas</span><em id="nA">0</em></button>
-        <button data-g="i" aria-pressed="true"><i class="pin pin-i"></i><b>Informativo</b><span>matrículas e disputas</span><em id="nI">0</em></button>
-      </div>
-
-      <details class="filtros" id="filtros"><summary>Filtrar a lista</summary>
-        <div class="fg">
-          <label>Praia<select id="fPraia"><option value="">Todas</option></select></label>
-          <label>Tipo<select id="fTipo"><option value="">Todos</option><option value="terreno">Terreno</option><option value="casa">Casa</option><option value="lancamento">Lançamento</option></select></label>
-          <label>Documentação<select id="fDoc"><option value="">Qualquer</option><option value="mat">Com matrícula</option><option value="tit">Título do Idace</option><option value="pos">Posse ou escritura pendente</option><option value="ni">Não informada</option></select></label>
-          <label>Valor até<select id="fPreco"><option value="">Sem limite</option><option value="500000">R$ 500 mil</option><option value="1000000">R$ 1 milhão</option><option value="2000000">R$ 2 milhões</option><option value="5000000">R$ 5 milhões</option></select></label>
-          <label>Área a partir de<select id="fArea"><option value="">Qualquer</option><option value="500">500 m²</option><option value="1000">1.000 m²</option><option value="5000">5.000 m²</option><option value="10000">1 hectare</option></select></label>
-          <label>Ordenar por<select id="fOrd"><option value="">Praia</option><option value="pm2">Menor valor por m²</option><option value="preco">Menor valor</option><option value="area">Maior área</option></select></label>
-        </div>
-        <button type="button" id="fLimpa" class="lig">Limpar filtros</button>
-      </details>
-
-      <div id="sel" hidden></div>
-      <p id="conta" aria-live="polite"></p>
-      <ol id="lista"></ol>
-
-      <h2 id="enviar">Consultar um terreno</h2>
-      <p class="sub">Envie o arquivo ou marque o lugar. O resultado separa o que está em ordem do que está irregular ou pendente.</p>
       <label class="drop" id="drop">
         <input type="file" id="arq" accept=".kml,.kmz,.pdf,.docx,.txt,image/*,application/pdf,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
-        <strong>Enviar KMZ, KML ou documento</strong>
-        <span>Escritura, compra e venda, memorial ou planta, em PDF, Word ou foto. O arquivo é lido no seu aparelho e não sai dele.</span>
+        <svg class="ic"><use href="#i-envia"/></svg><strong>Enviar arquivo</strong>
+        <span>PDF, foto ou KMZ</span>
       </label>
-      <div class="alt"><button id="btPonto">Clicar num ponto</button><button id="btDesenhar">Desenhar o contorno</button><button id="btColar">Colar o texto</button></div>
-      <div id="colar" hidden><label for="txt">Cole o trecho com as coordenadas ou as medidas do terreno</label><textarea id="txt" rows="6" placeholder="Ex.: vértice P01, de coordenadas E 343.688,25m e N 9.688.282,41m…"></textarea><button id="btLer">Ler o texto</button></div>
+      <p class="dica">Ou toque no lugar no mapa.</p>
+
+      <details class="dobra" id="tBuscar"><summary>Terrenos à venda e em análise</summary>
+        <div class="tipos" id="tipos" role="group" aria-label="O que mostrar no mapa e na lista">
+          <button data-g="v" aria-pressed="true"><i class="pin pin-v"></i><b>À venda</b><span>nosso portfólio</span><em id="nV">0</em></button>
+          <button data-g="a" aria-pressed="true"><i class="pin pin-a"></i><b>Em análise</b><span>buscas novas</span><em id="nA">0</em></button>
+          <button data-g="i" aria-pressed="true"><i class="pin pin-i"></i><b>Informativo</b><span>matrículas e disputas</span><em id="nI">0</em></button>
+        </div>
+        <details class="filtros" id="filtros"><summary>Filtrar <span id="nFiltros"></span></summary>
+          <div class="fg">
+            <label>Praia<select id="fPraia"><option value="">Todas</option></select></label>
+            <label>Tipo<select id="fTipo"><option value="">Todos</option><option value="terreno">Terreno</option><option value="casa">Casa</option><option value="lancamento">Lançamento</option></select></label>
+            <label>Documentação<select id="fDoc"><option value="">Qualquer</option><option value="mat">Com matrícula</option><option value="tit">Título do Idace</option><option value="pos">Posse ou escritura pendente</option><option value="ni">Não informada</option></select></label>
+            <label>Valor até<select id="fPreco"><option value="">Sem limite</option><option value="500000">R$ 500 mil</option><option value="1000000">R$ 1 milhão</option><option value="2000000">R$ 2 milhões</option><option value="5000000">R$ 5 milhões</option></select></label>
+            <label>Área a partir de<select id="fArea"><option value="">Qualquer</option><option value="500">500 m²</option><option value="1000">1.000 m²</option><option value="5000">5.000 m²</option><option value="10000">1 hectare</option></select></label>
+            <label>Ordenar por<select id="fOrd"><option value="">Praia</option><option value="pm2">Menor valor por m²</option><option value="preco">Menor valor</option><option value="area">Maior área</option></select></label>
+          </div>
+          <button type="button" id="fLimpa" class="lig">Limpar filtros</button>
+        </details>
+        <p id="conta" aria-live="polite"></p>
+        <ol id="lista"></ol>
+      </details>
+      <details class="dobra" id="tOutras"><summary>Outras formas de marcar o terreno</summary>
+        <div class="alt"><button id="btDesenhar">Desenhar o contorno no mapa</button><button id="btColar">Colar o texto do documento</button></div>
+        <div id="colar" hidden><label for="txt">Cole o trecho com as coordenadas ou as medidas do terreno</label><textarea id="txt" rows="6" placeholder="Ex.: vértice P01, de coordenadas E 343.688,25m e N 9.688.282,41m…"></textarea><button id="btLer">Ler o texto</button></div>
+      </details>
     </div>
 
     <div id="fluxo">
@@ -100,23 +116,59 @@
     <div id="res" aria-live="polite"></div>
 
     <div id="rodape">
-      <h2 id="fontesT">De onde vêm os dados</h2>
-      <p class="sub">Cada base, quem publica e de quando é. Sem fonte oficial, o Raio-X diz que falta verificar.</p>
-      <div id="fontes"></div>
-      <a class="consulta" href="/app/consulta/"><b>Leis por município</b><span>Acaraú, Cruz e Camocim: plano diretor, zoneamento, SPU e busca dentro das leis</span></a>
-      <details class="leis" id="leis"><summary><h3>Leis de outros municípios</h3><span>Para baixar</span></summary>
+     <details class="dobra" id="mais"><summary>Sobre os dados</summary>
+      <details class="dobra" id="fontesD"><summary>De onde vêm os dados</summary>
+        <p class="sub">Cada base, quem publica e de quando é. Sem fonte oficial, o Raio-X diz que falta verificar.</p>
+        <div id="fontes"></div>
+      </details>
+      <details class="dobra"><summary>Leis e documentos</summary>
+        <a class="consulta" href="/app/consulta/"><b>Leis por município</b><span>Acaraú, Cruz e Camocim: plano diretor, zoneamento, SPU e busca dentro das leis</span></a>
+        <details class="leis" id="leis"><summary><h3>Leis de outros municípios</h3><span>Para baixar</span></summary>
       <h4>Amontada</h4><ul><li><a target="_blank" rel="noopener" href="/app/leis/amontada-lei-829-2009.pdf">Perímetro urbano, Lei 829/2009 <small>PDF, 2,7 MB</small></a></li><li><a target="_blank" rel="noopener" href="https://camaraamontada.ce.gov.br/leis/958">Uso e ocupação do solo, Lei 830/2009 (site oficial)</a></li><li><a target="_blank" rel="noopener" href="/app/leis/amontada-lei-867-2010.pdf">Alteração do perímetro, Lei 867/2010 <small>PDF, 2,2 MB</small></a></li><li><a target="_blank" rel="noopener" href="/app/leis/amontada-lei-872-2010.pdf">Alteração do uso do solo, Lei 872/2010 <small>PDF, 3,7 MB</small></a></li></ul>
       <h4>Barroquinha</h4><ul><li><a target="_blank" rel="noopener" href="/app/leis/barroquinha-lei-343.pdf">Plano Diretor, Lei 343/2010 <small>PDF, 4,5 MB</small></a></li><li><a target="_blank" rel="noopener" href="/app/leis/barroquinha-lei-302.pdf">Perímetro urbano, Lei 302/2009 <small>PDF, 1,0 MB</small></a></li><li><a target="_blank" rel="noopener" href="/app/leis/barroquinha-lei-344.pdf">Alteração do perímetro, Lei 344/2010 <small>PDF, 0,2 MB</small></a></li><li><a target="_blank" rel="noopener" href="/app/leis/barroquinha-lei-303.pdf">Uso e ocupação do solo, Lei 303/2009 <small>PDF, 4,4 MB</small></a></li><li><a target="_blank" rel="noopener" href="/app/leis/barroquinha-lei-345.pdf">Alteração do uso do solo, Lei 345/2010 <small>PDF, 0,5 MB</small></a></li><li><a target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/1Vx5eLYpxifvbroDxW_PvZ4HoVj-5xcjn">Novo Plano Diretor, aprovado em 12/2026 (pasta oficial)</a></li></ul>
       <h4>Itarema</h4><ul><li><a target="_blank" rel="noopener" href="https://www.itarema.ce.gov.br/leis.php?id=232">Plano Diretor, Lei 373/2008 (site oficial)</a></li><li><a target="_blank" rel="noopener" href="/app/leis/itarema-lei-373-2008-parte-2.pdf">Plano Diretor, Lei 373/2008, anexos <small>PDF, 2,5 MB</small></a></li></ul>
       <h4>Estado e União</h4><ul><li><a target="_blank" rel="noopener" href="https://www.legisweb.com.br/legislacao/?id=479327">ZEEC do Ceará, Lei 19.294/2025</a></li><li><a target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/1qcQ1_eJ0DYaKsUL5wO0rBq6Mdz-5MFjI">Mapas do ZEEC (pasta da Sema)</a></li><li><a target="_blank" rel="noopener" href="https://www.planalto.gov.br/ccivil_03/leis/L9636compilado.htm">Imóveis da União, Lei 9.636/1998</a></li><li><a target="_blank" rel="noopener" href="http://www.planalto.gov.br/ccivil_03/Decreto-Lei/Del9760.htm">Bens da União e terrenos de marinha, Decreto-Lei 9.760/1946</a></li><li><a target="_blank" rel="noopener" href="https://memoria-spu.gestao.gov.br/wp-content/uploads/tainacan-items/78359/215968/POPCGDEM07_Consulta-de-Dominio.pdf">Como a SPU responde à consulta de domínio (manual)</a></li></ul>
     </details>
-      <footer>
-        <p>Pré-diagnóstico informativo feito com dados públicos. Não é laudo, parecer jurídico nem certidão, e não substitui topógrafo, advogado e consulta aos órgãos. A Terra Ventos atua como imobiliária na região.</p>
-        <p>Terra Ventos · CRECI/CE 31013 · <a href="https://wa.me/5585985572807">(85) 98557-2807</a></p>
-      </footer>
+      </details>
+      <details class="dobra"><summary>Aviso</summary>
+        <footer>
+          <p>Pré-diagnóstico informativo feito com dados públicos. Não é laudo, parecer jurídico nem certidão, e não substitui topógrafo, advogado e consulta aos órgãos. A Terra Ventos atua como imobiliária na região.</p>
+          <p>Terra Ventos · CRECI/CE 31013 · <a href="https://wa.me/5585985572807">(85) 98557-2807</a></p>
+        </footer>
+      </details>
+     </details>
     </div>
   </section>
 </main>
+<div id="sel" hidden></div>
+
+
+
+<dialog id="ajuda" aria-labelledby="ajT">
+  <form method="dialog"><button class="sel-x" aria-label="Fechar a ajuda">Fechar</button></form>
+  <h2 id="ajT">Como usar</h2>
+  <details open><summary>Analisar um terreno</summary><ul>
+    <li><b>Link do Google Maps.</b> No Maps, segure o dedo no lugar para soltar um pino, toque em Compartilhar e copie. Aqui, toque em Colar.</li>
+    <li><b>Arquivo.</b> Toque em Enviar arquivo e escolha o PDF, a foto do documento ou o KMZ.</li>
+    <li><b>No mapa.</b> Toque no lugar e depois em Rodar o Raio-X aqui.</li>
+    <li><b>Do WhatsApp.</b> Compartilhe o arquivo com o Claude: ele devolve o link que abre o terreno aqui.</li>
+  </ul></details>
+  <details><summary>Ler o resultado</summary><ul>
+    <li>O topo separa o que está <b>em ordem</b> do que está <b>irregular ou pendente</b>.</li>
+    <li>Vermelho é alerta, âmbar pede atenção, verde não tem registro contra, cinza falta verificar.</li>
+    <li>Cada item abre com a explicação, a fonte e o que pedir ao vendedor ou ao órgão.</li>
+  </ul></details>
+  <details><summary>O mapa</summary><ul>
+    <li><i class="pin pin-v"></i> Círculo: à venda. <i class="pin pin-a"></i> Losango: em análise. <i class="pin pin-i"></i> Tracejado: disputa de terra. Contorno azul: matrícula certificada no Incra.</li>
+    <li>Borda verde: matrícula ou título do Idace. Âmbar: posse ou escritura pendente. Pino apagado: posição aproximada.</li>
+    <li>O botão de camadas liga zoneamento, terreno de marinha, embargos e as outras bases. O botão ao lado abre a tela cheia; com o celular deitado, o mapa ocupa a tela toda.</li>
+  </ul></details>
+  <details><summary>Terrenos e leis</summary><ul>
+    <li>Em "Terrenos à venda e em análise" há a lista, com filtro por praia, valor, área e documentação.</li>
+    <li>No menu, "Leis por município" traz plano diretor, zoneamento e SPU de Acaraú, Cruz e Camocim, com busca no texto.</li>
+  </ul></details>
+</dialog>
+
 <script src="/app/lib/leaflet.js"></script>
 <script src="/app/lib/polygon-clipping.umd.min.js"></script>
 <script src="/app/lib/fflate.js"></script>

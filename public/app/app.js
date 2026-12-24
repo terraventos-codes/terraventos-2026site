@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=(n,d=0)=>n.toLocaleString('pt-BR',{maximumFractionDigits:d,minimumFractionDigits:d});
 const WA='5585985572807';
-const PRAIAS=[['Bitupitá',-2.8915,-41.2733,14],['Curimãs',-2.893,-41.222,14],['Tatajuba',-2.8545,-40.690,14],['Guriú',-2.846,-40.590,14],['Preá',-2.818,-40.413,15],['Barrinha',-2.813,-40.353,15],['Ilha do Guajiru',-2.886,-39.915,14],['Icaraizinho',-3.022,-39.646,14]];
+const PRAIAS=[['Bitupitá',-2.8915,-41.2733,14],['Curimãs',-2.893,-41.222,14],['Tatajuba',-2.8545,-40.690,14],['Guriú',-2.846,-40.590,14],['Preá',-2.818,-40.413,15],['Castelhano',-2.8245,-40.3585,15],['Barrinha',-2.813,-40.353,15],['Ilha do Guajiru',-2.886,-39.915,14],['Icaraizinho',-3.022,-39.646,14]];
 /* Exemplo: terreno da própria Terra Ventos no Preá, do KML enviado pelo Bernardo */
 const EXEMPLO={nome:'Exemplo: terreno no Preá',anel:[[-40.4062837,-2.8193302],[-40.4060114,-2.8192722],[-40.4059866,-2.8195076],[-40.4059752,-2.8196162],[-40.4059647,-2.8197163],[-40.4059459,-2.8198952],[-40.4060815,-2.8199248],[-40.4060771,-2.8199613],[-40.4061968,-2.8199924],[-40.4062152,-2.8198853],[-40.4062588,-2.819521]]};
 
@@ -70,9 +70,15 @@ async function vivo(T){const b=T.bb,m=.0052,q=[b[0]-m,b[1]-m,b[2]+m,b[3]+m].map(
 async function zona(T){const fs=[];for(const id of blocoIds([T.bb[0]-.0004,0,T.bb[2]+.0004,0]))fs.push(...(await dado(id)).features);
   const x=await cruza({features:fs},T,40),m={};let fp=1e9;for(const y of x){if(y.pct>0)m[y.p.k]=(m[y.p.k]||0)+y.pct;if(y.p.k==='SZPAfp')fp=Math.min(fp,y.pct>0?0:y.d)}
   return {l:Object.entries(m).map(([k,p])=>({k,p,c:zc(k),n:k[1]===':'?k.slice(2).toLowerCase():(ZE[k]||[0,'uso sustentável'])[1]})).sort((a,b)=>b.p-a.p),fp,tot:Object.values(m).reduce((a,b)=>a+b,0)}}
+function prepT(t){const c=t.anel.reduce((a,p)=>[a[0]+p[0]/t.anel.length,a[1]+p[1]/t.anel.length],[0,0]),pj=plano(c[0],c[1]),m=t.anel.map(pj);
+  return {...t,c,pj,m,lim:areaMP(polygonClipping.union([m])),area:areaAnel(m),per:perim(m),bb:bbox({coordinates:t.anel})}}
+/* para o toque no mapa: zona do estado e zonas do município num ponto, sem rodar a análise inteira */
+async function zonasEm(anel){const T=prepT({anel}),z=await zona(T).catch(()=>null),mun=(await cruza('mun',T).catch(()=>[]))[0]?.p?.n||'',o={mun,est:z&&z.l[0]?z.l[0]:null,loc:[]};
+  const arq={'Cruz':'mz_cruz','Acaraú':'mz_acarau','Camocim':'mz_camocim','Barroquinha':'mz_barroquinha'}[mun];
+  if(arq)o.loc=(await cruza(arq,T).catch(()=>[])).filter(y=>y.pct>.5&&/amb|sub|zona/.test(y.p.k)).map(y=>({k:y.p.k,n:y.p.n,t:y.p.t||''})).slice(0,3);
+  return o}
 async function analisa(t){
-  const c=t.anel.reduce((a,p)=>[a[0]+p[0]/t.anel.length,a[1]+p[1]/t.anel.length],[0,0]),pj=plano(c[0],c[1]),m=t.anel.map(pj);
-  const T={...t,c,pj,m,lim:areaMP(polygonClipping.union([m])),area:areaAnel(m),per:perim(m),bb:bbox({coordinates:t.anel})};
+  const T=prepT(t),{c,pj,m}=T;
   if(T.area<1)throw Error('O contorno do terreno não tem área. Confira o arquivo.');
   const cob=await cruza('strip',T);
   if(!cob.length||cob[0].pct<99)return {T,fora:true};
@@ -433,7 +439,7 @@ $('#dUndo').onclick=()=>{pts.pop();rasc&&map.removeLayer(rasc);pinta()};$('#dX')
 $('#dFim').onclick=()=>{if(pts.length<3){$('#desenhoBar span').textContent='Marque pelo menos 3 cantos';return}const a=pts.map(p=>[p[1],p[0]]);sai();$('#escolha').hidden=true;roda({nome:'Área desenhada no mapa',anel:a},true)};
 
 liga('uc',true).catch(()=>{});liga('marinha',true).catch(()=>{});
-window.__raiox={analisa,roda,abre,map,dado,liga,limpa,PRAIAS,nf,esc,fecha(){vez++;contorno&&map.removeLayer(contorno);contorno=null;atual=null;limpa();$('#res').innerHTML=''}};
+window.__raiox={analisa,roda,abre,zonasEm,map,dado,liga,limpa,PRAIAS,nf,esc,fecha(){vez++;contorno&&map.removeLayer(contorno);contorno=null;atual=null;limpa();$('#res').innerHTML=''}};
 document.dispatchEvent(new Event('raiox-pronto'));
 /* link que abre o mapa num ponto, com camadas: /app?ver=lat,lon,zoom&camadas=zeec,mz */
 {const u=new URLSearchParams(location.search),v=(u.get('ver')||'').split(',').map(Number);if(v.length===3&&v.every(Number.isFinite)){map.setView([v[0],v[1]],v[2],{animate:false});(u.get('camadas')||'').split(',').filter(k=>CAM.some(c=>c[0]===k)).forEach(k=>liga(k,true).catch(()=>{}))}}

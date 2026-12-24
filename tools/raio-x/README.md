@@ -27,6 +27,12 @@ HTML, CSS e JavaScript puros, com Leaflet. Não tem build: editar em `public/app
 | `public/app/dados/fontes.json` | Lista "De onde vêm os dados" da home |
 | `api/raiox.js` | CAR e embargos ao vivo, e consultas pagas com senha |
 
+## Como a tela está organizada
+- **Primeira tela**: só o campo do link do Google Maps e o botão Enviar arquivo. É o uso principal.
+- **Avançado**, em blocos fechados e no menu: lista de terrenos, desenhar ou colar texto, camadas, fontes e leis.
+- **Toque no mapa**: abre uma folha sobre o mapa (`#sel`) com o que existe no ponto. Nada de pular para outra parte da página.
+- Link curto do Maps (`maps.app.goo.gl`) não traz coordenada: o `api/raiox.js` (`?a=mapa&u=`) segue o redirecionamento, só para endereços do Google.
+
 ## Os três grupos do mapa
 - **À venda** (pino redondo): anúncios do site. Os ocultos no site só aparecem depois da senha.
 - **Em análise** (losango): terrenos que estamos avaliando. Ficam em `terrenos.json`, na pasta do Drive "RAIO-X DO TERRENO - HAND-OFF", e entram no site só cifrados.
@@ -75,7 +81,7 @@ Variáveis de ambiente no Vercel (Production), nunca no código: `RAIOX_SENHA` (
 ```
 pip install playwright && playwright install chromium
 export RAIOX_PORTA='a senha da equipe'     # só no terminal, nunca em arquivo
-python3 tools/raio-x/teste_home.py        # porta, mapa, filtros, busca e análise por ponto
+python3 tools/raio-x/teste_home.py        # 24 cenários de uso no celular e no computador (precisa do privado.bin completo)
 python3 tools/raio-x/teste_raiox.py       # 13 pontos do litoral
 python3 tools/raio-x/teste_consulta.py    # três municípios e a busca
 ```

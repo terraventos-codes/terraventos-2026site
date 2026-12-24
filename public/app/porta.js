@@ -21,5 +21,9 @@ window.Porta=new Promise(async entra=>{
     catch(x){er.textContent='Senha incorreta. Confira maiúsculas e minúsculas.';$('#senha').select()}
     b.disabled=false;b.textContent='Entrar'};
 });
-document.addEventListener('click',e=>{if(e.target.id==='btSair'){try{localStorage.removeItem(G)}catch(x){}location.reload()}});
+document.addEventListener('click',e=>{const m=$('#menu'),bm=$('#btMenu');
+  if(e.target.id==='btSair'){try{localStorage.removeItem(G)}catch(x){}location.reload();return}
+  if(e.target.closest('[data-faz=ajuda]')){e.preventDefault();m&&(m.hidden=true);bm&&bm.setAttribute('aria-expanded',false);const d=$('#ajuda');d&&(d.showModal?d.showModal():d.setAttribute('open',''));return}
+  if(e.target.closest('#ajuda')===e.target&&e.target.open){e.target.close();return}   // toque fora da caixa fecha
+  if(!m||!bm)return;const abre=e.target.closest('#btMenu')?m.hidden:false;m.hidden=!abre;bm.setAttribute('aria-expanded',abre)});
 })();
