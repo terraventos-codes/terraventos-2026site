@@ -1,0 +1,41 @@
+// Raio-X do Terreno (/app): ponte com as fontes oficiais e com as APIs pagas.
+// Roda em São Paulo porque vários servidores do governo só respondem para o Brasil.
+// As consultas pagas exigem a senha interna (RAIOX_SENHA) e as chaves nas variáveis de ambiente:
+//   INFOSIMPLES_TOKEN  (infosimples.com)   REGISTRO_RURAL_KEY  (registrorural.com.br)
+// Nunca escreva as chaves neste arquivo: o repositório vai para o site.
+export const config = { runtime: 'edge', regions: ['gru1'] };
+
+const json = (d, s = 200, cache = 'no-store') =>
+  new Response(JSON.stringify(d), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': cache } });
+
+const busca = async (url, opt = {}, ms = 14000) => {
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), ms);
+  try { return await fetch(url, { ...opt, signal: c.signal }); } finally { clearTimeout(t); }
+};
+
+const BB = '-40.42,-2.83,-40.40,-2.81';
+const TESTES = {
+  sicar: `https://geoserver.car.gov.br/geoserver/sicar/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=sicar:sicar_imoveis_ce&maxFeatures=1&outputFormat=application/json&bbox=${BB}`,
+  spu: 'https://geoportal-spunet.gestao.gov.br/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=spunet:vw_app_trecho_terreno_marinha_a&maxFeatures=1&outputFormat=application/json',
+  inde: 'https://geoservicos.inde.gov.br/geoserver/SPU/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=SPU:vw_lpp_trecho_lpm_l_12112026&maxFeatures=1&outputFormat=application/json&propertyName=uf',
+  pamgia: 'https://pamgia.ibama.gov.br/server/rest/services/01_Publicacoes_Bases/adm_embargos_ibama_a/MapServer?f=json',
+  pedea: 'https://pedea.sema.ce.gov.br/portal/',
+  incra: 'https://acervofundiario.incra.gov.br/i3geo/ogc.php?tema=certificada_sigef_particular_ce&service=WFS&version=1.0.0&request=GetFeature&typeName=certificada_sigef_particular_ce&maxFeatures=1',
+  incra_zip: 'https://certificacao.incra.gov.br/csv_shp/export_shp.py',
+  funai: 'https://geoserver.funai.gov.br/geoserver/Funai/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=Funai:tis_poligonais_portarias&maxFeatures=1&outputFormat=application/json',
+};
+
+export default async function handler(req) {
+  const u = new URL(req.url);
+  const a = u.searchParams.get('a');
+  if (a === 'fontes') {
+    const r = await Promise.all(Object.entries(TESTES).map(async ([k, url]) => {
+      const t = Date.now();
+      try { const x = await busca(url, {}, 12000); const b = await x.text(); return [k, { http: x.status, ms: Date.now() - t, inicio: b.slice(0, 120) }]; }
+      catch (e) { return [k, { erro: String(e).slice(0, 90), ms: Date.now() - t }]; }
+    }));
+    return json(Object.fromEntries(r));
+  }
+  return json({ erro: 'acao' }, 400);
+}
