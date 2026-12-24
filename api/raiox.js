@@ -3,10 +3,10 @@
 // As consultas pagas exigem a senha interna (RAIOX_SENHA) e as chaves nas variáveis de ambiente:
 //   INFOSIMPLES_TOKEN  (infosimples.com)   REGISTRO_RURAL_KEY  (registrorural.com.br)
 // Nunca escreva as chaves neste arquivo: o repositório vai para o site.
-export const config = { runtime: 'edge', regions: ['gru1'] };
+import tls from 'node:tls';
 
-const json = (d, s = 200, cache = 'no-store') =>
-  new Response(JSON.stringify(d), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': cache } });
+
+
 
 const busca = async (url, opt = {}, ms = 14000) => {
   const c = new AbortController();
@@ -26,16 +26,24 @@ const TESTES = {
   funai: 'https://geoserver.funai.gov.br/geoserver/Funai/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=Funai:tis_poligonais_portarias&maxFeatures=1&outputFormat=application/json',
 };
 
-export default async function handler(req) {
-  const u = new URL(req.url);
-  const a = u.searchParams.get('a');
-  if (a === 'fontes') {
+const cert = (host) => new Promise((ok) => {
+  const c = tls.connect({ host, port: 443, servername: host, rejectUnauthorized: false, timeout: 8000 }, () => {
+    const p = c.getPeerCertificate(true); const l = []; let x = p; const v = new Set();
+    while (x && x.subject && !v.has(x.fingerprint)) { v.add(x.fingerprint); l.push([x.subject.CN, x.issuer?.CN, x.infoAccess?.['CA Issuers - URI']]); x = x.issuerCertificate; }
+    const e = c.authorizationError; c.end(); ok({ e: String(e), l });
+  });
+  c.on('error', (e) => ok({ e: e.code || String(e) })); c.on('timeout', () => { c.destroy(); ok({ e: 'timeout' }); });
+});
+
+export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  if (req.query.a === 'fontes') {
     const r = await Promise.all(Object.entries(TESTES).map(async ([k, url]) => {
       const t = Date.now();
       try { const x = await busca(url, {}, 12000); const b = await x.text(); return [k, { http: x.status, ms: Date.now() - t, inicio: b.slice(0, 120) }]; }
-      catch (e) { return [k, { erro: String(e).slice(0, 90), ms: Date.now() - t }]; }
+      catch (e) { return [k, { erro: e.cause?.code || String(e).slice(0, 90), ms: Date.now() - t, tls: await cert(new URL(url).host) }]; }
     }));
-    return json(Object.fromEntries(r));
+    return res.status(200).json({ regiao: process.env.VERCEL_REGION, ...Object.fromEntries(r) });
   }
-  return json({ erro: 'acao' }, 400);
+  return res.status(400).json({ erro: 'acao' });
 }
