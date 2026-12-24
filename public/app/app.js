@@ -45,7 +45,7 @@ async function cruza(n,T,raio=0){const d=await dado(n),gr=(raio+60)/111000,b=T.b
   for(const f of d.features){const q=f.bb;if(q[0]>b[2]+gr||q[2]<b[0]-gr||q[1]>b[3]+gr||q[3]<b[1]-gr)continue;
     const mp=multi(f.geometry).map(p=>p.map(r=>r.map(T.pj)));let ar=0;
     if(mp.length)try{ar=areaMP(polygonClipping.intersection([T.m],mp))}catch(e){throw Error('geometria '+n)}
-    if(ar>Math.max(.5,T.area*.002))out.push({p:f.properties,pct:Math.min(100,100*ar/T.area),d:0});
+    if(ar>Math.max(.5,T.lim*.002))out.push({p:f.properties,pct:Math.min(100,100*ar/T.lim),d:0});
     else if(raio){const x=dist(T.m,linhas(f.geometry).map(r=>r.map(T.pj)));if(x<=raio)out.push({p:f.properties,pct:0,d:x})}}
   return out.sort((x,y)=>y.pct-x.pct||x.d-y.d)}
 
@@ -54,7 +54,7 @@ const pc=x=>x>=99.5?'todo o terreno':nf(Math.max(1,x))+'% do terreno';
 const GEO={dunas:'dunas',planicie_eolica:'planície eólica',fluviomarinha:'planície fluviomarinha (mangue, apicum ou salgado)',terraco_fm:'terraço fluviomarinho',fluviolacustre:'área alagável de lagoa',fluvial:'planície de rio'};
 async function analisa(t){
   const c=t.anel.reduce((a,p)=>[a[0]+p[0]/t.anel.length,a[1]+p[1]/t.anel.length],[0,0]),pj=plano(c[0],c[1]),m=t.anel.map(pj);
-  const T={...t,c,pj,m,area:areaAnel(m),per:perim(m),bb:bbox({coordinates:t.anel})};
+  const T={...t,c,pj,m,lim:areaMP(polygonClipping.union([m])),area:areaAnel(m),per:perim(m),bb:bbox({coordinates:t.anel})};
   if(T.area<1)throw Error('O contorno do terreno não tem área. Confira o arquivo.');
   const cob=await cruza('strip',T);
   if(!cob.length||cob[0].pct<99)return {T,fora:true};
@@ -128,10 +128,11 @@ function mostra(R){
   if(R.fora){$('#res').innerHTML=`<div class="verd"><p class="nome">${esc(T.nome)}</p><h2>Fora da área coberta</h2><p>Por enquanto o Raio-X cobre a faixa de até 9 km da costa, de Bitupitá a Icaraizinho. Este terreno está fora dela, ou só em parte dentro, então não há resultado confiável.</p></div>`;return}
   const n=k=>I.filter(i=>i.s===k).length,r=n('red'),a=n('amb'),o={red:0,amb:1,ok:2};
   const tit=r?(r===1?'Um alerta grave para resolver antes':`${r} alertas graves para resolver antes`):a?(a===1?'Um ponto pede atenção':`${a} pontos pedem atenção`):'Nenhum alerta nas bases consultadas';
-  const txt=r?'Não pague sinal antes de esclarecer os itens em vermelho com um advogado.':a?'Cada item em amarelo precisa de resposta antes de fechar negócio.':'É um bom começo, mas ainda faltam as verificações que nenhum mapa público responde.';
+  const txt=T.doc?.cruzado?'Primeiro corrija as coordenadas lidas do documento.':r?'Não pague sinal antes de esclarecer os itens em vermelho com um advogado.':a?'Cada item em amarelo precisa de resposta antes de fechar negócio.':'É um bom começo, mas ainda faltam as verificações que nenhum mapa público responde.';
   const bl=g=>I.filter(i=>i.g===g).sort((x,y)=>o[x.s]-o[y.s]).map(item).join('');
-  $('#res').innerHTML=`<div class="verd"><p class="nome">${esc(T.nome)}</p><h2 tabindex="-1">${tit}</h2><p>${txt}</p></div>
+  $('#res').innerHTML=`<div class="verd"><p class="nome">${esc(T.nome)}</p><h2 tabindex="-1">${tit}</h2><p>${txt}${T.aprox?' <strong>A posição foi marcada à mão, então tudo aqui é aproximado.</strong>':''}</p></div>
   <dl class="fatos"><div><dt>Área</dt><dd>${T.area>=1e5?nf(T.area/1e4,2)+' ha':nf(T.area)+' m²'}</dd></div><div><dt>Perímetro</dt><dd>${nf(T.per)} m</dd></div><div><dt>Município</dt><dd>${esc(R.mun)||'Na divisa'}</dd></div><div><dt>Até o mar</dt><dd>cerca de ${nf(R.mar<1000?Math.round(R.mar/10)*10:Math.round(R.mar/100)*100)} m</dd></div></dl>
+  ${T.doc?leitura(T.doc):''}
   <h3>Posse e propriedade</h3>${bl('posse')}
   <h3>Meio ambiente</h3>${bl('amb')}
   <h3>O que falta verificar</h3><p class="sub">Nenhum mapa público responde a estes pontos. É onde entram cartório, órgão e advogado.</p>
@@ -139,7 +140,9 @@ function mostra(R){
   <h3>Documentos para pedir</h3><p class="sub">O que o vendedor diz ter?</p>
   <div class="seg" id="seg">${[['posse','Só posse'],['matricula','Matrícula'],['nsei','Não sei']].map(x=>`<button data-t="${x[0]}" aria-pressed="${x[0]===tipo}">${x[1]}</button>`).join('')}</div>
   <div id="chk">${checklist(R)}</div>
-  <div class="acoes"><a class="pri" id="wa" target="_blank" rel="noopener">Falar com a Terra Ventos</a><button id="pdf">Salvar em PDF</button><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${T.c[1].toFixed(6)},${T.c[0].toFixed(6)}">Abrir no Google Maps</a></div>`;
+  <div class="acoes"><a class="pri" id="wa" target="_blank" rel="noopener">Falar com a Terra Ventos</a><button id="pdf">Salvar em PDF</button><button id="kml">Baixar KML</button><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${T.c[1].toFixed(6)},${T.c[0].toFixed(6)}">Abrir no Google Maps</a></div>`;
+  if($('#corrir'))$('#corrir').onclick=()=>{const R2=Leitor.le($('#corr').value);if(!R2.anel){$('#corrmsg').textContent='Preciso de pelo menos 3 linhas com E e N.';return}usaDoc({...T.doc,...R2,areaDoc:T.doc.areaDoc,areas:T.doc.areas,tipo:T.doc.tipo,matricula:T.doc.matricula,ladosErr:null,lados:null,avisos:T.doc.avisos,confere:T.doc.areaDoc?Math.abs(T.doc.areaDoc-R2.areaCalc)/T.doc.areaDoc<.02:undefined},T.nome)};
+  $('#kml').onclick=()=>baixaKML(T);
   $('#wa').href=`https://wa.me/${WA}?text=${encodeURIComponent(`Olá! Fiz o Raio-X de um terreno${R.mun?' em '+R.mun:''} (${nf(T.area)} m²). Resultado: ${tit.toLowerCase()}. Localização: https://www.google.com/maps/search/?api=1&query=${T.c[1].toFixed(6)},${T.c[0].toFixed(6)}. Quero ajuda para verificar a documentação.`)}`;
   $('#pdf').onclick=()=>{document.querySelectorAll('.it').forEach(d=>d.open=true);map.invalidateSize();if(contorno)map.fitBounds(contorno.getBounds(),{padding:[30,30],maxZoom:18,animate:false});setTimeout(()=>print(),900)};
   $('#seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;tipo=b.dataset.t;[...$('#seg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));$('#chk').innerHTML=checklist(R)};
@@ -162,7 +165,8 @@ function leKML(txt){const x=new DOMParser().parseFromString(txt,'text/xml');if(x
     for(const l of tag(pm,'LineString')){const r=co(tag(l,'coordinates')[0]);if(r.length<4)continue;const a=r[0],b=r[r.length-1],pj=plano(a[0],a[1]),q=pj(b);if(Math.hypot(q[0],q[1])<5)out.push({nome,anel:fecha(r)})}}
   if(!out.length&&tag(x,'Point').length)throw Error('ponto');
   return out}
-async function abre(f){if(!f)return;erro('');$('#escolha').hidden=true;
+async function abre(f){if(!f)return;limpa();
+  const cab=new Uint8Array(await f.slice(0,4).arrayBuffer());if(!/\.km[lz]$/i.test(f.name)&&!(cab[0]===0x3c&&!/\.txt$/i.test(f.name)))return abreDoc(f);
   try{if(f.size>8e6)throw Error('grande');const b=new Uint8Array(await f.arrayBuffer());let txts;
     if(b[0]===0x50&&b[1]===0x4b){const z=fflate.unzipSync(b,{filter:e=>/\.kml$/i.test(e.name)&&e.originalSize<2e7});txts=Object.values(z).map(u=>new TextDecoder().decode(u))}else txts=[new TextDecoder().decode(b)];
     const ts=txts.flatMap(leKML);if(!ts.length)throw Error('vazio');
@@ -173,13 +177,62 @@ async function abre(f){if(!f)return;erro('');$('#escolha').hidden=true;
   catch(e){erro({ponto:'Este arquivo só marca um ponto. Envie o contorno do terreno ou use “Desenhar no mapa”.',vazio:'Não encontrei o contorno de um terreno neste arquivo.',grande:'O arquivo passa de 8 MB. Envie só o KML do terreno.'}[e.message]||'Não consegui ler o arquivo. Confira se é um KML ou KMZ.')}}
 $('#arq').onchange=e=>{abre(e.target.files[0]);e.target.value=''};
 const dz=$('#drop');['dragover','dragenter'].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.add('on')}));['dragleave','drop'].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.remove('on')}));dz.addEventListener('drop',e=>abre(e.dataTransfer.files[0]));
-$('#btExemplo').onclick=()=>{$('#escolha').hidden=true;roda(EXEMPLO,true)};
+$('#btExemplo').onclick=()=>{limpa();roda(EXEMPLO,true)};
+
+/* ---------- documentos ---------- */
+function limpa(){erro('');for(const i of ['escolha','medidas','lendo','colar'])$('#'+i).hidden=true;saiPos();if(pts)sai()}
+let lendo=0;
+async function abreDoc(f){const id=++lendo,L=$('#lendo');
+  if(f.size>4e7)return erro('O arquivo passa de 40 MB. Envie só as páginas com a descrição do terreno.');
+  if(/\.doc$/i.test(f.name))return erro('O formato .doc antigo não abre aqui. Salve como PDF ou .docx e envie de novo.');
+  L.hidden=false;$('#lendo p').textContent='Abrindo o documento…';
+  try{const R=await Leitor.arquivo(f,m=>{if(id===lendo)$('#lendo p').textContent=m},()=>id!==lendo);if(id!==lendo)return;L.hidden=true;usaDoc(R,f.name.replace(/\.[^.]+$/,''))}
+  catch(e){if(id!==lendo||e.message==='parou')return;L.hidden=true;erro({senha:'O PDF tem senha. Tire a senha e envie de novo.',pdf:'Não consegui abrir este PDF.',imagem:'Não consegui abrir esta imagem. Tente em JPG ou PNG.',formato:'Este formato não abre aqui. Use KML, PDF, Word (.docx) ou foto.',rede:'Não consegui carregar o leitor. Verifique a conexão.'}[e.message]||'Não consegui ler o documento. Tente uma foto mais nítida ou cole o texto.')}}
+$('#btParar').onclick=()=>{lendo++;$('#lendo').hidden=true};
+$('#btColar').onclick=()=>{const a=$('#colar').hidden;limpa();$('#colar').hidden=!a;if(a)$('#txt').focus()};
+$('#btLer').onclick=()=>{const t=$('#txt').value.trim();if(!t)return;erro('');const R=Leitor.le(t);R.colado=true;usaDoc(R,'Texto colado')};
+function usaDoc(R,nome){
+  if(R.matricula)tipo='matricula';else if(R.posse)tipo='posse';else tipo='nsei';
+  if(R.anel){const O=R.opcoes||[];if(O.length>1){$('#escolha').hidden=false;$('#escolha').innerHTML=`<label>O documento descreve ${O.length} áreas. Qual analisar?<select>${O.map((o,i)=>`<option value="${i}">${o.anel.length} vértices, ${nf(o.areaCalc)} m²</option>`).join('')}</select></label>`;$('#escolha select').onchange=e=>{const o=O[e.target.value];roda({nome,anel:o.anel,doc:o},true)}}
+    roda({nome,anel:R.anel,doc:R},true);return}
+  const m=R.med,M=$('#medidas');M.hidden=false;const pr=Math.max(0,PRAIAS.findIndex(p=>p[0]===(R.praia||'Preá')));
+  M.innerHTML=`<h2>${m?'O documento só tem medidas':'Não achei as coordenadas'}</h2><p>${m?'Ele diz o tamanho, mas não onde fica. Confira as medidas e marque o lugar no mapa.':(R.vazio?'Quase não consegui ler texto neste arquivo. Se souber as medidas, marque o lugar no mapa.':'Se souber as medidas, marque o lugar no mapa. Outra saída é pedir ao vendedor o memorial descritivo com coordenadas.')}</p>
+  <div class="g"><label>Frente (m)<input id="mF" inputmode="decimal" value="${m?nf(m.f,2):''}"></label><label>Lateral (m)<input id="mL" inputmode="decimal" value="${m?nf(m.l,2):''}"></label></div>
+  <label style="display:block;margin-top:10px">Praia<select id="mP">${PRAIAS.map((p,i)=>`<option value="${i}" ${i===pr?'selected':''}>${p[0]}</option>`).join('')}</select></label>
+  <button class="ir">Marcar no mapa</button>`;
+  M.querySelector('.ir').onclick=()=>{const v=s=>parseFloat($(s).value.replace(/\.(?=\d{3}\b)/g,'').replace(',','.')),f=v('#mF'),l=v('#mL');if(!(f>0&&l>0&&f<5000&&l<5000))return erro('Preencha a frente e a lateral em metros.');erro('');posiciona(f,l,PRAIAS[$('#mP').value],R,nome)};
+  M.scrollIntoView({block:'center'})}
+/* retângulo colocado à mão, quando só há medidas */
+let pos=null;
+function anelPos(){const {f,l}=pos,c=pos.mk.getLatLng(),a=-$('#giro').value*Math.PI/180,ky=110574,kx=111320*Math.cos(c.lat*Math.PI/180);return [[-f/2,-l/2],[f/2,-l/2],[f/2,l/2],[-f/2,l/2]].map(([x,y])=>[c.lng+(x*Math.cos(a)-y*Math.sin(a))/kx,c.lat+(x*Math.sin(a)+y*Math.cos(a))/ky])}
+function posiciona(f,l,p,R,nome){saiPos();const c=R.ponto?[R.ponto[1],R.ponto[0]]:[p[1],p[2]];
+  if(contorno){map.removeLayer(contorno);contorno=null}vez++;$('#res').innerHTML='';map.setView(c,17);
+  pos={f,l,R,nome,mk:L.marker(c,{draggable:true,icon:L.divIcon({className:'alvo',iconSize:[30,30]})}).addTo(map)};pos.pg=L.polygon([],{color:'#ffd58a',weight:3}).addTo(map);
+  const d=()=>pos&&pos.pg.setLatLngs(anelPos().map(q=>[q[1],q[0]]));d();pos.mk.on('drag',d);$('#giro').value=0;$('#giro').oninput=d;pos.clk=e=>{pos.mk.setLatLng(e.latlng);d()};map.on('click',pos.clk);
+  $('#posBar').hidden=false;document.querySelector('.mapa').scrollIntoView({block:'start'})}
+function saiPos(){if(!pos)return;map.removeLayer(pos.mk);map.removeLayer(pos.pg);map.off('click',pos.clk);pos=null;$('#posBar').hidden=true}
+$('#pX').onclick=()=>saiPos();
+$('#pFim').onclick=()=>{const a=anelPos(),R=pos.R,n=pos.nome;saiPos();$('#medidas').hidden=true;roda({nome:n,anel:a,aprox:true,doc:R.tipo?R:null},true)};
+function leitura(D){const I=[],T=atual.T,a=(s,t,r,d)=>I.push({s,t,r,d:d||''});
+  if(D.anel){
+    a('ok',`${D.anel.length} vértices lidos`,`${D.tipo}${D.ocr?', lido da imagem':''}. Confira o desenho no mapa.`,`<div class="corr"><p>Se algum número saiu errado, corrija aqui, uma linha por vértice.</p><textarea id="corr" rows="${Math.min(12,D.anel.length+1)}" aria-label="Coordenadas dos vértices">${D.utm?D.utm.map((p,i)=>`P${String(i+1).padStart(2,'0')} E ${nf(p[0],3)} N ${nf(p[1],3)}`).join('\n'):D.anel.map(p=>`${p[1].toFixed(7)} ${p[0].toFixed(7)}`).join('\n')}</textarea><button id="corrir">Refazer com estas coordenadas</button><p id="corrmsg" class="s-red"></p></div>`);
+    if(D.cruzado)a('red','O contorno se cruza','Alguma coordenada está trocada ou foi lida errada.','<p>Compare com o documento e corrija a lista de vértices acima. O resultado abaixo não é confiável até lá.</p>');
+    if(D.areaDoc){const e=Math.abs(D.areaDoc-D.areaCalc)/D.areaDoc;a(e<.005?'ok':e<.02?'amb':'red',e<.005?'A área confere':'A área não bate',`O documento diz ${nf(D.areaDoc,2)} m² e as coordenadas dão ${nf(D.areaCalc,2)} m².`,e<.005?'<p>Bom sinal: as coordenadas foram lidas certo e o documento é coerente.</p>':'<p>Pode ser erro do documento ou da leitura. Confira os vértices com o original e peça ao topógrafo para corrigir, se for o caso.</p>')}
+    else a('na','O documento não informa a área',`Pelas coordenadas, são ${nf(D.areaCalc)} m².`);
+    if(D.ladosErr?.length)a('amb',D.ladosErr.length===1?'Um lado não bate':`${D.ladosErr.length} lados não batem`,'As distâncias escritas não combinam com as coordenadas.',`<ul>${D.ladosErr.map(x=>`<li>Do vértice ${x.i+1} ao ${(x.i+1)%D.anel.length+1}: o texto diz ${nf(x.d,2)} m, as coordenadas dão ${nf(x.c,2)} m.</li>`).join('')}</ul><p>Peça a correção antes da escritura ou do registro.</p>`)}
+  else a('amb','Documento sem coordenadas','Só traz medidas, sem dizer o ponto exato.','<p>Peça um levantamento topográfico com memorial georreferenciado. Sem isso, não dá para ter certeza de qual terreno está sendo vendido.</p>');
+  (D.avisos||[]).forEach(x=>a('amb',x[0],x[1]));
+  if(D.matricula)a('na',`Matrícula ${esc(D.matricula)} citada`,'Peça a certidão atualizada dela no cartório.');
+  else if(D.posse)a('amb','O documento é de posse','Ele transfere a posse, não a propriedade.','<p>Peça a cadeia completa de cessões e a consulta ao Idace.</p>');
+  return `<h3>Leitura do documento</h3>${I.map(item).join('')}`}
+function baixaKML(T){const x=`<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${esc(T.nome)}</name><Placemark><name>${esc(T.nome)}</name><Style><LineStyle><color>ff8ad5ff</color><width>3</width></LineStyle><PolyStyle><color>388ad5ff</color></PolyStyle></Style><Polygon><outerBoundaryIs><LinearRing><coordinates>${[...T.anel,T.anel[0]].map(p=>p[0].toFixed(8)+','+p[1].toFixed(8)+',0').join(' ')}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></Document></kml>`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:'application/vnd.google-earth.kml+xml'}));a.download=T.nome.normalize('NFD').replace(/[^\w -]/g,'').trim().slice(0,60)+'.kml';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}
 
 /* ---------- desenho ---------- */
 let pts=null,rasc=null;
 const pinta=()=>{rasc&&map.removeLayer(rasc);if(!pts?.length)return;rasc=L.featureGroup([L.polygon(pts,{color:'#ffd58a',weight:3,dashArray:'6 6'}),...pts.map(p=>L.circleMarker(p,{radius:6,color:'#15242f',weight:2,fillColor:'#ffd58a',fillOpacity:1}))]).addTo(map)};
 const sai=()=>{pts=null;rasc&&map.removeLayer(rasc);rasc=null;$('#desenhoBar').hidden=true;map.getContainer().style.cursor='';map.doubleClickZoom.enable()};
-$('#btDesenhar').onclick=()=>{pts=[];$('#desenhoBar').hidden=false;map.getContainer().style.cursor='crosshair';map.doubleClickZoom.disable();document.querySelector('.mapa').scrollIntoView({block:'start'});if(map.getZoom()<15)map.setZoom(15)};
+$('#btDesenhar').onclick=()=>{limpa();pts=[];$('#desenhoBar').hidden=false;map.getContainer().style.cursor='crosshair';map.doubleClickZoom.disable();document.querySelector('.mapa').scrollIntoView({block:'start'});if(map.getZoom()<15)map.setZoom(15)};
 map.on('click',e=>{if(pts){pts.push([e.latlng.lat,e.latlng.lng]);pinta()}});
 $('#dUndo').onclick=()=>{pts.pop();rasc&&map.removeLayer(rasc);pinta()};$('#dX').onclick=sai;
 $('#dFim').onclick=()=>{if(pts.length<3){$('#desenhoBar span').textContent='Marque pelo menos 3 cantos';return}const a=pts.map(p=>[p[1],p[0]]);sai();$('#escolha').hidden=true;roda({nome:'Área desenhada no mapa',anel:a},true)};

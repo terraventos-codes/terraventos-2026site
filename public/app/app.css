@@ -23,10 +23,10 @@ button{cursor:pointer}
 #painelCamadas{margin-top:8px;background:#fff;border-radius:8px;padding:8px 14px;text-align:left;box-shadow:0 6px 24px rgba(0,0,0,.28);width:246px}
 #painelCamadas label{display:flex;align-items:center;gap:10px;font-size:14px;padding:7px 0;cursor:pointer}
 #painelCamadas i{width:14px;height:14px;border-radius:3px;flex:none}
-#desenhoBar{position:absolute;left:12px;right:12px;top:64px;z-index:650;background:var(--navy);color:#fff;border-radius:8px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
-#desenhoBar span{flex:1 1 180px}
-#desenhoBar button{border:1px solid rgba(255,255,255,.4);background:none;color:#fff;border-radius:6px;padding:7px 11px}
-#desenhoBar #dFim{background:var(--gold);color:var(--navy);border-color:var(--gold);font-weight:700}
+#desenhoBar,#posBar{position:absolute;left:12px;right:12px;top:64px;z-index:650;background:var(--navy);color:#fff;border-radius:8px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+#desenhoBar span,#posBar span{flex:1 1 180px}
+#desenhoBar button,#posBar button{border:1px solid rgba(255,255,255,.4);background:none;color:#fff;border-radius:6px;padding:7px 11px}
+#desenhoBar #dFim,#posBar #pFim{background:var(--gold);color:var(--navy);border-color:var(--gold);font-weight:700}
 .painel{padding:28px 20px 40px;max-width:680px;margin:0 auto}
 .hand{font-family:var(--hand);font-style:italic;font-size:25px;line-height:1.2;color:#80633a;margin:0}
 h1{font-family:var(--display);font-weight:500;font-size:clamp(42px,11vw,56px);line-height:1;margin:4px 0 14px;text-wrap:balance}
@@ -40,6 +40,23 @@ h1{font-family:var(--display);font-weight:500;font-size:clamp(42px,11vw,56px);li
 .alt{display:flex;gap:10px;margin-top:10px}
 .alt button,.acoes a,.acoes button{flex:1;border:1px solid #bfae90;background:none;border-radius:8px;padding:12px 10px;font-weight:600;font-size:15px;text-align:center;text-decoration:none;color:var(--ink)}
 .alt button:hover,.acoes button:hover,.acoes a:hover{background:var(--sand2)}
+#posBar label{flex:1 1 100%;display:flex;gap:10px;align-items:center}
+#posBar input{flex:1;accent-color:var(--gold)}
+.ex{margin:10px 0 0;text-align:center}
+.ex button,.lig{border:0;background:none;color:#285b6b;text-decoration:underline;text-underline-offset:3px;padding:8px;font-size:15px}
+#colar label{display:block;font-weight:600;margin:14px 0 6px}
+textarea{width:100%;border:1px solid #bfae90;border-radius:8px;padding:12px;background:#fff;font:inherit;font-size:16px;resize:vertical}
+#btLer,#medidas .ir,.corr button{margin-top:8px;border:0;background:var(--navy);color:#fff;border-radius:8px;padding:12px 18px;font-weight:600}
+#lendo{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+#lendo p{margin:0 0 8px}
+#lendo button{border:1px solid #bfae90;background:none;border-radius:6px;padding:8px 14px}
+#medidas{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px}
+#medidas h2{font-family:var(--display);font-weight:500;font-size:27px;line-height:1.15;margin:0 0 6px}
+#medidas p{margin:0 0 12px}
+#medidas .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#medidas label{font-size:14px;font-weight:600}
+#medidas input,#medidas select{display:block;width:100%;margin-top:4px;padding:11px;border:1px solid #bfae90;border-radius:8px;background:#fff;font-size:16px}
+.alvo{width:30px;height:30px;border-radius:50%;background:var(--navy);border:3px solid #ffd58a;box-shadow:0 2px 8px #0008}
 #erro{color:var(--red);font-weight:600;margin:12px 0 0}
 #erro:empty{display:none}
 #escolha{margin-top:16px}
@@ -91,7 +108,7 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;font-si
 }
 @media print{
  body{height:auto;overflow:visible;display:block;background:#fff}
- main{display:block}.praias,.camadas,.drop,.alt,.acoes,.tag,.leaflet-control-zoom,.hand,.lead,#escolha{display:none!important}
+ main{display:block}.praias,.camadas,#colar,#lendo,#medidas,.ex,.corr,.drop,.alt,.acoes,.tag,.leaflet-control-zoom,.hand,.lead,#escolha{display:none!important}
  .mapa{height:300px;min-height:0;break-inside:avoid}.painel{padding:14px 0;max-width:none;overflow:visible}
  .top{background:#fff}.brand img{filter:none}.it,.chk li{break-inside:avoid}h1{font-size:34px}
 }

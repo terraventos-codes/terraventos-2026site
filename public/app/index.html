@@ -25,6 +25,7 @@
     <div id="map"></div>
     <div class="camadas"><button id="btCamadas" aria-expanded="false" aria-controls="painelCamadas">Camadas</button>
       <div id="painelCamadas" hidden></div></div>
+    <div id="posBar" hidden><span>Arraste o ponto até o lugar do terreno</span><label>Girar <input type="range" id="giro" min="-90" max="90" value="0"></label><button id="pFim">Analisar aqui</button><button id="pX">Cancelar</button></div>
     <div id="desenhoBar" hidden><span>Toque nos cantos do terreno</span><button id="dFim">Concluir</button><button id="dUndo">Desfazer</button><button id="dX">Cancelar</button></div>
     <nav class="praias" id="praias" aria-label="Ir para a praia"></nav>
   </section>
@@ -33,14 +34,18 @@
     <div class="intro">
       <p class="hand">Antes de comprar, confira.</p>
       <h1>Raio-X do terreno</h1>
-      <p class="lead">Envie o arquivo do terreno e veja o que as bases oficiais mostram sobre posse e meio ambiente, de Bitupitá a Icaraizinho.</p>
+      <p class="lead">Envie o KML ou o documento do terreno e veja o que as bases oficiais mostram sobre posse e meio ambiente, de Bitupitá a Icaraizinho.</p>
       <label class="drop" id="drop">
-        <input type="file" id="arq" accept=".kml,.kmz,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz">
-        <strong>Enviar KML ou KMZ</strong>
-        <span>O arquivo é lido no seu aparelho e não é enviado para a Terra Ventos.</span>
+        <input type="file" id="arq" accept=".kml,.kmz,.pdf,.docx,.txt,image/*,application/pdf,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+        <strong>Enviar KML ou documento</strong>
+        <span>KML, escritura, compra e venda, memorial ou planta, em PDF, Word ou foto. O arquivo é lido no seu aparelho e não é enviado para a Terra Ventos.</span>
       </label>
-      <div class="alt"><button id="btDesenhar">Desenhar no mapa</button><button id="btExemplo">Ver exemplo no Preá</button></div>
+      <div class="alt"><button id="btDesenhar">Desenhar no mapa</button><button id="btColar">Colar o texto</button></div>
+      <p class="ex"><button id="btExemplo">Ver um exemplo no Preá</button></p>
+      <div id="colar" hidden><label for="txt">Cole o trecho com as coordenadas ou as medidas do terreno</label><textarea id="txt" rows="6" placeholder="Ex.: vértice P01, de coordenadas E 343.688,25m e N 9.688.282,41m…"></textarea><button id="btLer">Ler o texto</button></div>
+      <div id="lendo" hidden role="status"><p></p><button id="btParar">Parar</button></div>
       <p id="erro" role="alert"></p>
+      <div id="medidas" hidden></div>
       <div id="escolha" hidden></div>
     </div>
     <div id="res" aria-live="polite"></div>
@@ -53,6 +58,7 @@
 <script src="/app/lib/leaflet.js"></script>
 <script src="/app/lib/polygon-clipping.umd.min.js"></script>
 <script src="/app/lib/fflate.js"></script>
+<script src="/app/leitor.js"></script>
 <script src="/app/app.js"></script>
 </body>
 </html>
