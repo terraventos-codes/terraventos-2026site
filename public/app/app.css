@@ -124,3 +124,4 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;font-si
  .top{background:#fff}.brand img{filter:none}.it,.chk li{break-inside:avoid}h1{font-size:34px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.pago h4{margin:10px 0 6px;font-size:19px}.pago button.lk{background:none;color:var(--navy);text-decoration:underline;padding:0;margin:0}.pago button.conf{background:#9a3b1f}.pgr button{margin:8px 0 4px}.pgr ul{margin:4px 0 10px;padding-left:18px}.pgr ul li{border:0;padding:3px 0}.pgr p{margin:6px 0 2px}

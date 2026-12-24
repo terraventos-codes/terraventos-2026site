@@ -37,6 +37,10 @@ async function embargosAoVivo(b) {
 const doc = (p) => (p.doc.length === 14 ? { cnpj: p.doc } : { cpf: p.doc });
 const SERVICOS = {
   car_dados: { rr: (p) => `/car/consulta/${p.car}/dados?allow_incomplete_data=true`, usa: 'car' },
+  rr_car_doc: { rr: (p) => `/car/busca/cpfcnpj?cpfcnpj=${p.doc}&tipo_busca=2&size=10`, usa: 'doc' },
+  rr_incra_doc: { rr: (p) => `/incra/busca/cpfcnpj?cpfcnpj=${p.doc}`, usa: 'doc' },
+  rr_incra_dados: { rr: (p) => `/incra/consulta/${p.incra}/dados`, usa: 'incra' },
+  rr_saldo: { rr: () => '/wallet/balance', usa: '' },
   car_demonstrativo: { is: 'car/demonstrativo', usa: 'car', par: (p) => ({ car: p.car }) },
   cartorio_mapa: { is: 'onr/mapa-registro-imoveis', usa: 'car', par: (p) => ({ camada: 'CAR', car: p.car }) },
   ibama_embargos: { is: 'ibama/certidao-embargos', usa: 'doc', par: doc },
@@ -55,14 +59,18 @@ const senhaOk = (s) => { const k = process.env.RAIOX_SENHA || ''; return k.lengt
 async function paga(corpo) {
   const s = Object.hasOwn(SERVICOS, corpo.servico) ? SERVICOS[corpo.servico] : null;
   if (!s) return [400, { erro: 'servico' }];
-  const p = { car: String(corpo.car || '').toUpperCase(), doc: String(corpo.doc || '').replace(/\D/g, '') };
+  const p = { car: String(corpo.car || '').toUpperCase(), doc: String(corpo.doc || '').replace(/\D/g, ''), incra: String(corpo.incra || '').replace(/\D/g, '') };
   if (s.usa === 'car' && !/^CE-\d{7}-[0-9A-F]{32}$/.test(p.car)) return [400, { erro: 'car' }];
   if (s.usa === 'doc' && ![11, 14].includes(p.doc.length)) return [400, { erro: 'doc' }];
+  if (s.usa === 'incra' && !/^\d{12,13}$/.test(p.incra)) return [400, { erro: 'incra' }];
   if (s.rr) {
     if (!process.env.REGISTRO_RURAL_KEY) return [200, { erro: 'sem_chave' }];
     const r = await busca(`https://api-gateway-v2.registrorural.com.br${s.rr(p)}`, { headers: { 'X-API-Key': process.env.REGISTRO_RURAL_KEY } }, 50000);
     const d = await r.json().catch(() => null);
-    return [200, r.ok && d ? { ok: true, dados: d.data ?? d } : { erro: 'fonte', msg: String(d?.message || d?.error || r.status).slice(0, 200) }];
+    if (r.status === 404 && s.usa) return [200, { ok: true, vazio: true }];
+    if (r.status === 401 || r.status === 403) return [200, { erro: 'chave_recusada' }];
+    if (r.ok && d && Array.isArray(d.data) && !d.data.length) return [200, { ok: true, vazio: true }];
+    return [200, r.ok && d ? { ok: true, dados: d.data ?? d, total: d.total ?? d.found ?? null } : { erro: 'fonte', msg: String(d?.message || d?.error || r.status).slice(0, 200) }];
   }
   if (!process.env.INFOSIMPLES_TOKEN) return [200, { erro: 'sem_chave' }];
   const r = await busca(`https://api.infosimples.com/api/v2/consultas/${s.is}`, { method: 'POST', body: new URLSearchParams({ ...s.par(p), token: process.env.INFOSIMPLES_TOKEN, timeout: '45' }) }, 52000);

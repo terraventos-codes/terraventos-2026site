@@ -231,22 +231,47 @@ function saiPos(){if(!pos)return;map.removeLayer(pos.mk);map.removeLayer(pos.pg)
 $('#pX').onclick=()=>saiPos();
 $('#pFim').onclick=()=>{const a=anelPos(),R=pos.R,n=pos.nome;saiPos();$('#medidas').hidden=true;roda({nome:n,anel:a,aprox:true,doc:R.tipo?R:null},true)};
 /* ---------- consultas pagas, só para a equipe ---------- */
-const PG_T=[['cartorio_mapa','Mapa dos cartórios (matrículas ligadas ao CAR)'],['car_dados','Titulares e documentos do CAR'],['car_demonstrativo','Demonstrativo do CAR']];
+const PG_T=[['cartorio_mapa','Mapa dos cartórios (matrículas ligadas ao CAR)'],['car_demonstrativo','Demonstrativo do CAR']];
 const PG_V=[['justica_federal','Processos na Justiça Federal'],['divida_uniao','Dívida ativa da União'],['divida_estado','Dívida ativa do Ceará'],['debitos_estado','Débitos com o Estado (Sefaz)'],['trabalhista','Débitos trabalhistas'],['mpf','Procedimentos no MPF'],['ibama_embargos','Embargos no Ibama em nome do vendedor'],['ibama_debitos','Débitos no Ibama'],['spu','Imóveis da União em nome do vendedor']];
-let senhaMem='';
+/* Registro Rural: cada consulta é cara, então vai uma por vez, com confirmação. O resultado fica só na memória da página. */
+const RR={car_dados:['Titulares e matrículas do CAR','R$ 19,80','car'],rr_incra_dados:['Cadastro do imóvel no Incra','R$ 19,80','incra'],rr_car_doc:['Terrenos no CAR em nome desta pessoa','R$ 12,00','doc'],rr_incra_doc:['Terrenos no Incra em nome desta pessoa','R$ 12,00','doc']};
+const rrFeito=new Map();let senhaMem='';
+const rrBt=k=>`<li id="r_${k}"><b>${RR[k][0]}</b><button type="button" data-rr="${k}">Consultar (cerca de ${RR[k][1]})</button><span></span></li>`;
 function painelPago(R){return `<details class="pago"><summary><h3>Consultas pagas</h3><span>Uso interno da equipe</span></summary>
   <p>Cada consulta é cobrada na conta da Terra Ventos. Consulte o CPF ou CNPJ de alguém só quando houver uma negociação em andamento.</p>
   <label>Senha da equipe<input type="password" id="pgS" autocomplete="off"></label>
   ${R.car.length?`<label>Cadastro ambiental<select id="pgC">${R.car.slice(0,12).map(c=>`<option>${esc(c)}</option>`).join('')}</select></label><button data-g="t">Consultar o terreno (${PG_T.length} consultas)</button><ul class="pgr" id="pgt"></ul>`:''}
-  <label>CPF ou CNPJ do vendedor<input id="pgD" inputmode="numeric" autocomplete="off"></label><button data-g="v">Consultar o vendedor (${PG_V.length} consultas)</button><ul class="pgr" id="pgv"></ul></details>`}
+  <label>CPF ou CNPJ do vendedor<input id="pgD" inputmode="numeric" autocomplete="off"></label><button data-g="v">Consultar o vendedor (${PG_V.length} consultas)</button><ul class="pgr" id="pgv"></ul>
+  <h4>Registro Rural</h4><p>Estas são mais caras e saem uma por vez. As do CAR usam o cadastro escolhido acima e as de pessoa usam o CPF ou CNPJ acima. <button type="button" class="lk" id="rrS">Ver saldo</button> <span id="rrSv"></span></p>
+  <ul class="pgr">${R.car.length?rrBt('car_dados'):''}${rrBt('rr_car_doc')}${rrBt('rr_incra_doc')}</ul>
+  <label>Código do imóvel no Incra (está no CCIR)<input id="pgI" inputmode="numeric" autocomplete="off"></label><ul class="pgr">${rrBt('rr_incra_dados')}</ul></details>`}
+async function pede(servico,x){try{const r=await fetch('/api/raiox',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({senha:senhaMem,servico,...x})});return await r.json()}catch(e){return{erro:'rede'}}}
+function ligaRR(P){
+  $('#rrS').onclick=async()=>{const o=$('#rrSv');if(!senhaMem){o.textContent='Digite a senha da equipe.';return}o.textContent='Consultando…';const d=await pede('rr_saldo',{});const v=d.dados&&(typeof d.dados==='object'?plano2(d.dados).map(q=>q.join(': ')).join(', '):String(d.dados));o.innerHTML=d.ok?esc(v||'Sem informação de saldo.'):respPago(d)};
+  P.querySelectorAll('[data-rr]').forEach(b=>{const k=b.dataset.rr,[,preco,usa]=RR[k],o=b.nextElementSibling,txt=b.textContent;let ok=null;
+    b.onclick=async()=>{const v=usa==='car'?$('#pgC').value:(usa==='doc'?$('#pgD'):$('#pgI')).value.replace(/\D/g,'');
+      const volta=()=>{ok=null;b.textContent=txt;b.classList.remove('conf')};
+      if(!senhaMem){volta();o.textContent='Digite a senha da equipe.';return}
+      if(usa==='doc'&&![11,14].includes(v.length)){volta();o.textContent='Preencha o CPF ou CNPJ acima.';return}
+      if(usa==='incra'&&![12,13].includes(v.length)){volta();o.textContent='Preencha o código do Incra, com 13 números.';return}
+      const id=k+v,mostra=d=>{o.innerHTML=respRR(d);const c=k==='car_dados'&&(d.dados?.matriculas||[]).map(m=>String(m.cod_imovel_incra||'').replace(/\D/g,'')).find(c=>c.length>11);if(c&&!$('#pgI').value)$('#pgI').value=c};
+      if(rrFeito.has(id)){volta();mostra(rrFeito.get(id));return}
+      if(ok!==v){ok=v;b.textContent=`Confirmar, cerca de ${preco}`;b.classList.add('conf');o.textContent='';return}
+      volta();b.disabled=true;o.textContent='Consultando…';const d=await pede(k,{[usa]:v});if(d.ok)rrFeito.set(id,d);b.disabled=false;mostra(d)}})}
+function respRR(d){const x=d.dados;if(d.erro||d.vazio||!x)return respPago(d);
+  const pes=a=>(Array.isArray(a)?a:[]).map(t=>`<li>${esc(t.nome||'Sem nome')}${t.cpfCnpj||t.cpf_cnpj||t.cpf?`, ${esc(t.cpfCnpj||t.cpf_cnpj||t.cpf)}`:''}</li>`).join('');
+  if(!x.titulares||!x.dados_basicos)return respPago(d);
+  const b=x.dados_basicos||{},t=pes(x.titulares),m=(x.matriculas||[]).map(q=>`<li>${q.numero?`Matrícula ${esc(q.numero)}`:esc(q.tipo||'Documento sem número')}${q.livro?`, livro ${esc(q.livro)}`:''}${q.folha?`, folha ${esc(q.folha)}`:''}${q.municipioCartorio?.nome?`, cartório de ${esc(q.municipioCartorio.nome)}`:''}${q.area?`, ${esc(q.area)} ha`:''}${pes(q.proprietarios)?`<ul>${pes(q.proprietarios)}</ul>`:''}</li>`).join('');
+  return `<strong>${esc(b.nome_imovel||'Imóvel sem nome')}</strong><p>Titulares declarados:</p><ul>${t||'<li>Nenhum na base.</li>'}</ul><p>Documentos declarados:</p><ul>${m||'<li>Nenhum na base. Peça os papéis ao vendedor.</li>'}</ul><p>O CAR é declarado pelo próprio dono e não prova posse. Compare com o nome do vendedor.</p><details><summary>Ver dados</summary><dl>${plano2(x).slice(0,60).map(q=>`<dt>${esc(q[0])}</dt><dd>${esc(q[1])}</dd>`).join('')}</dl></details>`}
 function ligaPago(R){const P=$('.pago');$('#pgS').value=senhaMem;$('#pgS').oninput=e=>senhaMem=e.target.value;
-  P.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const g=b.dataset.g,U=$('#pg'+g),L=g==='t'?PG_T:PG_V,x=g==='t'?{car:$('#pgC').value}:{doc:$('#pgD').value.replace(/\D/g,'')};
+  ligaRR(P);
+  P.querySelectorAll('button[data-g]').forEach(b=>b.onclick=async()=>{const g=b.dataset.g,U=$('#pg'+g),L=g==='t'?PG_T:PG_V,x=g==='t'?{car:$('#pgC').value}:{doc:$('#pgD').value.replace(/\D/g,'')};
     if(!senhaMem){U.innerHTML='<li>Digite a senha da equipe.</li>';return}if(g==='v'&&![11,14].includes(x.doc.length)){U.innerHTML='<li>Confira o CPF ou CNPJ.</li>';return}
     b.disabled=true;U.innerHTML=L.map(l=>`<li id="r_${l[0]}"><b>${l[1]}</b><span>Consultando…</span></li>`).join('');
     const um=async l=>{let d;try{const r=await fetch('/api/raiox',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({senha:senhaMem,servico:l[0],...x})});d=await r.json()}catch(e){d={erro:'rede'}}const li=document.getElementById('r_'+l[0]);if(li)li.lastElementChild.innerHTML=respPago(d);return d};
     const p=await um(L[0]);if(p.erro==='senha'||p.erro==='sem_senha')U.innerHTML=`<li>${respPago(p)}</li>`;else await Promise.all(L.slice(1).map(um));b.disabled=false})}
 function plano2(o,pre=''){const r=[];for(const [k,v] of Object.entries(o||{})){if(v==null||v===''||/receipt|normalizado|signature/i.test(k))continue;const n=(pre?pre+' ':'')+k.replace(/_/g,' ');if(Array.isArray(v))v.slice(0,8).forEach((y,i)=>typeof y==='object'?r.push(...plano2(y,n+' '+(i+1))):r.push([n,y]));else if(typeof v==='object')r.push(...plano2(v,n));else r.push([n,v===true?'sim':v===false?'não':v])}return r}
-function respPago(d){const m={senha:'Senha incorreta.',sem_senha:'As consultas pagas ainda não foram ligadas no servidor.',sem_chave:'Falta ligar a chave desta fonte no servidor.',doc:'Documento inválido.',car:'Código do CAR inválido.',rede:'Sem conexão. Tente de novo.'};
+function respPago(d){const m={senha:'Senha incorreta.',sem_senha:'As consultas pagas ainda não foram ligadas no servidor.',sem_chave:'Falta ligar a chave desta fonte no servidor.',doc:'Documento inválido.',incra:'Código do Incra inválido.',chave_recusada:'A Registro Rural recusou a chave. Confira a chave e o saldo da conta.',car:'Código do CAR inválido.',rede:'Sem conexão. Tente de novo.'};
   if(d.erro)return esc(m[d.erro]||'A fonte não respondeu: '+(d.msg||'erro'));if(d.vazio)return 'Nada encontrado.';
   const x=d.dados||{},n=x.conseguiu_emitir_certidao_negativa??x.conseguiu_emitir,l=plano2(x).slice(0,60),pdf=/^https:\/\//.test(d.pdf||'')?` <a target="_blank" rel="noopener" href="${esc(d.pdf)}">Abrir comprovante</a>`:'';
   return `${n===true?'Certidão emitida. Confira o resultado.':n===false?'<strong class="s-red">Não saiu certidão negativa. Veja os detalhes.</strong>':'Resposta recebida.'}${pdf}${l.length?`<details><summary>Ver dados</summary><dl>${l.map(q=>`<dt>${esc(q[0])}</dt><dd>${esc(q[1])}</dd>`).join('')}</dl></details>`:''}`}
