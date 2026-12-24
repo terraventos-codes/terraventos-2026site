@@ -105,10 +105,9 @@ async function mapa(link) {
     const r = await fetch(u, { redirect: 'manual', headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36', 'Accept-Language': 'pt-BR' }, signal: AbortSignal.timeout(8000) });
     const loc = r.headers.get('location');
     if (r.status >= 300 && r.status < 400 && loc) { u = new URL(loc, u).href; continue; }
+    // Sem coordenada no endereço final. O corpo da página traz só o centro genérico do mapa, que já apontou para o lugar errado: não usar.
     if (!r.ok) throw new Error('google');
-    const h = (await r.text()).slice(0, 900000);
-    const c2 = coordDoMapa(h) || (() => { const k = h.match(/\[\[\[\d+(?:\.\d+)?,(-?\d{1,3}\.\d{3,}),(-?\d{1,2}\.\d{3,})\]/); return k ? [+k[2], +k[1]] : null; })();
-    return c2 ? { lat: c2[0], lon: c2[1], nome } : null;
+    return null;
   }
   return null;
 }
