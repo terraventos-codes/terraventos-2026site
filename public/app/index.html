@@ -5,68 +5,124 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#15242f">
-<title>Raio-X do Terreno · Terra Ventos</title>
-<meta name="description" content="Envie o KML do terreno e veja o que as bases oficiais mostram sobre a área, no litoral oeste do Ceará.">
+<title>Raio-X do litoral · Terra Ventos</title>
+<meta name="description" content="Mapa de trabalho da Terra Ventos: imóveis à venda, terrenos em análise e as bases oficiais do litoral oeste do Ceará.">
 <link rel="icon" href="/favicon.png">
+<script>document.documentElement.className='trancado'</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app/lib/leaflet.css">
 <link rel="stylesheet" href="/app/app.css">
+<link rel="stylesheet" href="/app/home.css">
 </head>
 <body>
+<div class="porta" id="porta">
+  <form id="portaF">
+    <img src="/logo.avif" alt="Terra Ventos" width="174">
+    <h1>Raio-X do litoral</h1>
+    <p>Área da equipe. Digite a senha para entrar.</p>
+    <label for="senha">Senha</label>
+    <input id="senha" type="password" autocomplete="current-password" required>
+    <button>Entrar</button>
+    <p id="portaErro" role="alert"></p>
+  </form>
+</div>
 <header class="top">
   <a href="/" class="brand" aria-label="Terra Ventos, página inicial"><img src="/logo.avif" alt="Terra Ventos"></a>
-  <span class="tag">Protótipo</span>
+  <nav class="menu" aria-label="Seções"><a href="/app" aria-current="page">Mapa</a><a href="/app/consulta/">Leis por município</a><button id="btSair">Sair</button></nav>
 </header>
 
 <main>
-  <section class="mapa" aria-label="Mapa do terreno">
+  <section class="mapa" aria-label="Mapa do litoral">
     <div id="map"></div>
     <div class="camadas"><button id="btCamadas" aria-expanded="false" aria-controls="painelCamadas">Camadas</button>
       <div id="painelCamadas" hidden></div></div>
     <div id="leg" hidden><span><i style="background:#ff5a45"></i>Preservação</span><span><i style="background:#ffc13d"></i>Uso restrito</span><span><i style="background:#6fcf83"></i>Uso sustentável</span></div>
     <div id="posBar" hidden><span>Arraste o ponto até o lugar do terreno</span><label>Girar <input type="range" id="giro" min="-90" max="90" value="0"></label><button id="pFim">Analisar aqui</button><button id="pX">Cancelar</button></div>
     <div id="desenhoBar" hidden><span>Toque nos cantos do terreno</span><button id="dFim">Concluir</button><button id="dUndo">Desfazer</button><button id="dX">Cancelar</button></div>
+    <div id="pontoBar" hidden><span>Toque no mapa, no lugar que você quer consultar</span><button id="ptX">Cancelar</button></div>
     <nav class="praias" id="praias" aria-label="Ir para a praia"></nav>
   </section>
 
   <section class="painel">
-    <div class="intro">
+    <button id="btVolta" class="volta-geral" hidden>Voltar à visão geral</button>
+    <div id="home">
       <p class="hand">Antes de comprar, confira.</p>
-      <h1>Raio-X do terreno</h1>
-      <p class="lead">Envie o KML ou o documento do terreno e veja o que as bases oficiais mostram sobre posse e meio ambiente, de Bitupitá a Icaraizinho.</p>
+      <h1>Raio-X do litoral</h1>
+      <p class="lead">O que está à venda, o que estamos analisando e o que as bases oficiais dizem, de Bitupitá a Icaraizinho.</p>
+
+      <form id="busca" role="search" autocomplete="off">
+        <label for="q">Buscar praia, terreno, coordenada ou link do Google Maps</label>
+        <input id="q" type="search" placeholder="Praia, terreno ou coordenada" aria-controls="sug">
+        <ul id="sug" hidden></ul>
+      </form>
+
+      <div class="tipos" id="tipos" role="group" aria-label="O que mostrar no mapa">
+        <button data-g="v" aria-pressed="true"><i class="pin pin-v"></i><b>À venda</b><span>nosso portfólio</span><em id="nV">0</em></button>
+        <button data-g="a" aria-pressed="true"><i class="pin pin-a"></i><b>Em análise</b><span>buscas novas</span><em id="nA">0</em></button>
+        <button data-g="i" aria-pressed="true"><i class="pin pin-i"></i><b>Informativo</b><span>matrículas e disputas</span><em id="nI">0</em></button>
+      </div>
+
+      <details class="filtros" id="filtros"><summary>Filtrar a lista</summary>
+        <div class="fg">
+          <label>Praia<select id="fPraia"><option value="">Todas</option></select></label>
+          <label>Tipo<select id="fTipo"><option value="">Todos</option><option value="terreno">Terreno</option><option value="casa">Casa</option><option value="lancamento">Lançamento</option></select></label>
+          <label>Documentação<select id="fDoc"><option value="">Qualquer</option><option value="mat">Com matrícula</option><option value="tit">Título do Idace</option><option value="pos">Posse ou escritura pendente</option><option value="ni">Não informada</option></select></label>
+          <label>Valor até<select id="fPreco"><option value="">Sem limite</option><option value="500000">R$ 500 mil</option><option value="1000000">R$ 1 milhão</option><option value="2000000">R$ 2 milhões</option><option value="5000000">R$ 5 milhões</option></select></label>
+          <label>Área a partir de<select id="fArea"><option value="">Qualquer</option><option value="500">500 m²</option><option value="1000">1.000 m²</option><option value="5000">5.000 m²</option><option value="10000">1 hectare</option></select></label>
+          <label>Ordenar por<select id="fOrd"><option value="">Praia</option><option value="pm2">Menor valor por m²</option><option value="preco">Menor valor</option><option value="area">Maior área</option></select></label>
+        </div>
+        <button type="button" id="fLimpa" class="lig">Limpar filtros</button>
+      </details>
+
+      <div id="sel" hidden></div>
+      <p id="conta" aria-live="polite"></p>
+      <ol id="lista"></ol>
+
+      <h2 id="enviar">Consultar um terreno</h2>
+      <p class="sub">Envie o arquivo ou marque o lugar. O resultado separa o que está em ordem do que está irregular ou pendente.</p>
       <label class="drop" id="drop">
         <input type="file" id="arq" accept=".kml,.kmz,.pdf,.docx,.txt,image/*,application/pdf,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
-        <strong>Enviar KML ou documento</strong>
-        <span>KML, escritura, compra e venda, memorial ou planta, em PDF, Word ou foto. O arquivo é lido no seu aparelho. Só a localização do terreno é usada para consultar os órgãos.</span>
+        <strong>Enviar KMZ, KML ou documento</strong>
+        <span>Escritura, compra e venda, memorial ou planta, em PDF, Word ou foto. O arquivo é lido no seu aparelho e não sai dele.</span>
       </label>
-      <div class="alt"><button id="btDesenhar">Desenhar no mapa</button><button id="btColar">Colar o texto</button></div>
-      <p class="ex"><button id="btExemplo">Ver um exemplo no Preá</button></p>
+      <div class="alt"><button id="btPonto">Clicar num ponto</button><button id="btDesenhar">Desenhar o contorno</button><button id="btColar">Colar o texto</button></div>
       <div id="colar" hidden><label for="txt">Cole o trecho com as coordenadas ou as medidas do terreno</label><textarea id="txt" rows="6" placeholder="Ex.: vértice P01, de coordenadas E 343.688,25m e N 9.688.282,41m…"></textarea><button id="btLer">Ler o texto</button></div>
+    </div>
+
+    <div id="fluxo">
       <div id="lendo" hidden role="status"><p></p><button id="btParar">Parar</button></div>
       <p id="erro" role="alert"></p>
       <div id="medidas" hidden></div>
       <div id="escolha" hidden></div>
     </div>
     <div id="res" aria-live="polite"></div>
-    <a class="consulta" href="/app/consulta/"><b>Consulta por município</b><span>Acaraú, Cruz e Camocim: plano diretor, ZEEC, SPU e busca dentro das leis</span></a>
-    <details class="leis" id="leis"><summary><h3>Leis de outros municípios</h3><span>Para baixar</span></summary>
+
+    <div id="rodape">
+      <h2 id="fontesT">De onde vêm os dados</h2>
+      <p class="sub">Cada base, quem publica e de quando é. Sem fonte oficial, o Raio-X diz que falta verificar.</p>
+      <div id="fontes"></div>
+      <a class="consulta" href="/app/consulta/"><b>Leis por município</b><span>Acaraú, Cruz e Camocim: plano diretor, zoneamento, SPU e busca dentro das leis</span></a>
+      <details class="leis" id="leis"><summary><h3>Leis de outros municípios</h3><span>Para baixar</span></summary>
       <h4>Amontada</h4><ul><li><a target="_blank" rel="noopener" href="/app/leis/amontada-lei-829-2009.pdf">Perímetro urbano, Lei 829/2009 <small>PDF, 2,7 MB</small></a></li><li><a target="_blank" rel="noopener" href="https://camaraamontada.ce.gov.br/leis/958">Uso e ocupação do solo, Lei 830/2009 (site oficial)</a></li><li><a target="_blank" rel="noopener" href="/app/leis/amontada-lei-867-2010.pdf">Alteração do perímetro, Lei 867/2010 <small>PDF, 2,2 MB</small></a></li><li><a target="_blank" rel="noopener" href="/app/leis/amontada-lei-872-2010.pdf">Alteração do uso do solo, Lei 872/2010 <small>PDF, 3,7 MB</small></a></li></ul>
       <h4>Barroquinha</h4><ul><li><a target="_blank" rel="noopener" href="/app/leis/barroquinha-lei-343.pdf">Plano Diretor, Lei 343/2010 <small>PDF, 4,5 MB</small></a></li><li><a target="_blank" rel="noopener" href="/app/leis/barroquinha-lei-302.pdf">Perímetro urbano, Lei 302/2009 <small>PDF, 1,0 MB</small></a></li><li><a target="_blank" rel="noopener" href="/app/leis/barroquinha-lei-344.pdf">Alteração do perímetro, Lei 344/2010 <small>PDF, 0,2 MB</small></a></li><li><a target="_blank" rel="noopener" href="/app/leis/barroquinha-lei-303.pdf">Uso e ocupação do solo, Lei 303/2009 <small>PDF, 4,4 MB</small></a></li><li><a target="_blank" rel="noopener" href="/app/leis/barroquinha-lei-345.pdf">Alteração do uso do solo, Lei 345/2010 <small>PDF, 0,5 MB</small></a></li><li><a target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/1Vx5eLYpxifvbroDxW_PvZ4HoVj-5xcjn">Novo Plano Diretor, aprovado em 12/2026 (pasta oficial)</a></li></ul>
       <h4>Itarema</h4><ul><li><a target="_blank" rel="noopener" href="https://www.itarema.ce.gov.br/leis.php?id=232">Plano Diretor, Lei 373/2008 (site oficial)</a></li><li><a target="_blank" rel="noopener" href="/app/leis/itarema-lei-373-2008-parte-2.pdf">Plano Diretor, Lei 373/2008, anexos <small>PDF, 2,5 MB</small></a></li></ul>
       <h4>Estado e União</h4><ul><li><a target="_blank" rel="noopener" href="https://www.legisweb.com.br/legislacao/?id=479327">ZEEC do Ceará, Lei 19.294/2025</a></li><li><a target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/1qcQ1_eJ0DYaKsUL5wO0rBq6Mdz-5MFjI">Mapas do ZEEC (pasta da Sema)</a></li><li><a target="_blank" rel="noopener" href="https://www.planalto.gov.br/ccivil_03/leis/L9636compilado.htm">Imóveis da União, Lei 9.636/1998</a></li><li><a target="_blank" rel="noopener" href="http://www.planalto.gov.br/ccivil_03/Decreto-Lei/Del9760.htm">Bens da União e terrenos de marinha, Decreto-Lei 9.760/1946</a></li><li><a target="_blank" rel="noopener" href="https://memoria-spu.gestao.gov.br/wp-content/uploads/tainacan-items/78359/215968/POPCGDEM07_Consulta-de-Dominio.pdf">Como a SPU responde à consulta de domínio (manual)</a></li></ul>
     </details>
-    <footer>
-      <p>Pré-diagnóstico informativo feito com dados públicos. Não é laudo, parecer jurídico nem certidão, e não substitui topógrafo, advogado e consulta aos órgãos. A Terra Ventos atua como imobiliária na região.</p>
-      <p>Terra Ventos · CRECI/CE 31013 · <a href="https://wa.me/5585985572807">(85) 98557-2807</a></p>
-    </footer>
+      <footer>
+        <p>Pré-diagnóstico informativo feito com dados públicos. Não é laudo, parecer jurídico nem certidão, e não substitui topógrafo, advogado e consulta aos órgãos. A Terra Ventos atua como imobiliária na região.</p>
+        <p>Terra Ventos · CRECI/CE 31013 · <a href="https://wa.me/5585985572807">(85) 98557-2807</a></p>
+      </footer>
+    </div>
   </section>
 </main>
 <script src="/app/lib/leaflet.js"></script>
 <script src="/app/lib/polygon-clipping.umd.min.js"></script>
 <script src="/app/lib/fflate.js"></script>
+<script src="/app/porta.js"></script>
 <script src="/app/leitor.js"></script>
 <script src="/app/app.js"></script>
+<script src="/app/home.js"></script>
 </body>
 </html>

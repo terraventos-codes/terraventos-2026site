@@ -4,6 +4,8 @@ Bernardo e Leo editam este repositório ao mesmo tempo, cada um com o seu Claude
 
 **Este repositório é público.** Nunca grave aqui chaves, senhas, CPFs, contratos, preços de negociação ou nomes de clientes.
 
+A única exceção são os dados internos do mapa (terrenos em análise e anúncios ocultos): eles entram só cifrados, em `public/app/dados/privado.bin`, gerado pelo `tools/raio-x/7_mapa.py`. A senha da equipe nunca vai para arquivo nenhum, nem para teste: passe por variável de ambiente (`RAIOX_PORTA`). O `terrenos.json` em claro fica no Drive.
+
 ## Antes de editar
 1. `git pull --rebase origin main`
 2. Veja o que mudou: `git log -10 --stat` e, para o Raio-X, `tools/raio-x/DIARIO.md`.

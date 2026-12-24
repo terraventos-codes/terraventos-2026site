@@ -5,6 +5,12 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../public')
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a):pass
 sv=http.server.ThreadingHTTPServer(('127.0.0.1',8123),H);threading.Thread(target=sv.serve_forever,daemon=True).start()
+def entra(pg):
+    """A porta pede a senha da equipe. Ela vem da variável RAIOX_PORTA, nunca do código."""
+    pg.wait_for_function("document.querySelector('#senha')===document.activeElement||!document.documentElement.classList.contains('trancado')",timeout=20000)
+    if pg.evaluate("document.documentElement.classList.contains('trancado')"):
+        s=os.environ.get('RAIOX_PORTA') or sys.exit('Defina RAIOX_PORTA com a senha da equipe para rodar o teste.')
+        pg.fill('#senha',s);pg.press('#senha','Enter');pg.wait_for_function("!document.documentElement.classList.contains('trancado')",timeout=30000)
 CAR='CE-2304251-'+'A'*32
 calls=[]
 def api(r):
@@ -21,14 +27,14 @@ P={'Marinha':(-40.570112,-2.842230),'Xavier':(-41.065697,-2.896153),'Bitupita':(
 with sync_playwright() as p:
     b=p.chromium.launch();pg=b.new_page(viewport={'width':420,'height':900});er=[]
     pg.on('pageerror',lambda e:er.append(str(e)));pg.route('**/api/raiox**',api)
-    pg.goto('http://127.0.0.1:8123/app/index.html');pg.wait_for_timeout(1200)
+    pg.goto('http://127.0.0.1:8123/app/index.html');entra(pg);pg.wait_for_timeout(1500)
     for n,(x,y) in P.items():
-        kml(x,y);pg.evaluate("document.querySelector('#res').innerHTML=''");pg.locator('input[type=file]').first.set_input_files('/tmp/y.kml')
+        kml(x,y);pg.evaluate("window.__raiox.fecha()");pg.locator('#arq').set_input_files('/tmp/y.kml')
         try:pg.wait_for_selector('#res .verd',timeout=25000)
         except Exception:print('##',n,'FALHOU',pg.inner_text('#res')[:200],pg.inner_text('#erro'),er);continue
         r=pg.evaluate("[...document.querySelectorAll('#res .it')].map(i=>i.querySelector('i').className+' '+i.querySelector('b').innerText+' — '+i.querySelector('summary span').innerText)")
         print('\n##',n,'|',pg.inner_text('.verd h2'));print('\n'.join(r[:0]+[q for q in r if not re.search('SIGEF|cadastro amb|terra ind',q)])); print('QUADRO',pg.inner_text('.quad').replace('\n',' | '))
         if n in('Marinha','Tatajuba vila','Bitupita'):
             pg.evaluate("[...document.querySelectorAll('.it')].filter(i=>/permite|ZEEC|Linha da SPU|marinha/.test(i.innerText)).forEach(i=>i.open=true)");pg.screenshot(path=f'/tmp/s_{n[:4]}.png',full_page=True)
-    pg2=b.new_page(viewport={'width':1200,'height':800});pg2.on('pageerror',lambda e:er.append(str(e)));pg2.route('**/api/raiox**',api);pg2.goto('http://127.0.0.1:8123/app/index.html');pg2.wait_for_timeout(1000);pg2.click('#praias button:nth-child(6)');pg2.click('#btCamadas');pg2.check('input[value=zeec]');pg2.wait_for_timeout(2500);pg2.check('input[value=praia]');pg2.check('input[value=mz]');pg2.wait_for_timeout(2500);pg2.screenshot(path='/tmp/s_map.png')
+    pg2=b.new_page(viewport={'width':1200,'height':800});pg2.on('pageerror',lambda e:er.append(str(e)));pg2.route('**/api/raiox**',api);pg2.goto('http://127.0.0.1:8123/app/index.html');entra(pg2);pg2.wait_for_timeout(1500);pg2.click('#praias button:nth-child(6)');pg2.click('#btCamadas');pg2.check('input[value=zeec]');pg2.wait_for_timeout(2500);pg2.check('input[value=praia]');pg2.check('input[value=mz]');pg2.wait_for_timeout(2500);pg2.screenshot(path='/tmp/s_map.png')
     print(er)

@@ -39,7 +39,7 @@ async function busca(){const q=$('#q').value.trim(),A=$('#achados'),id=++vez;if(
     /* melhor ponto da página: onde os termos ficam mais juntos */
     const pos=g=>{const o=[];for(const w of g)for(let k=n.indexOf(w);k>=0;k=n.indexOf(w,k+1))o.push(k);return o.sort((x,y)=>x-y)},Q=G.map(pos);let i=Q[0][0],me=1e9;for(const k of Q[0]){const d=Math.max(0,...Q.slice(1).map(o=>Math.min(...o.map(z=>Math.abs(z-k)))));if(d<me){me=d;i=k}}
     const fr=n.indexOf(f),ct=Q.reduce((z,o)=>z+Math.min(o.length,6),0);if(fr>=0&&G.length>1)i=fr;
-    R.push({l,p,t,i,v:(fr>=0?8:0)+ct*2-Math.min(20,me/60)+(/Uso do solo|Plano diretor/.test(l.g)?6:0)-(/coordenadas/.test(l.t)?12:0)})}
+    R.push({l,p,t,i,v:(fr>=0?8:0)+ct*2-Math.min(20,me/60)+(/Uso do solo|Plano diretor/.test(l.g)?6:0)-(/coordenadas/.test(l.t)?12:0)-(/Orla/.test(l.g)?10:0)})}
   R.sort((a,b)=>b.v-a.v);let k=12;const tela=()=>{A.innerHTML=R.length?`<p class="n"><span>${R.length===1?'1 página':nf(R.length)+' páginas'} em ${M[m].n}</span><button type="button" id="lp">Limpar</button></p>`+R.slice(0,k).map(x=>`<div class="ac"><a target="_blank" rel="noopener" href="${x.l.u}#page=${x.p}">${x.l.n}, página ${x.p}</a> <small>${x.l.t}</small><p>${trecho(x.t,ts,x.i)}</p></div>`).join('')+(R.length>k?'<button type="button" class="mais">Mostrar mais</button>':''):`<p>Nada sobre “${esc(q)}” nas leis de ${M[m].n}. Tente outra palavra ou só o começo dela.</p>`;
     $('#lp')&&($('#lp').onclick=()=>{$('#q').value='';A.innerHTML='';$('#q').focus()});const b=A.querySelector('.mais');b&&(b.onclick=()=>{k+=20;tela()})};tela()}
 async function ficha(){const x=M[m],id=m;[...$('#mun').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));document.title=x.n+' · Consulta por município · Terra Ventos';

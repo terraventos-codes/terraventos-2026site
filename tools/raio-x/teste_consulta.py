@@ -5,6 +5,12 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../public')
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a):pass
 sv=http.server.ThreadingHTTPServer(('127.0.0.1',8123),H);threading.Thread(target=sv.serve_forever,daemon=True).start()
+def entra(pg):
+    """A porta pede a senha da equipe. Ela vem da variável RAIOX_PORTA, nunca do código."""
+    pg.wait_for_function("document.querySelector('#senha')===document.activeElement||!document.documentElement.classList.contains('trancado')",timeout=20000)
+    if pg.evaluate("document.documentElement.classList.contains('trancado')"):
+        s=os.environ.get('RAIOX_PORTA') or sys.exit('Defina RAIOX_PORTA com a senha da equipe para rodar o teste.')
+        pg.fill('#senha',s);pg.press('#senha','Enter');pg.wait_for_function("!document.documentElement.classList.contains('trancado')",timeout=30000)
 CAR='CE-2304251-'+'A'*32
 calls=[]
 def api(r):
@@ -20,12 +26,12 @@ A=B+'/app/index.html' if '8123' in B else B+'/app'
 with sync_playwright() as p:
     b=p.chromium.launch();pg=b.new_page(viewport={'width':420,'height':900});er=[];pg.on('pageerror',lambda e:er.append(str(e)));pg.on('response',lambda r:r.status>399 and er.append(f'{r.status} {r.url}'))
     for m in('acarau','cruz','camocim'):
-        pg.goto(C+'#'+m);pg.reload();pg.wait_for_selector('#lst li');pg.wait_for_selector('#rt table');print('##',m,pg.locator('#lst li').count(),pg.inner_text('#rip p'),'largura',pg.evaluate('document.documentElement.scrollWidth'))
+        pg.goto(C+'#'+m);pg.reload();entra(pg);pg.wait_for_selector('#lst li');pg.wait_for_selector('#rt table');print('##',m,pg.locator('#lst li').count(),pg.inner_text('#rip p'),'largura',pg.evaluate('document.documentElement.scrollWidth'))
         pg.screenshot(path=f'/tmp/k_{m}.png',full_page=True)
         for q in('altura','recuo','pousada','duna','lote mínimo','faixa de praia','condominio','Tatajuba'):
             t=time.time();pg.fill('#q',q);pg.press('#q','Enter');pg.wait_for_selector('#achados .n, #achados p:has-text("Nada sobre")');print(' ',q,'|',pg.inner_text('#achados').split('\n')[0],'|',(pg.inner_text('#achados .ac') if pg.locator('#achados .ac').count() else '').replace('\n',' ')[:170],round(time.time()-t,2))
         pg.screenshot(path=f'/tmp/kb_{m}.png')
     hs=pg.evaluate("[...document.querySelectorAll('#ficha a')].map(a=>a.href)");print(len(hs))
     d=b.new_page(viewport={'width':1200,'height':800});d.on('pageerror',lambda e:er.append(str(e)));d.route('**/api/raiox**',api)
-    d.goto(A+'?ver=-2.812,-40.350,14&camadas=mz');d.wait_for_timeout(4000);d.screenshot(path='/tmp/k_map.png')
+    d.goto(A+'?ver=-2.812,-40.350,14&camadas=mz');entra(d);d.wait_for_timeout(4000);d.screenshot(path='/tmp/k_map.png')
     print(er)

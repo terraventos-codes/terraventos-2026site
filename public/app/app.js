@@ -20,18 +20,19 @@ function dado(n){return cache[n]??=fetch(`/app/dados/${n}.json`).then(r=>{if(!r.
   const fs=d.features||[d];for(const f of fs)f.bb=bbox(f.geometry);return {type:'FeatureCollection',features:fs}}).catch(e=>{delete cache[n];throw e});}
 function bbox(g){let a=1e9,b=1e9,c=-1e9,d=-1e9;(function r(x){if(typeof x[0]==='number'){a=Math.min(a,x[0]);b=Math.min(b,x[1]);c=Math.max(c,x[0]);d=Math.max(d,x[1])}else x.forEach(r)})(g.coordinates);return[a,b,c,d]}
 
-const CAM=[['zeec','Zoneamento costeiro (ZEEC)','#e2574c'],['mz','Zoneamento municipal','#b06fd8'],['uc','Unidades de conservação','#5fc28a'],['ti','Terras indígenas','#e2793f'],['geo','Dunas e áreas alagáveis','#f3d489'],['sigef','Imóveis certificados (SIGEF)','#6fc7ea'],['car','Cadastro ambiental (CAR)','#ffffff'],['marinha','Terreno de marinha (SPU)','#3f8cff'],['praia','Praia federal demarcada (SPU)','#ffe08a'],['emb','Embargos ambientais','#ff5a45'],['anm','Processos de mineração','#c9b6a0'],['mata','Área da Lei da Mata Atlântica','#2f9e6b'],['arq','Sítios arqueológicos','#d3a4ff']];
+const CAM=[['zeec','Zoneamento costeiro (ZEEC)','#e2574c'],['mz','Zoneamento municipal','#b06fd8'],['uc','Unidades de conservação','#5fc28a'],['ti','Terras indígenas','#e2793f'],['geo','Dunas e áreas alagáveis','#f3d489'],['sigef','Imóveis certificados (SIGEF)','#6fc7ea'],['car','Cadastro ambiental (CAR)','#ffffff'],['marinha','Terreno de marinha (SPU)','#3f8cff'],['praia','Praia federal demarcada (SPU)','#ffe08a'],['emb','Embargos ambientais','#ff5a45'],['atencao','Áreas com disputa de terra','#ff9a3c'],['anm','Processos de mineração','#c9b6a0'],['mata','Área da Lei da Mata Atlântica','#2f9e6b'],['arq','Sítios arqueológicos','#d3a4ff']];
 const lay={};
 /* ZEEC: 21 blocos de 0,1 grau. k = sigla da subzona na lei estadual 19.294/2025 */
 const ZE={SZPAfp:['p','faixa de praia'],SZPAria:['p','restingas e ilhas arenosas'],SZPAdm:['p','dunas móveis'],SZPAdf:['p','dunas fixas'],SZPAfd:['p','dunas fixas por diagênese (cascudos)'],SZPApfm:['p','manguezal'],SZPAmd:['p','manguezal degradado'],SZPApfl:['p','margens de rios e lagoas'],SZPAfbt:['p','falésias e bordas de tabuleiro'],SZURas:['r','apicum ou salgado'],SZURsda:['r','deflação ativa, areia ainda em movimento'],SZURpfl:['r','planície de rio ou lagoa'],SZUsde:['s','deflação estabilizada'],SZUSt:['s','tabuleiros'],SZUSou:['s','ocupação urbana'],SUSttd:['s','transição entre tabuleiro e dunas'],SZUSais:['s','inundação sazonal']};
 const zc=k=>k[1]===':'?'a':(ZE[k]||['s'])[0],ZCOR={p:'#ff5a45',r:'#ffc13d',s:'#6fcf83',a:'#58aef0'};
 const blocoIds=b=>{const o=[];for(let i=Math.floor(b[0]*10);i<=Math.floor(b[2]*10);i++)if(i>=-414&&i<=-394)o.push('zeec/'+(-i));return o};
 const MZ={Cruz:'mz_cruz',Barroquinha:'mz_barroquinha','Acaraú':'mz_acarau',Camocim:'mz_camocim'};
-const mzCor=p=>p.k==='sub'?ZCOR[zc(p.n)]:p.k!=='amb'?'#b06fd8':/preserva|dunas|praia|mangu|Art 4/i.test(p.n)?ZCOR.p:/restrito|ativa|apicun|fluviais/i.test(p.n)?ZCOR.r:/lagoa|rio|oceano|h[ií]drico|alagado/i.test(p.n)?ZCOR.a:ZCOR.s;
+const ZPREA={ZETPR:'#ff5a45','ZUT II':'#f2d23c','ZUT I':'#d06fd8',ZRBD:'#6f8cff',ZUM:'#5cd0e0',CV:'#5fc28a',ZNAU:'#ffa35c'};
+const mzCor=p=>p.k==='zona'?ZPREA[p.n]||'#fff':p.k==='sub'?ZCOR[zc(p.n)]:p.k!=='amb'?'#b06fd8':/preserva|dunas|praia|mangu|Art 4/i.test(p.n)?ZCOR.p:/restrito|ativa|apicun|fluviais/i.test(p.n)?ZCOR.r:/lagoa|rio|oceano|h[ií]drico|alagado/i.test(p.n)?ZCOR.a:ZCOR.s;
 const postos={zeec:new Set(),mz:new Set()};
 async function blocos(k){const v=map.getBounds(),b=[v.getWest(),0,v.getEast(),0];lay[k]??=L.layerGroup();if($(`#painelCamadas input[value=${k}]`).checked)lay[k].addTo(map);$('#leg').hidden=false;
   for(const id of k==='zeec'?blocoIds(b):Object.values(MZ)){if(postos[k].has(id))continue;postos[k].add(id);
-    try{const d=await dado(id);L.geoJSON(d,{renderer:canvas,interactive:false,style:f=>{const c=k==='zeec'?ZCOR[zc(f.properties.k)]:mzCor(f.properties);return{color:c,weight:k==='mz'&&!/amb|sub/.test(f.properties.k)?2:.8,fillColor:c,fillOpacity:k==='mz'&&!/amb|sub/.test(f.properties.k)?.04:.26}}}).addTo(lay[k])}catch(e){postos[k].delete(id);throw e}}}
+    try{const d=await dado(id);L.geoJSON(d,{renderer:canvas,interactive:false,style:f=>{const c=k==='zeec'?ZCOR[zc(f.properties.k)]:mzCor(f.properties);return{color:c,weight:k==='mz'&&!/amb|sub/.test(f.properties.k)?2:.8,fillColor:c,fillOpacity:k==='mz'&&!/amb|sub/.test(f.properties.k)?(f.properties.k==='zona'?.1:.04):.26}}}).addTo(lay[k])}catch(e){postos[k].delete(id);throw e}}}
 map.on('moveend',()=>{const i=$('#painelCamadas input[value=zeec]');if(i?.checked&&map.getZoom()>=11)blocos('zeec').catch(()=>{})});
 $('#painelCamadas').innerHTML=CAM.map(c=>`<label><input type="checkbox" value="${c[0]}"><i style="background:${c[2]};box-shadow:0 0 0 1px #0003"></i>${c[1]}</label>`).join('');
 $('#btCamadas').onclick=()=>{const p=$('#painelCamadas');p.hidden=!p.hidden;$('#btCamadas').setAttribute('aria-expanded',!p.hidden)};
@@ -79,7 +80,7 @@ async function analisa(t){
   if(V.emb){const o=await dado('emb');V.emb.features.push(...o.features.filter(f=>f.properties.o!=='IBAMA'))}
   const [zeec,mata,marin,lpm,rip,auto,anm,prf]=await Promise.all([zona(T),cruza('mata',T),cruza('marinha',T),dado('lpm'),cruza('rip',T,150),cruza('auto',T,500),cruza('anm',T),cruza('praia',T,60)]);
   const ltm=dist(T.m,lpm.features.filter(f=>f.properties.k==='ltm').map(f=>f.geometry.coordinates.map(T.pj)));
-  const [uc,ti,quil,ass,sig,car,emb,arq,geo,ag,mun,costa]=await Promise.all([cruza('uc',T),cruza('ti',T,500),cruza('quil',T,500),cruza('assent',T),cruza('sigef',T),cruza(V.car||'car',T),cruza(V.emb||'emb',T,500),cruza('arq',T,500),cruza('geo',T),cruza('agua',T,100),cruza('mun',T),dado('costa')]);
+  const [at,uc,ti,quil,ass,sig,car,emb,arq,geo,ag,mun,costa]=await Promise.all([cruza('atencao',T).catch(()=>[]),cruza('uc',T),cruza('ti',T,500),cruza('quil',T,500),cruza('assent',T),cruza('sigef',T),cruza(V.car||'car',T),cruza(V.emb||'emb',T,500),cruza('arq',T,500),cruza('geo',T),cruza('agua',T,100),cruza('mun',T),dado('costa')]);
   const mar=dist(m,costa.features.map(f=>f.geometry.coordinates.map(pj)));
   const I=[],add=(s,t,r,d,f,g)=>I.push({s,t,r,d,f,g});
   /* fundiário */
@@ -93,6 +94,7 @@ async function analisa(t){
   if(dn.length)add('red','Dentro de território tradicional',dn.map(x=>esc(x.k)).join(', ')+'.',`<p>Fase: ${esc(dn[0].e)}. Não avance sem parecer jurídico: a compra pode ser nula.</p>`,'Funai e Incra via Ibama','posse');
   else if(tr.length)add('amb','Território tradicional muito perto',`${esc(tr[0].k)} a ${nf(tr[0].d)} m.`,'<p>Confirme o limite com a Funai ou o Incra antes de fechar.</p>','Funai e Incra via Ibama','posse');
   else add('ok','Fora de terra indígena e quilombola','Nada em um raio de 500 m.','<p>Territórios ainda em estudo podem não aparecer no mapa.</p>','Funai e Incra via Ibama','posse');
+  for(const z of at)add('amb','Área com histórico de disputa de terra',esc(z.p.n)+'.',`<p>${esc(z.p.r)}</p>${z.p.d.map(x=>`<p>${esc(x)}</p>`).join('')}<p>${z.p.f.map(f=>lk(f[1],esc(f[0]))).join(' · ')}</p><p class="fonte">${esc(z.p.lim)}</p>`,'Idace, Justiça Federal e imprensa','posse');
   if(ass.length)add('red','Dentro de assentamento rural',esc(ass[0].p.n)+'.','<p>Lotes de reforma agrária têm restrição de venda. Consulte o Incra e um advogado.</p>','Incra via Ibama','posse');
   /* ambiental */
   /* a SPU deixou um vazio em frente à vila do Preá: só vale se a praia mais próxima do terreno estiver demarcada */
@@ -161,6 +163,8 @@ async function munic(T,m,mar){const I=[],add=(s,t,r,d,f)=>I.push({s,t,r,d,f,g:'m
     else if(sm(u)+sm(e)>=50)add('ok','Em área de expansão urbana de Cruz',`Perímetro de ${esc((e[0]||u[0])[0])}.`,'<p>A área pode ser urbanizada. Confirme as condições na prefeitura.</p>',fp);
     else if(u.length||e.length)add('amb','Só parte em área urbana',`${pc(sm([...u,...e]))} está no perímetro urbano ou de expansão.`,'<p>O resto segue regra rural. Peça a certidão de perímetro urbano.</p>',fp);
     else add('amb','Fora do perímetro urbano de Preá e Caiçara','Pode ser área rural.','<p>Lote rural precisa ter ao menos o módulo mínimo do Incra. O perímetro da sede de Cruz não está neste mapa: confirme com a certidão.</p>',fp);
+    const zn=por('zona'),ZN={ZETPR:'beira-mar: lote de 125 m², 2 pavimentos e 7,5 m',"ZUT II":'turística II: lote de 125 m², ocupação de 60% a 80%, 2 pavimentos e 7,5 m',"ZUT I":'turística I: 2 pavimentos; até 4 e 13,5 m para hospedagem em lote de 1.000 m² ou prédio em 5.000 m²',ZRBD:'residencial de baixa densidade: lote de 125 m², ocupação de 60% a 70%, 2 pavimentos e 7,5 m',ZNAU:'natural de uso admissível: lote de 375 m², ocupação de 50%, 2 pavimentos e 7,5 m; alvará só com licença ambiental',ZUM:'uso múltiplo: moradia, comércio, serviços e indústria de médio porte não poluente',CV:'centro de vizinhança: moradia, comércio e serviços'};
+    if(zn.length)add('inf','Zona provável na lei do Preá: '+zn.slice(0,3).map(z=>z[0]).join(', '),zn.length>1?'O terreno pega mais de uma zona.':cap(ZN[zn[0][0]])+'.',`<ul>${zn.map(z=>`<li>${pc(z[1])}: ${esc(z[0])}, ${ZN[z[0]]}.</li>`).join('')}</ul><p>O mapa oficial das zonas é uma imagem sem coordenadas. Ele foi encaixado no perímetro urbano da Lei 651/2019, com erro de 20 a 40 m. A menos de 60 m do limite entre duas zonas, só a prefeitura responde.</p>`,lk('/app/leis/cruz-lei-761-2022-alta-resolucao.pdf','Lei 761/2022, anexo V')+', Prefeitura de Cruz');
     add('inf','O que Cruz permite no Preá e em Caiçara','Em geral, 2 pavimentos e 7,5 m de altura.',tab(TB,[['Beira-mar (ZETPR)','125 m²','80% em lote pequeno, 30% acima de 500 m²','2 pavimentos, 7,5 m'],['Turística II (ZUT II), centro e praia','125 m²','60% a 80%','2 pavimentos, 7,5 m'],['Turística I (ZUT I), sudoeste do Preá','125 m²','50% a 80%','2 pavimentos; até 4 e 13,5 m em hospedagem (lote de 1.000 m²) ou prédio (5.000 m²)'],['Residencial (ZRBD)','125 m²','60% a 70%','2 pavimentos, 7,5 m'],['Natural (ZNAU), junto ao riacho','375 m²','50%','2 pavimentos, 7,5 m; 10,5 m com palha']])+`<p>Recuo de frente de 3 m na maioria dos casos, e 5 m em lotes grandes. ${lk('/app/dados/mapa-prea-2022.jpg','Ver o mapa oficial das zonas')}. Na ZUT II, o quadro não traz índice para hospedagem em lote acima de 500 m²: pergunte antes de projetar pousada.</p>`,`${lk('https://drive.google.com/file/d/10rdBCh2sBxmSskCgL0FiEcjieZyoDrDS/view','Lei 761/2022')} e ${lk('https://drive.google.com/file/d/1cbrlXI272ohACWyA5DJKm60T3GqYH0Ex/view','Lei 776/2022')}, Prefeitura de Cruz`)}
   else if(m==='Acaraú'){const u=por('urb'),e=por('exp'),z=por('zeea'),fl='https://www.acarau.ce.gov.br/leis.php?id=';
     if(sm(u)>=50)add('ok','Em zona urbana de Acaraú',`Unidade de vizinhança ${esc(u[0][0])}.`,`<p>A lei de junho de 2026 refez os limites urbanos com coordenadas. Ser urbano permite lotear, mas não afasta regra ambiental.</p>`,lk(fl+'2790','Lei 2.172/2026')+', Prefeitura de Acaraú');
@@ -255,6 +259,8 @@ function erro(m){$('#erro').textContent=m||''}
 function chave(R){return 'tv-raiox-'+R.T.c.map(x=>x.toFixed(5)).join('_')}
 function marcados(R){try{return JSON.parse(localStorage.getItem(chave(R))||'[]')}catch(e){return R.mem||[]}}
 function checklist(R){const m=marcados(R);return `<ul class="chk">${docs(tipo,R).map(d=>`<li><label><input type="checkbox" data-d="${d[0]}" ${m.includes(d[0])?'checked':''}><span>${d[0]}<small>${d[1]}</small></span></label></li>`).join('')}</ul>`}
+function balanco(I){const ok=I.filter(i=>i.s==='ok'),ru=I.filter(i=>i.s==='red'||i.s==='amb').sort((a,b)=>(a.s==='red'?0:1)-(b.s==='red'?0:1)),li=a=>a.length?a.map(i=>`<li class="s-${i.s}">${i.t}</li>`).join(''):'<li class="s-na">Nada nesta lista.</li>';
+  return `<div class="bal"><div><h3>Em ordem <span>${ok.length}</span></h3><ul>${li(ok)}</ul></div><div><h3>Irregular ou pendente <span>${ru.length}</span></h3><ul>${li(ru)}</ul></div></div>`}
 function mostra(R){
   atual=R;const {T,I}=R;
   if(R.fora){$('#res').innerHTML=`<div class="verd"><p class="nome">${esc(T.nome)}</p><h2>Fora da área coberta</h2><p>Por enquanto o Raio-X cobre a faixa de até 9 km da costa, de Bitupitá a Icaraizinho. Este terreno está fora dela, ou só em parte dentro, então não há resultado confiável.</p></div>`;return}
@@ -265,6 +271,7 @@ function mostra(R){
   $('#res').innerHTML=`<div class="verd"><p class="nome">${esc(T.nome)}</p><h2 tabindex="-1">${tit}</h2><p>${txt}${T.aprox?' <strong>A posição foi marcada à mão, então tudo aqui é aproximado.</strong>':''}</p></div>
   <dl class="fatos"><div><dt>Área</dt><dd>${T.area>=1e5?nf(T.area/1e4,2)+' ha':nf(T.area)+' m²'}</dd></div><div><dt>Perímetro</dt><dd>${nf(T.per)} m</dd></div><div><dt>Município</dt><dd>${esc(R.mun)||'Na divisa'}</dd></div><div><dt>Até o mar</dt><dd>cerca de ${nf(R.mar<1000?Math.round(R.mar/10)*10:Math.round(R.mar/100)*100)} m</dd></div></dl>
   ${T.doc?leitura(T.doc):''}
+  ${balanco(I)}
   ${quadro(R)}
   <h3>Urbanístico</h3><p class="sub">Plano diretor e uso do solo${R.mun?' de '+esc(R.mun):''}, lidos das leis publicadas.</p>${bl('mun')}
   <h3>Ambiental</h3><p class="sub">O zoneamento do município vem primeiro. O do estado vale onde não há municipal.</p>${bl('amb')}
@@ -320,7 +327,7 @@ async function abre(f){if(!f)return;limpa();
   catch(e){erro({ponto:'Este arquivo só marca um ponto. Envie o contorno do terreno ou use “Desenhar no mapa”.',vazio:'Não encontrei o contorno de um terreno neste arquivo.',grande:'O arquivo passa de 8 MB. Envie só o KML do terreno.'}[e.message]||'Não consegui ler o arquivo. Confira se é um KML ou KMZ.')}}
 $('#arq').onchange=e=>{abre(e.target.files[0]);e.target.value=''};
 const dz=$('#drop');['dragover','dragenter'].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.add('on')}));['dragleave','drop'].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.remove('on')}));dz.addEventListener('drop',e=>abre(e.dataTransfer.files[0]));
-$('#btExemplo').onclick=()=>{limpa();roda(EXEMPLO,true)};
+
 
 /* ---------- documentos ---------- */
 function limpa(){erro('');for(const i of ['escolha','medidas','lendo','colar'])$('#'+i).hidden=true;saiPos();if(pts)sai()}
@@ -426,8 +433,8 @@ $('#dUndo').onclick=()=>{pts.pop();rasc&&map.removeLayer(rasc);pinta()};$('#dX')
 $('#dFim').onclick=()=>{if(pts.length<3){$('#desenhoBar span').textContent='Marque pelo menos 3 cantos';return}const a=pts.map(p=>[p[1],p[0]]);sai();$('#escolha').hidden=true;roda({nome:'Área desenhada no mapa',anel:a},true)};
 
 liga('uc',true).catch(()=>{});liga('marinha',true).catch(()=>{});
-roda(EXEMPLO,false);
-window.__raiox={analisa};
+window.__raiox={analisa,roda,map,dado,liga,limpa,PRAIAS,nf,esc,fecha(){vez++;contorno&&map.removeLayer(contorno);contorno=null;atual=null;limpa();$('#res').innerHTML=''}};
+document.dispatchEvent(new Event('raiox-pronto'));
 /* link que abre o mapa num ponto, com camadas: /app?ver=lat,lon,zoom&camadas=zeec,mz */
 {const u=new URLSearchParams(location.search),v=(u.get('ver')||'').split(',').map(Number);if(v.length===3&&v.every(Number.isFinite)){map.setView([v[0],v[1]],v[2],{animate:false});(u.get('camadas')||'').split(',').filter(k=>CAM.some(c=>c[0]===k)).forEach(k=>liga(k,true).catch(()=>{}))}}
 })();
