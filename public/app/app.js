@@ -433,7 +433,7 @@ $('#dUndo').onclick=()=>{pts.pop();rasc&&map.removeLayer(rasc);pinta()};$('#dX')
 $('#dFim').onclick=()=>{if(pts.length<3){$('#desenhoBar span').textContent='Marque pelo menos 3 cantos';return}const a=pts.map(p=>[p[1],p[0]]);sai();$('#escolha').hidden=true;roda({nome:'Área desenhada no mapa',anel:a},true)};
 
 liga('uc',true).catch(()=>{});liga('marinha',true).catch(()=>{});
-window.__raiox={analisa,roda,map,dado,liga,limpa,PRAIAS,nf,esc,fecha(){vez++;contorno&&map.removeLayer(contorno);contorno=null;atual=null;limpa();$('#res').innerHTML=''}};
+window.__raiox={analisa,roda,abre,map,dado,liga,limpa,PRAIAS,nf,esc,fecha(){vez++;contorno&&map.removeLayer(contorno);contorno=null;atual=null;limpa();$('#res').innerHTML=''}};
 document.dispatchEvent(new Event('raiox-pronto'));
 /* link que abre o mapa num ponto, com camadas: /app?ver=lat,lon,zoom&camadas=zeec,mz */
 {const u=new URLSearchParams(location.search),v=(u.get('ver')||'').split(',').map(Number);if(v.length===3&&v.every(Number.isFinite)){map.setView([v[0],v[1]],v[2],{animate:false});(u.get('camadas')||'').split(',').filter(k=>CAM.some(c=>c[0]===k)).forEach(k=>liga(k,true).catch(()=>{}))}}

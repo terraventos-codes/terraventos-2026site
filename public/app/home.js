@@ -129,8 +129,34 @@ $('#btVolta').onclick=()=>{R.fecha();geral();document.querySelector('.painel').s
 /* ---------- fontes ---------- */
 $('#fontes').innerHTML=[...new Set(fontes.map(f=>f.g))].map(g=>`<h3>${esc(g)}</h3><ul>${fontes.filter(f=>f.g===g).map(f=>`<li><b>${f.u?`<a ${/^http/.test(f.u)?'target="_blank" rel="noopener" ':''}href="${esc(f.u)}">${esc(f.n)}</a>`:esc(f.n)}</b><span>${esc(f.o)}</span><p>${esc(f.t)}</p>${f.em?`<small>${f.q?nf(f.q)+' registros. ':''}Arquivo atualizado em ${esc(f.em)}.</small>`:''}</li>`).join('')}</ul>`).join('');
 
+/* ---------- chegar por link: arquivo, contorno ou ponto (atalho do iPhone, Claude, WhatsApp) ----------
+   Tudo vai depois do #, que o navegador não manda ao servidor.
+   #f=<arquivo em base64>            KMZ, KML, PDF, Word ou foto (o atalho do iPhone usa este)
+   #c=lon,lat;lon,lat;lon,lat&n=Nome contorno do terreno
+   #p=lat,lon&n=Nome                 um ponto */
+function porLink(){const h=location.hash.slice(1);if(!/^(f|c|p)=/.test(h)&&!/&(f|c|p)=/.test(h))return false;
+  const P={};for(const kv of h.split('&')){const i=kv.indexOf('=');if(i>0)P[kv.slice(0,i)]=kv.slice(i+1)}
+  let nome='Terreno enviado';try{if(P.n)nome=decodeURIComponent(P.n.replace(/\+/g,' ')).slice(0,80)}catch(e){}
+  history.replaceState(null,'',location.pathname+location.search);
+  try{
+    if(P.c){const anel=decodeURIComponent(P.c).split(';').map(x=>x.split(',').map(Number)).filter(p=>p.length>=2&&isFinite(p[0])&&isFinite(p[1])).map(p=>Math.abs(p[0])<=30&&Math.abs(p[1])>30?[p[1],p[0]]:[p[0],p[1]]);
+      if(anel.length<3)throw 0;roda({nome,anel},true);return true}
+    if(P.p){const c=decodeURIComponent(P.p).split(',').map(Number);if(!isFinite(c[0])||!isFinite(c[1]))throw 0;const [lat,lon]=Math.abs(c[0])<=30?c:[c[1],c[0]];roda({nome,anel:quadrado(lat,lon),aprox:true},true);return true}
+    if(P.f){const b=atob(decodeURIComponent(P.f).replace(/\s/g,'').replace(/-/g,'+').replace(/_/g,'/')),u=Uint8Array.from(b,ch=>ch.charCodeAt(0)),ini=b.slice(0,400);
+      let ext='txt',tipo='text/plain';
+      if(ini.startsWith('%PDF')){ext='pdf';tipo='application/pdf'}
+      else if(ini.startsWith('PK')){const z=Object.keys(fflate.unzipSync(u,{filter:f=>/\.kml$|^word\/document\.xml$/i.test(f.name)}));if(z.some(k=>/^word\//.test(k))){ext='docx';tipo='application/vnd.openxmlformats-officedocument.wordprocessingml.document'}else{ext='kmz';tipo='application/vnd.google-earth.kmz'}}
+      else if(/<kml|<Placemark|<\?xml/i.test(ini)){ext='kml';tipo='application/vnd.google-earth.kml+xml'}
+      else if(ini.startsWith('\xFF\xD8')){ext='jpg';tipo='image/jpeg'}
+      else if(ini.startsWith('\x89PNG')){ext='png';tipo='image/png'}
+      R.abre(new File([u],(P.n?nome:'arquivo enviado')+'.'+ext,{type:tipo}));return true}
+  }catch(e){$('#erro').textContent='Não consegui ler o que veio no link. Envie o arquivo pelo botão "Enviar KMZ, KML ou documento".'}
+  return false}
+addEventListener('hashchange',porLink);
+
 pinta();
-if(!new URLSearchParams(location.search).get('ver'))map.fitBounds([[-3.06,-41.3],[-2.78,-39.6]],{animate:false});
+const veioLink=porLink();
+if(!veioLink&&!new URLSearchParams(location.search).get('ver'))map.fitBounds([[-3.06,-41.3],[-2.78,-39.6]],{animate:false});
 window.__home={IT,pinta,escolhe};
 document.dispatchEvent(new Event('home-pronta'));
 })();

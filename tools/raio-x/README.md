@@ -34,6 +34,14 @@ HTML, CSS e JavaScript puros, com Leaflet. Não tem build: editar em `public/app
 
 A cor da borda do pino mostra a documentação: verde para matrícula ou título do Idace, âmbar para posse ou escritura pendente, escuro quando não foi informada.
 
+## Abrir o app já com um terreno (link)
+O que vem depois do `#` não vai para o servidor. Serve para o atalho do iPhone, para o Claude e para mandar um terreno a alguém da equipe.
+- `/app#f=<arquivo em base64>`: KMZ, KML, PDF, Word ou foto. O app descobre o tipo e lê como se fosse enviado pelo botão.
+- `/app#c=lon,lat;lon,lat;lon,lat&n=Nome`: contorno do terreno (aceita também lat,lon).
+- `/app#p=lat,lon&n=Nome`: um ponto.
+
+Não ponha nome de pessoa nem CPF em `n`. Arquivo grande no link pode não abrir no iPhone: para PDF pesado, use o botão de envio.
+
 ## Senha e dados internos
 - **Situação em 24/12/2026: a lista interna não está no ar.** O `privado.bin` publicado saiu com `RAIOX_SO_PORTA=1`, vazio, e só confere a senha. Os terrenos em análise e os anúncios ocultos ficam fora do site até o Bernardo decidir onde guardá-los (ver o diário).
 - A porta é feita no navegador. Ela protege de verdade só o `privado.bin`, que é cifrado (AES-256-GCM, chave derivada da senha com PBKDF2). Camadas, leis e anúncios públicos continuam acessíveis por link direto.

@@ -34,6 +34,10 @@ with sync_playwright() as p:
     # áreas de atenção e zona do Preá na análise
     for nome,(lat,lon) in {'Tatajuba':(-2.8545,-40.6936),'Preá ZUT II':(-2.8196,-40.40605)}.items():
         r=d.evaluate("async([lat,lon])=>{const q=.00014,R=await window.__raiox.analisa({nome:'t',anel:[[lon-q,lat-q],[lon+q,lat-q],[lon+q,lat+q],[lon-q,lat+q]]});return R.I.filter(i=>/disputa|Zona provável/.test(i.t)).map(i=>i.s+' '+i.t+' — '+i.r)}",[lat,lon]);print(nome,r)
+    # chegar por link: contorno e ponto depois do # (atalho do iPhone, Claude)
+    for h in ('#c=-40.4064,-2.81945;-40.40585,-2.81945;-40.40585,-2.8199;-40.4064,-2.8199&n=Lote%20do%20link','#p=-2.8545,-40.6936'):
+        d.goto('about:blank');d.goto(U+h);d.wait_for_selector('#res .verd',timeout=40000);print('link',h[:3],'|',d.inner_text('.verd h2'),'| hash limpo:',d.evaluate('location.hash')=='')
+    d.goto('about:blank');d.goto(U);d.wait_for_selector('#lista button',timeout=30000)
     # celular
     m=nova(390,844);m.goto(U);m.fill('#senha',S);m.press('#senha','Enter');m.wait_for_selector('#lista button',timeout=30000);m.wait_for_timeout(2000)
     print('celular largura',m.evaluate('document.documentElement.scrollWidth'));m.screenshot(path='/tmp/h_cel.png');m.locator('#tipos').scroll_into_view_if_needed();m.screenshot(path='/tmp/h_cel2.png')
