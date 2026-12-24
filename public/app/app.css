@@ -128,3 +128,6 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;font-si
 .pgr button+span{display:block}
 #crt h4{margin:16px 0 4px;font-size:18px}#crt li{display:flex;align-items:flex-start;gap:12px}#crt label{flex:1}.emit{flex:none;color:var(--navy);font-weight:600;font-size:14px;padding:11px 2px}
 @media print{.emit{display:none}}
+.s-inf{color:#2f6f94}.rg{overflow-x:auto;margin:4px 0 10px}.rg table{border-collapse:collapse;width:100%;font-size:14px}.rg th{text-align:left;font-weight:600;border-bottom:1px solid #bfae90;padding:6px 10px 6px 0;vertical-align:bottom}.rg td{border-bottom:1px solid var(--line);padding:7px 10px 7px 0;vertical-align:top}
+#leg{position:absolute;left:12px;bottom:84px;z-index:600;background:#fff;border-radius:8px;padding:8px 11px;font-size:13px;display:flex;flex-direction:column;gap:4px}#leg[hidden]{display:none}#leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+.rg td:last-child{min-width:105px}
