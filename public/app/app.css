@@ -1,0 +1,98 @@
+:root{--navy:#15242f;--navy2:#20343f;--sand:#f5f0e7;--sand2:#e9dfce;--gold:#c4a77d;--ink:#1c2a33;--mut:#5f6a6c;--line:#ddd2bf;--red:#a63d2f;--amb:#94620f;--ok:#2d6a55;
+--display:"Alta","Cormorant Garamond",Georgia,serif;--hand:"Snell Roundhand","Cormorant Garamond",cursive;--body:"Manrope",system-ui,sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--sand);color:var(--ink);font:400 16px/1.55 var(--body)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.top{height:64px;background:var(--navy);display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:relative;z-index:5}
+.brand{display:block;width:128px;height:52px;overflow:hidden;position:relative}
+.brand img{width:174px;position:absolute;left:-26px;top:-8px;filter:brightness(0) invert(1)}
+.tag{color:var(--sand2);border:1px solid rgba(233,223,206,.45);border-radius:4px;padding:3px 9px;font-size:13px}
+.mapa{position:relative;height:52vh;min-height:330px;background:#2b4650}
+#map{position:absolute;inset:0;background:#2b4650;font-family:var(--body)}
+.leaflet-control-attribution{font-size:10px!important}
+.praias{position:absolute;left:0;right:0;bottom:22px;z-index:500;display:flex;gap:8px;overflow-x:auto;padding:6px 14px;scrollbar-width:none}
+.praias::-webkit-scrollbar{display:none}
+.praias button{flex:none;border:0;background:rgba(21,36,47,.86);color:#fff;border-radius:6px;padding:9px 13px;font-size:14px;font-weight:500}
+.praias button:hover{background:var(--navy)}
+.camadas{position:absolute;right:12px;top:12px;z-index:600;text-align:right}
+#btCamadas{border:0;background:#fff;border-radius:6px;padding:10px 14px;font-weight:600;font-size:14px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+#painelCamadas{margin-top:8px;background:#fff;border-radius:8px;padding:8px 14px;text-align:left;box-shadow:0 6px 24px rgba(0,0,0,.28);width:246px}
+#painelCamadas label{display:flex;align-items:center;gap:10px;font-size:14px;padding:7px 0;cursor:pointer}
+#painelCamadas i{width:14px;height:14px;border-radius:3px;flex:none}
+#desenhoBar{position:absolute;left:12px;right:12px;top:64px;z-index:650;background:var(--navy);color:#fff;border-radius:8px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+#desenhoBar span{flex:1 1 180px}
+#desenhoBar button{border:1px solid rgba(255,255,255,.4);background:none;color:#fff;border-radius:6px;padding:7px 11px}
+#desenhoBar #dFim{background:var(--gold);color:var(--navy);border-color:var(--gold);font-weight:700}
+.painel{padding:28px 20px 40px;max-width:680px;margin:0 auto}
+.hand{font-family:var(--hand);font-style:italic;font-size:25px;line-height:1.2;color:#80633a;margin:0}
+h1{font-family:var(--display);font-weight:500;font-size:clamp(42px,11vw,56px);line-height:1;margin:4px 0 14px;text-wrap:balance}
+.lead{margin:0 0 20px;color:#3c494f;max-width:46ch}
+.drop{display:block;background:var(--navy);color:#fff;border-radius:10px;padding:20px 22px;cursor:pointer;position:relative;transition:background .2s}
+.drop:hover,.drop.on{background:var(--navy2)}
+.drop:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.drop strong{display:block;font-size:19px;font-weight:600}
+.drop span{font-size:14px;color:#cfd6d6}
+.alt{display:flex;gap:10px;margin-top:10px}
+.alt button,.acoes a,.acoes button{flex:1;border:1px solid #bfae90;background:none;border-radius:8px;padding:12px 10px;font-weight:600;font-size:15px;text-align:center;text-decoration:none;color:var(--ink)}
+.alt button:hover,.acoes button:hover,.acoes a:hover{background:var(--sand2)}
+#erro{color:var(--red);font-weight:600;margin:12px 0 0}
+#erro:empty{display:none}
+#escolha{margin-top:16px}
+#escolha select{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:#fff}
+#res{margin-top:34px}
+.verd{border-top:2px solid var(--navy);padding-top:22px}
+.verd .nome{margin:0;color:var(--mut);font-size:15px;overflow-wrap:anywhere}
+.verd h2{font-family:var(--display);font-weight:500;font-size:36px;line-height:1.08;margin:4px 0 10px;text-wrap:balance}
+.verd p{margin:0;max-width:56ch}
+.fatos{display:grid;grid-template-columns:repeat(2,1fr);margin:22px 0 8px;border-top:1px solid var(--line)}
+.fatos div{padding:12px 0;border-bottom:1px solid var(--line)}
+.fatos dt{font-size:14px;color:var(--mut)}
+.fatos dd{margin:0;font-weight:600;font-size:18px;font-variant-numeric:tabular-nums}
+h3{font-family:var(--display);font-weight:500;font-size:29px;line-height:1.15;margin:34px 0 4px}
+.sub{margin:0 0 10px;color:var(--mut);font-size:15px}
+.it{border-bottom:1px solid var(--line)}
+.it summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:22px 1fr;gap:11px;padding:15px 0;align-items:start}
+.it summary::-webkit-details-marker{display:none}
+.it svg{width:22px;height:22px;margin-top:1px}
+.it b{display:block;font-weight:600;line-height:1.35}
+.it summary span{font-size:15px;color:#46535a}
+.it .d{padding:0 0 17px 33px;font-size:15px}
+.it .d p{margin:0 0 9px}
+.it .d ul{margin:0 0 9px;padding-left:18px;overflow-wrap:anywhere}
+.fonte{font-size:14px;color:var(--mut)}
+.painel a{color:#285b6b}
+.s-red{color:var(--red)}.s-amb{color:var(--amb)}.s-ok{color:var(--ok)}.s-na{color:#68757a}
+.seg{display:flex;gap:6px;margin:8px 0 12px;background:var(--sand2);padding:4px;border-radius:9px}
+.seg button{flex:1;border:0;background:none;border-radius:6px;padding:10px 4px;font-size:15px;font-weight:600}
+.seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px rgba(21,36,47,.18)}
+.chk{list-style:none;padding:0;margin:0}
+.chk li{border-bottom:1px solid var(--line)}
+.chk label{display:grid;grid-template-columns:22px 1fr;gap:11px;padding:13px 0;cursor:pointer}
+.chk input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--navy)}
+.chk input:checked+span{color:var(--mut);text-decoration:line-through}
+.chk small{display:block;font-size:14px;color:var(--mut)}
+.acoes{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+.acoes .pri{background:var(--navy);color:#fff!important;border-color:var(--navy);flex-basis:100%}
+.acoes .pri:hover{background:var(--navy2)}
+.load{padding:30px 0;color:var(--mut)}
+footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;font-size:14px;color:var(--mut)}
+@media(min-width:960px){
+ body{height:100vh;overflow:hidden;display:flex;flex-direction:column}
+ .top{flex:none;height:72px;padding:0 28px}
+ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(440px,36vw) 1fr}
+ .painel{grid-column:1;grid-row:1;overflow-y:auto;padding:38px 38px 50px;max-width:none;margin:0;width:100%}
+ .mapa{grid-column:2;grid-row:1;height:auto}
+ .praias{flex-wrap:wrap;bottom:26px;padding:0 20px}
+}
+@media print{
+ body{height:auto;overflow:visible;display:block;background:#fff}
+ main{display:block}.praias,.camadas,.drop,.alt,.acoes,.tag,.leaflet-control-zoom,.hand,.lead,#escolha{display:none!important}
+ .mapa{height:300px;min-height:0;break-inside:avoid}.painel{padding:14px 0;max-width:none;overflow:visible}
+ .top{background:#fff}.brand img{filter:none}.it,.chk li{break-inside:avoid}h1{font-size:34px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

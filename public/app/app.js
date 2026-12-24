@@ -1,0 +1,190 @@
+(()=>{'use strict';
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(n,d=0)=>n.toLocaleString('pt-BR',{maximumFractionDigits:d,minimumFractionDigits:d});
+const WA='5585985572807';
+const PRAIAS=[['Bitupitá',-2.8915,-41.2733,14],['Curimãs',-2.893,-41.222,14],['Tatajuba',-2.8545,-40.690,14],['Guriú',-2.846,-40.590,14],['Preá',-2.818,-40.413,15],['Barrinha',-2.813,-40.353,15],['Ilha do Guajiru',-2.886,-39.915,14],['Icaraizinho',-3.022,-39.646,14]];
+/* Exemplo: terreno da própria Terra Ventos no Preá, do KML enviado pelo Bernardo */
+const EXEMPLO={nome:'Exemplo: terreno no Preá',anel:[[-40.4062837,-2.8193302],[-40.4060114,-2.8192722],[-40.4059866,-2.8195076],[-40.4059752,-2.8196162],[-40.4059647,-2.8197163],[-40.4059459,-2.8198952],[-40.4060815,-2.8199248],[-40.4060771,-2.8199613],[-40.4061968,-2.8199924],[-40.4062152,-2.8198853],[-40.4062588,-2.819521]]};
+
+/* ---------- mapa ---------- */
+const map=L.map('map',{zoomControl:false,maxZoom:20,attributionControl:true}).setView([-2.85,-40.42],10);
+L.control.zoom({position:'topleft'}).addTo(map);
+map.attributionControl.setPrefix(false);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:17,maxZoom:20,attribution:'Imagem: Esri, Maxar, Earthstar Geographics'}).addTo(map);
+$('#praias').innerHTML=PRAIAS.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
+$('#praias').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=PRAIAS[b.dataset.i];map.setView([p[1],p[2]],p[3])};
+
+/* ---------- dados ---------- */
+const cache={};
+function dado(n){return cache[n]??=fetch(`/app/dados/${n}.json`).then(r=>{if(!r.ok)throw Error(n);return r.json()}).then(d=>{
+  const fs=d.features||[d];for(const f of fs)f.bb=bbox(f.geometry);return {type:'FeatureCollection',features:fs}}).catch(e=>{delete cache[n];throw e});}
+function bbox(g){let a=1e9,b=1e9,c=-1e9,d=-1e9;(function r(x){if(typeof x[0]==='number'){a=Math.min(a,x[0]);b=Math.min(b,x[1]);c=Math.max(c,x[0]);d=Math.max(d,x[1])}else x.forEach(r)})(g.coordinates);return[a,b,c,d]}
+
+const CAM=[['uc','Unidades de conservação','#5fc28a'],['ti','Terras indígenas','#e2793f'],['geo','Dunas e áreas alagáveis','#f3d489'],['sigef','Imóveis certificados (SIGEF)','#6fc7ea'],['car','Cadastro ambiental (CAR)','#ffffff'],['emb','Embargos ambientais','#ff5a45'],['arq','Sítios arqueológicos','#d3a4ff']];
+const lay={};
+$('#painelCamadas').innerHTML=CAM.map(c=>`<label><input type="checkbox" value="${c[0]}"><i style="background:${c[2]};box-shadow:0 0 0 1px #0003"></i>${c[1]}</label>`).join('');
+$('#btCamadas').onclick=()=>{const p=$('#painelCamadas');p.hidden=!p.hidden;$('#btCamadas').setAttribute('aria-expanded',!p.hidden)};
+const canvas=L.canvas({padding:.3});
+async function liga(k,on){const c=CAM.find(x=>x[0]===k);$(`#painelCamadas input[value=${k}]`).checked=on;
+  if(!on){lay[k]&&map.removeLayer(lay[k]);return}
+  if(!lay[k]){const d=await dado(k);lay[k]=L.geoJSON(d,{renderer:canvas,interactive:false,style:{color:c[2],weight:k==='car'?.7:1.5,fillColor:c[2],fillOpacity:k==='car'?.02:k==='sigef'?.07:.16}})}
+  if($(`#painelCamadas input[value=${k}]`).checked)lay[k].addTo(map)}
+$('#painelCamadas').onchange=e=>liga(e.target.value,e.target.checked).catch(()=>{e.target.checked=false;erro('Não consegui carregar essa camada. Verifique a conexão.')});
+
+/* ---------- geometria em metros, no plano local ---------- */
+function plano(lon0,lat0){const f=lat0*Math.PI/180,s=Math.sin(f),e2=.00669438,a=6378137,w=1-e2*s*s,N=a/Math.sqrt(w),M=a*(1-e2)/Math.pow(w,1.5),kx=N*Math.cos(f)*Math.PI/180,ky=M*Math.PI/180;return c=>[(c[0]-lon0)*kx,(c[1]-lat0)*ky]}
+const areaAnel=r=>{let s=0;for(let i=0,j=r.length-1;i<r.length;j=i++)s+=r[j][0]*r[i][1]-r[i][0]*r[j][1];return Math.abs(s)/2};
+const perim=r=>r.reduce((s,p,i)=>s+Math.hypot(p[0]-r[(i+1)%r.length][0],p[1]-r[(i+1)%r.length][1]),0);
+const areaMP=m=>m.reduce((s,p)=>s+areaAnel(p[0])-p.slice(1).reduce((t,h)=>t+areaAnel(h),0),0);
+function dps(p,a,b){const x=b[0]-a[0],y=b[1]-a[1],l=x*x+y*y,t=l?Math.max(0,Math.min(1,((p[0]-a[0])*x+(p[1]-a[1])*y)/l)):0;return Math.hypot(p[0]-a[0]-t*x,p[1]-a[1]-t*y)}
+function dist(A,linhas){let m=1e9;const fa=[...A,A[0]];for(const l of linhas)for(let i=1;i<l.length;i++){const a=l[i-1],b=l[i];for(let k=1;k<fa.length;k++){m=Math.min(m,dps(fa[k],a,b),dps(a,fa[k-1],fa[k]),dps(b,fa[k-1],fa[k]))}}return m}
+const multi=g=>g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];
+const linhas=g=>g.type==='LineString'?[g.coordinates]:multi(g).flat();
+
+async function cruza(n,T,raio=0){const d=await dado(n),gr=(raio+60)/111000,b=T.bb,out=[];
+  for(const f of d.features){const q=f.bb;if(q[0]>b[2]+gr||q[2]<b[0]-gr||q[1]>b[3]+gr||q[3]<b[1]-gr)continue;
+    const mp=multi(f.geometry).map(p=>p.map(r=>r.map(T.pj)));let ar=0;
+    if(mp.length)try{ar=areaMP(polygonClipping.intersection([T.m],mp))}catch(e){throw Error('geometria '+n)}
+    if(ar>Math.max(.5,T.area*.002))out.push({p:f.properties,pct:Math.min(100,100*ar/T.area),d:0});
+    else if(raio){const x=dist(T.m,linhas(f.geometry).map(r=>r.map(T.pj)));if(x<=raio)out.push({p:f.properties,pct:0,d:x})}}
+  return out.sort((x,y)=>y.pct-x.pct||x.d-y.d)}
+
+/* ---------- regras ---------- */
+const pc=x=>x>=99.5?'todo o terreno':nf(Math.max(1,x))+'% do terreno';
+const GEO={dunas:'dunas',planicie_eolica:'planície eólica',fluviomarinha:'planície fluviomarinha (mangue, apicum ou salgado)',terraco_fm:'terraço fluviomarinho',fluviolacustre:'área alagável de lagoa',fluvial:'planície de rio'};
+async function analisa(t){
+  const c=t.anel.reduce((a,p)=>[a[0]+p[0]/t.anel.length,a[1]+p[1]/t.anel.length],[0,0]),pj=plano(c[0],c[1]),m=t.anel.map(pj);
+  const T={...t,c,pj,m,area:areaAnel(m),per:perim(m),bb:bbox({coordinates:t.anel})};
+  if(T.area<1)throw Error('O contorno do terreno não tem área. Confira o arquivo.');
+  const cob=await cruza('strip',T);
+  if(!cob.length||cob[0].pct<99)return {T,fora:true};
+  const [uc,ti,quil,ass,sig,car,emb,arq,geo,ag,mun,costa]=await Promise.all([cruza('uc',T),cruza('ti',T,500),cruza('quil',T,500),cruza('assent',T),cruza('sigef',T),cruza('car',T),cruza('emb',T,500),cruza('arq',T,500),cruza('geo',T),cruza('agua',T,100),cruza('mun',T),dado('costa')]);
+  const mar=dist(m,costa.features.map(f=>f.geometry.coordinates.map(pj)));
+  const I=[],add=(s,t,r,d,f,g)=>I.push({s,t,r,d,f,g});
+  /* fundiário */
+  if(sig.length)add('amb','Dentro de imóvel certificado no Incra',sig.length===1?`${pc(sig[0].pct)} está em uma parcela do SIGEF.`:`O terreno cruza ${sig.length} parcelas do SIGEF.`,
+    `<ul>${sig.slice(0,6).map(x=>`<li>${x.p.m?`Matrícula ${esc(x.p.m)}`:'Sem matrícula informada'}, ${x.p.s==='REGISTRADA'?'registrada':'certificada, sem registro'}, aprovada em ${x.p.d} (${pc(x.pct)}). <a target="_blank" rel="noopener" href="https://sigef.incra.gov.br/geo/parcela/detalhe/${encodeURIComponent(x.p.c)}/">Ver no SIGEF</a></li>`).join('')}</ul><p>O vendedor precisa mostrar como o lote dele sai dessa área: desmembramento, título ou cadeia de cessões. Peça a certidão atualizada dessa matrícula.</p>`,'Incra/SIGEF, parcelas aprovadas até abril de 2022','posse');
+  else add('ok','Nenhuma parcela do SIGEF no local','Nada encontrado nesta base.','<p>Não quer dizer que a área não tenha dono. Muitos imóveis da região têm matrícula sem georreferenciamento, ou só posse.</p>','Incra/SIGEF, parcelas aprovadas até abril de 2022','posse');
+  if(car.length){const gr=car.filter(x=>x.p.a*1e4>T.area*20).length;add('amb',car.length>1?`${car.length} cadastros ambientais sobrepostos`:'Há um cadastro ambiental sobre a área',car.length>1?'Mais de uma pessoa pode estar declarando a mesma terra.':gr?`O cadastro cobre ${nf(car[0].p.a,car[0].p.a<100?1:0)} ha, bem mais que o terreno.`:'Confira se foi feito pelo vendedor.',
+    `<ul>${car.slice(0,6).map(x=>`<li>${esc(x.p.c)}: ${nf(x.p.a,2)} ha, ${x.p.s==='PE'?'pendente':'ativo'} (${pc(x.pct)})</li>`).join('')}</ul><p>O CAR é declarado pelo próprio interessado e não prova posse nem propriedade. Serve para descobrir quem mais diz ocupar a área. <a target="_blank" rel="noopener" href="https://consultapublica.car.gov.br/publico/imoveis/index">Consultar no CAR</a></p>`,'SICAR via Ibama, junho de 2026','posse')}
+  else add('ok','Nenhum cadastro ambiental sobreposto','Nada encontrado nesta base.','<p>Se o imóvel for rural, o CAR é obrigatório e ainda precisa ser feito.</p>','SICAR via Ibama, junho de 2026','posse');
+  const tr=[...ti.map(x=>({...x,k:'Terra indígena '+x.p.n,e:x.p.f})),...quil.map(x=>({...x,k:'Território quilombola '+x.p.n,e:x.p.f}))],dn=tr.filter(x=>x.pct>0);
+  if(dn.length)add('red','Dentro de território tradicional',dn.map(x=>esc(x.k)).join(', ')+'.',`<p>Fase: ${esc(dn[0].e)}. Não avance sem parecer jurídico: a compra pode ser nula.</p>`,'Funai e Incra via Ibama','posse');
+  else if(tr.length)add('amb','Território tradicional muito perto',`${esc(tr[0].k)} a ${nf(tr[0].d)} m.`,'<p>Confirme o limite com a Funai ou o Incra antes de fechar.</p>','Funai e Incra via Ibama','posse');
+  else add('ok','Fora de terra indígena e quilombola','Nada em um raio de 500 m.','<p>Territórios ainda em estudo podem não aparecer no mapa.</p>','Funai e Incra via Ibama','posse');
+  if(ass.length)add('red','Dentro de assentamento rural',esc(ass[0].p.n)+'.','<p>Lotes de reforma agrária têm restrição de venda. Consulte o Incra e um advogado.</p>','Incra via Ibama','posse');
+  /* ambiental */
+  if(mar<33)add('red','Na faixa da praia',`Cerca de ${nf(mar)} m da linha de costa.`,'<p>É provável que haja terreno de marinha, da União, e a faixa livre de 33 m do zoneamento costeiro. Só a SPU confirma o limite.</p>','Linha de costa do IBGE, aproximada','amb');
+  else if(mar<=300)add('amb','Perto do mar',`Cerca de ${nf(Math.round(mar/5)*5)} m da linha de costa.`,'<p>A menos de 300 m da preamar pode haver área de preservação em restinga (Conama 303/2002). Peça também a consulta de terreno de marinha na SPU. A distância é aproximada, porque a praia muda.</p>','Linha de costa do IBGE, aproximada','amb');
+  else add('ok','A mais de 300 m do mar',`Cerca de ${nf(Math.round(mar/10)*10)} m da linha de costa.`,'<p>Terreno de marinha também existe em margens de rios e gamboas com maré. Se houver uma por perto, consulte a SPU.</p>','Linha de costa do IBGE, aproximada','amb');
+  const PI=uc.filter(x=>x.p.g==='Proteção Integral'),US=uc.filter(x=>x.p.g!=='Proteção Integral');
+  if(PI.length)add('red','Dentro de unidade de proteção integral',PI.map(x=>esc(x.p.n)).join(', ')+'.','<p>Nessas áreas não se pode construir para uso privado. Consulte o órgão gestor e um advogado.</p>','MMA/CNUC, agosto de 2026','amb');
+  if(US.length)add('amb','Dentro de área de proteção ambiental',US.map(x=>esc(x.p.n)).join(', ')+'.',US.map(x=>`<p>${esc(x.p.ato)}. Esfera ${esc(x.p.e.toLowerCase())}, plano de manejo: ${esc(x.p.pm.toLowerCase())}. Gestor: ${esc(x.p.org)}.</p>`).join('')+'<p>Em geral admite construção, com regras próprias. Peça ao gestor o que é permitido neste ponto.</p>','MMA/CNUC, agosto de 2026','amb');
+  if(!uc.length)add('ok','Fora de unidade de conservação','Nada encontrado nesta base.','<p>A zona de amortecimento, em volta do Parque de Jericoacoara, não está neste mapa e pode ter exigências.</p>','MMA/CNUC, agosto de 2026','amb');
+  const gv=geo.filter(x=>x.pct>=1);
+  if(gv.length)add('amb',gv.some(x=>x.p.k==='dunas')?'Mapeado como região de dunas':'Terreno de ambiente sensível',gv.map(x=>`${pc(x.pct)} em ${GEO[x.p.k]}`).join(', ')+'.','<p>O mapa do IBGE é regional, na escala 1:250.000: vilas inteiras aparecem como dunas. Serve de alerta, não de prova. Um laudo no local mostra se há duna, restinga, mangue ou apicum protegidos por lei.</p>','IBGE, geomorfologia 1:250.000','amb');
+  else add('ok','Fora das dunas mapeadas','Nada no mapa regional do IBGE.','<p>A escala é 1:250.000 e não enxerga dunas pequenas. Confirme no local.</p>','IBGE, geomorfologia 1:250.000','amb');
+  const ed=emb.filter(x=>x.pct>0);
+  const le=a=>`<ul>${a.slice(0,5).map(x=>`<li>${esc(x.p.o)}, termo ${esc(x.p.n.trim())}, ${x.p.d||'sem data'}${x.p.p?`, processo ${esc(x.p.p)}`:''}${x.d?`, a ${nf(x.d)} m`:''}</li>`).join('')}</ul>`;
+  if(ed.length)add('red','Área embargada',`${ed.length===1?'Um embargo ambiental atinge':ed.length+' embargos ambientais atingem'} o terreno.`,le(ed)+'<p>Peça o processo e a situação atual antes de qualquer pagamento.</p>','Ibama, novembro de 2026, e ICMBio, até 2018','amb');
+  else if(emb.length)add('amb','Embargo ambiental na vizinhança',`O mais próximo fica a ${nf(emb[0].d)} m.`,le(emb)+'<p>Não atinge o terreno, mas mostra fiscalização ativa por perto.</p>','Ibama, novembro de 2026, e ICMBio, até 2018','amb');
+  else add('ok','Sem embargo no terreno ou perto','Nada em um raio de 500 m.','<p>Embargos da Semace e da prefeitura não estão nesta base.</p>','Ibama, novembro de 2026, e ICMBio, até 2018','amb');
+  if(ag.length)add('amb','Lagoa ou açude ao lado',ag[0].d?`${esc(ag[0].p.n||'Corpo d’água')} a ${nf(ag[0].d)} m.`:'O terreno toca um corpo d’água.','<p>Margens de lagoas e rios têm faixa de preservação. A largura depende do tamanho e de a área ser urbana ou rural.</p>','DNIT via Ibama','amb');
+  if(arq.length)add('amb',arq.some(x=>x.pct>0)?'Sítio arqueológico no terreno':'Sítio arqueológico por perto',`${esc(arq[0].p.n)}${arq[0].d?`, a ${nf(arq[0].d)} m`:''}.`,'<p>Obras podem exigir consulta ao Iphan.</p>','Iphan via Ibama','amb');
+  return {T,I,mun:mun[0]?.p.n||'',mar}}
+
+const NA=[
+ ['Terreno de marinha (SPU)','O traçado oficial precisa ser pedido à SPU.','https://www.gov.br/gestao/pt-br/assuntos/patrimonio-da-uniao','Site da SPU'],
+ ['Zoneamento costeiro do Ceará (ZEEC)','Os mapas ficam na PEDEA, do governo do estado.','https://pedea.sema.ce.gov.br/portal/','Abrir a PEDEA'],
+ ['Títulos e posses no Idace','A malha fundiária do estado é consultada na plataforma Terra.CE.','https://www.idace.ce.gov.br/','Site do Idace'],
+ ['Matrícula, ônus e penhoras','Só a certidão do cartório mostra o dono e as dívidas do imóvel.','https://ridigital.org.br/','Pedir certidão'],
+ ['Processos judiciais','Busque o nome do vendedor e dos antigos possuidores no TJCE e na Justiça Federal.','https://www.tjce.jus.br/','Site do TJCE'],
+ ['Zoneamento municipal','A prefeitura diz se é zona urbana e o que se pode construir.','','']];
+
+const IC={red:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z"/><path d="M12 7v6M12 16.6v.4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>',amb:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5 23 21.5H1z"/><path d="M12 9.5v5M12 18v.3" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>',ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.3 3 3 6-6.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',na:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" stroke-dasharray="3.4 3"/><path d="M8 12h8" stroke-linecap="round"/></svg>'};
+const ST={red:'Alerta',amb:'Atenção',ok:'Sem registro',na:'Falta verificar'};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const item=x=>`<details class="it"><summary><i class="s-${x.s}" role="img" aria-label="${ST[x.s]}">${IC[x.s]}</i><div><b>${x.t}</b><span>${cap(x.r)}</span></div></summary><div class="d">${x.d}${x.f?`<p class="fonte">Fonte: ${x.f}</p>`:''}</div></details>`;
+
+function docs(tipo,R){const h=k=>R.I.some(i=>i.s!=='ok'&&k.test(i.t)),l=[];
+  l.push(['Planta e memorial com ART ou TRT','Assinados por profissional, com coordenadas SIRGAS 2000.']);
+  if(tipo!=='posse')l.push(['Certidão de inteiro teor da matrícula, com ônus e ações','Emitida há menos de 30 dias.']);
+  if(tipo!=='matricula'){l.push(['Cadeia da posse completa','Todas as cessões, da primeira até o vendedor, com firma reconhecida.'],['Declaração dos vizinhos confrontantes','Confirma os limites e que não há disputa.'],['Provas de ocupação','IPTU ou ITR, conta de luz, fotos antigas, cercas.'],['Certidão do Idace','Diz se a área é do Estado, titulada ou devoluta.'],['Busca no cartório de imóveis','Para saber se alguém tem matrícula sobre a área.'])}
+  if(h(/SIGEF|Incra/))l.push(['Certidão da matrícula-mãe apontada no SIGEF','E o documento que liga o lote a ela.']);
+  l.push(['Consulta de terreno de marinha na SPU',R.mar<=300?'Prioridade: o terreno está perto do mar.':'Confirma se a União tem domínio sobre a área.']);
+  l.push([`Certidão de zoneamento da prefeitura${R.mun?' de '+esc(R.mun):''}`,'Urbana ou rural, lote mínimo e o que se pode construir.']);
+  if(h(/proteção|dunas|sensível|mar|praia|Lagoa/))l.push(['Consulta ambiental na Semace ou no órgão municipal','Pergunte por escrito se o ponto é edificável.']);
+  l.push(['Certidões do vendedor','Cíveis, federais, trabalhistas e de protesto. Se casado, também do cônjuge.']);
+  return l}
+
+/* ---------- tela ---------- */
+let atual=null,contorno=null,tipo='posse',vez=0;
+function erro(m){$('#erro').textContent=m||''}
+function chave(R){return 'tv-raiox-'+R.T.c.map(x=>x.toFixed(5)).join('_')}
+function marcados(R){try{return JSON.parse(localStorage.getItem(chave(R))||'[]')}catch(e){return R.mem||[]}}
+function checklist(R){const m=marcados(R);return `<ul class="chk">${docs(tipo,R).map(d=>`<li><label><input type="checkbox" data-d="${d[0]}" ${m.includes(d[0])?'checked':''}><span>${d[0]}<small>${d[1]}</small></span></label></li>`).join('')}</ul>`}
+function mostra(R){
+  atual=R;const {T,I}=R;
+  if(R.fora){$('#res').innerHTML=`<div class="verd"><p class="nome">${esc(T.nome)}</p><h2>Fora da área coberta</h2><p>Por enquanto o Raio-X cobre a faixa de até 9 km da costa, de Bitupitá a Icaraizinho. Este terreno está fora dela, ou só em parte dentro, então não há resultado confiável.</p></div>`;return}
+  const n=k=>I.filter(i=>i.s===k).length,r=n('red'),a=n('amb'),o={red:0,amb:1,ok:2};
+  const tit=r?(r===1?'Um alerta grave para resolver antes':`${r} alertas graves para resolver antes`):a?(a===1?'Um ponto pede atenção':`${a} pontos pedem atenção`):'Nenhum alerta nas bases consultadas';
+  const txt=r?'Não pague sinal antes de esclarecer os itens em vermelho com um advogado.':a?'Cada item em amarelo precisa de resposta antes de fechar negócio.':'É um bom começo, mas ainda faltam as verificações que nenhum mapa público responde.';
+  const bl=g=>I.filter(i=>i.g===g).sort((x,y)=>o[x.s]-o[y.s]).map(item).join('');
+  $('#res').innerHTML=`<div class="verd"><p class="nome">${esc(T.nome)}</p><h2 tabindex="-1">${tit}</h2><p>${txt}</p></div>
+  <dl class="fatos"><div><dt>Área</dt><dd>${T.area>=1e5?nf(T.area/1e4,2)+' ha':nf(T.area)+' m²'}</dd></div><div><dt>Perímetro</dt><dd>${nf(T.per)} m</dd></div><div><dt>Município</dt><dd>${esc(R.mun)||'Na divisa'}</dd></div><div><dt>Até o mar</dt><dd>cerca de ${nf(R.mar<1000?Math.round(R.mar/10)*10:Math.round(R.mar/100)*100)} m</dd></div></dl>
+  <h3>Posse e propriedade</h3>${bl('posse')}
+  <h3>Meio ambiente</h3>${bl('amb')}
+  <h3>O que falta verificar</h3><p class="sub">Nenhum mapa público responde a estes pontos. É onde entram cartório, órgão e advogado.</p>
+  ${NA.map(x=>item({s:'na',t:x[0],r:x[1],d:x[2]?`<p><a target="_blank" rel="noopener" href="${x[2]}">${x[3]}</a></p>`:`<p>Procure a secretaria de urbanismo ou meio ambiente${R.mun?' de '+esc(R.mun):''}.</p>`})).join('')}
+  <h3>Documentos para pedir</h3><p class="sub">O que o vendedor diz ter?</p>
+  <div class="seg" id="seg">${[['posse','Só posse'],['matricula','Matrícula'],['nsei','Não sei']].map(x=>`<button data-t="${x[0]}" aria-pressed="${x[0]===tipo}">${x[1]}</button>`).join('')}</div>
+  <div id="chk">${checklist(R)}</div>
+  <div class="acoes"><a class="pri" id="wa" target="_blank" rel="noopener">Falar com a Terra Ventos</a><button id="pdf">Salvar em PDF</button><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${T.c[1].toFixed(6)},${T.c[0].toFixed(6)}">Abrir no Google Maps</a></div>`;
+  $('#wa').href=`https://wa.me/${WA}?text=${encodeURIComponent(`Olá! Fiz o Raio-X de um terreno${R.mun?' em '+R.mun:''} (${nf(T.area)} m²). Resultado: ${tit.toLowerCase()}. Localização: https://www.google.com/maps/search/?api=1&query=${T.c[1].toFixed(6)},${T.c[0].toFixed(6)}. Quero ajuda para verificar a documentação.`)}`;
+  $('#pdf').onclick=()=>{document.querySelectorAll('.it').forEach(d=>d.open=true);map.invalidateSize();if(contorno)map.fitBounds(contorno.getBounds(),{padding:[30,30],maxZoom:18,animate:false});setTimeout(()=>print(),900)};
+  $('#seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;tipo=b.dataset.t;[...$('#seg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));$('#chk').innerHTML=checklist(R)};
+  $('#chk').onchange=e=>{const s=new Set(marcados(R));e.target.checked?s.add(e.target.dataset.d):s.delete(e.target.dataset.d);R.mem=[...s];try{localStorage.setItem(chave(R),JSON.stringify(R.mem))}catch(x){}};
+}
+async function roda(t,rola){const id=++vez;erro('');$('#res').innerHTML='<p class="load">Cruzando com as bases oficiais…</p>';
+  contorno&&map.removeLayer(contorno);const ll=t.anel.map(p=>[p[1],p[0]]);
+  contorno=L.featureGroup([L.polygon(ll,{color:'#15242f',weight:7,opacity:.55,fill:false}),L.polygon(ll,{color:'#ffd58a',weight:3,fillColor:'#ffd58a',fillOpacity:.22})]).addTo(map);
+  map.fitBounds(contorno.getBounds(),{padding:[60,60],maxZoom:18});
+  try{const R=await analisa(t);if(id!==vez)return;mostra(R);if(rola)$('#res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}
+  catch(e){if(id!==vez)return;$('#res').innerHTML='';erro(/contorno/.test(e.message)?e.message:'Não consegui concluir a análise. Verifique a conexão e tente de novo.')}}
+
+/* ---------- KML / KMZ ---------- */
+function leKML(txt){const x=new DOMParser().parseFromString(txt,'text/xml');if(x.getElementsByTagName('parsererror').length)throw Error('ler');
+  const tag=(e,n)=>[...e.getElementsByTagNameNS('*',n)],out=[];
+  const co=e=>{const r=(e?.textContent||'').trim().split(/\s+/).map(s=>s.split(',').map(Number)).filter(p=>p.length>=2&&isFinite(p[0])&&isFinite(p[1])&&Math.abs(p[0])<=180&&Math.abs(p[1])<=90).map(p=>[p[0],p[1]]);return r};
+  const fecha=r=>{const a=r[0],b=r[r.length-1];if(r.length>1&&Math.abs(a[0]-b[0])<1e-9&&Math.abs(a[1]-b[1])<1e-9)r.pop();return r};
+  for(const pm of tag(x,'Placemark')){const nome=[...pm.children].find(c=>c.localName==='name')?.textContent.trim()||'Terreno';
+    for(const p of tag(pm,'Polygon')){const o=tag(p,'outerBoundaryIs')[0],r=fecha(co(tag(o||p,'coordinates')[0]));if(r.length>=3)out.push({nome,anel:r})}
+    for(const l of tag(pm,'LineString')){const r=co(tag(l,'coordinates')[0]);if(r.length<4)continue;const a=r[0],b=r[r.length-1],pj=plano(a[0],a[1]),q=pj(b);if(Math.hypot(q[0],q[1])<5)out.push({nome,anel:fecha(r)})}}
+  if(!out.length&&tag(x,'Point').length)throw Error('ponto');
+  return out}
+async function abre(f){if(!f)return;erro('');$('#escolha').hidden=true;
+  try{if(f.size>8e6)throw Error('grande');const b=new Uint8Array(await f.arrayBuffer());let txts;
+    if(b[0]===0x50&&b[1]===0x4b){const z=fflate.unzipSync(b,{filter:e=>/\.kml$/i.test(e.name)&&e.originalSize<2e7});txts=Object.values(z).map(u=>new TextDecoder().decode(u))}else txts=[new TextDecoder().decode(b)];
+    const ts=txts.flatMap(leKML);if(!ts.length)throw Error('vazio');
+    const base=f.name.replace(/\.km[lz]$/i,'');for(const t of ts)if(/^(terreno|polígono sem título|untitled polygon|plinha.*)$/i.test(t.nome))t.nome=base;
+    ts.forEach(t=>t.ar=areaAnel(t.anel.map(plano(...t.anel[0]))));ts.sort((a,b)=>b.ar-a.ar);
+    if(ts.length>1){$('#escolha').hidden=false;$('#escolha').innerHTML=`<label>O arquivo tem ${ts.length} áreas. Qual analisar?<select>${ts.map((t,i)=>`<option value="${i}">${esc(t.nome)} (${nf(t.ar)} m²)</option>`).join('')}</select></label>`;$('#escolha select').onchange=e=>roda(ts[e.target.value],true)}
+    roda(ts[0],true)}
+  catch(e){erro({ponto:'Este arquivo só marca um ponto. Envie o contorno do terreno ou use “Desenhar no mapa”.',vazio:'Não encontrei o contorno de um terreno neste arquivo.',grande:'O arquivo passa de 8 MB. Envie só o KML do terreno.'}[e.message]||'Não consegui ler o arquivo. Confira se é um KML ou KMZ.')}}
+$('#arq').onchange=e=>{abre(e.target.files[0]);e.target.value=''};
+const dz=$('#drop');['dragover','dragenter'].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.add('on')}));['dragleave','drop'].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.remove('on')}));dz.addEventListener('drop',e=>abre(e.dataTransfer.files[0]));
+$('#btExemplo').onclick=()=>{$('#escolha').hidden=true;roda(EXEMPLO,true)};
+
+/* ---------- desenho ---------- */
+let pts=null,rasc=null;
+const pinta=()=>{rasc&&map.removeLayer(rasc);if(!pts?.length)return;rasc=L.featureGroup([L.polygon(pts,{color:'#ffd58a',weight:3,dashArray:'6 6'}),...pts.map(p=>L.circleMarker(p,{radius:6,color:'#15242f',weight:2,fillColor:'#ffd58a',fillOpacity:1}))]).addTo(map)};
+const sai=()=>{pts=null;rasc&&map.removeLayer(rasc);rasc=null;$('#desenhoBar').hidden=true;map.getContainer().style.cursor='';map.doubleClickZoom.enable()};
+$('#btDesenhar').onclick=()=>{pts=[];$('#desenhoBar').hidden=false;map.getContainer().style.cursor='crosshair';map.doubleClickZoom.disable();document.querySelector('.mapa').scrollIntoView({block:'start'});if(map.getZoom()<15)map.setZoom(15)};
+map.on('click',e=>{if(pts){pts.push([e.latlng.lat,e.latlng.lng]);pinta()}});
+$('#dUndo').onclick=()=>{pts.pop();rasc&&map.removeLayer(rasc);pinta()};$('#dX').onclick=sai;
+$('#dFim').onclick=()=>{if(pts.length<3){$('#desenhoBar span').textContent='Marque pelo menos 3 cantos';return}const a=pts.map(p=>[p[1],p[0]]);sai();$('#escolha').hidden=true;roda({nome:'Área desenhada no mapa',anel:a},true)};
+
+liga('uc',true).catch(()=>{});
+roda(EXEMPLO,false);
+window.__raiox={analisa};
+})();

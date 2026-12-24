@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#15242f">
+<title>Raio-X do Terreno · Terra Ventos</title>
+<meta name="description" content="Envie o KML do terreno e veja o que as bases oficiais mostram sobre a área, no litoral oeste do Ceará.">
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app/lib/leaflet.css">
+<link rel="stylesheet" href="/app/app.css">
+</head>
+<body>
+<header class="top">
+  <a href="/" class="brand" aria-label="Terra Ventos, página inicial"><img src="/logo.avif" alt="Terra Ventos"></a>
+  <span class="tag">Protótipo</span>
+</header>
+
+<main>
+  <section class="mapa" aria-label="Mapa do terreno">
+    <div id="map"></div>
+    <div class="camadas"><button id="btCamadas" aria-expanded="false" aria-controls="painelCamadas">Camadas</button>
+      <div id="painelCamadas" hidden></div></div>
+    <div id="desenhoBar" hidden><span>Toque nos cantos do terreno</span><button id="dFim">Concluir</button><button id="dUndo">Desfazer</button><button id="dX">Cancelar</button></div>
+    <nav class="praias" id="praias" aria-label="Ir para a praia"></nav>
+  </section>
+
+  <section class="painel">
+    <div class="intro">
+      <p class="hand">Antes de comprar, confira.</p>
+      <h1>Raio-X do terreno</h1>
+      <p class="lead">Envie o arquivo do terreno e veja o que as bases oficiais mostram sobre posse e meio ambiente, de Bitupitá a Icaraizinho.</p>
+      <label class="drop" id="drop">
+        <input type="file" id="arq" accept=".kml,.kmz,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz">
+        <strong>Enviar KML ou KMZ</strong>
+        <span>O arquivo é lido no seu aparelho e não é enviado para a Terra Ventos.</span>
+      </label>
+      <div class="alt"><button id="btDesenhar">Desenhar no mapa</button><button id="btExemplo">Ver exemplo no Preá</button></div>
+      <p id="erro" role="alert"></p>
+      <div id="escolha" hidden></div>
+    </div>
+    <div id="res" aria-live="polite"></div>
+    <footer>
+      <p>Pré-diagnóstico informativo feito com dados públicos. Não é laudo, parecer jurídico nem certidão, e não substitui topógrafo, advogado e consulta aos órgãos. A Terra Ventos atua como imobiliária na região.</p>
+      <p>Terra Ventos · CRECI/CE 31013 · <a href="https://wa.me/5585985572807">(85) 98557-2807</a></p>
+    </footer>
+  </section>
+</main>
+<script src="/app/lib/leaflet.js"></script>
+<script src="/app/lib/polygon-clipping.umd.min.js"></script>
+<script src="/app/lib/fflate.js"></script>
+<script src="/app/app.js"></script>
+</body>
+</html>
