@@ -49,6 +49,7 @@ const SERVICOS = {
   divida_estado: { is: 'pge/ce/divida-ativa', usa: 'doc', par: (p) => (p.doc.length === 14 ? { cnpj_base: p.doc.slice(0, 8) } : { cpf: p.doc }) },
   debitos_estado: { is: 'sefaz/ce/certidao-debitos', usa: 'doc', par: doc },
   trabalhista: { is: 'tribunal/tst/cndt', usa: 'doc', par: doc },
+  trabalhista_acoes: { is: 'tribunal/trt7/ceat', usa: 'doc', par: doc },
   justica_federal: { is: 'tribunal/trf/cert-unificada', usa: 'doc', par: (p) => ({ tipo: '1', ...doc(p) }) },
   mpf: { is: 'mpf/certidao-negativa', usa: 'doc', par: doc },
   spu: { is: 'sefaz/spu/dados-imoveis', usa: 'doc', par: doc },

@@ -20,7 +20,7 @@ function dado(n){return cache[n]??=fetch(`/app/dados/${n}.json`).then(r=>{if(!r.
   const fs=d.features||[d];for(const f of fs)f.bb=bbox(f.geometry);return {type:'FeatureCollection',features:fs}}).catch(e=>{delete cache[n];throw e});}
 function bbox(g){let a=1e9,b=1e9,c=-1e9,d=-1e9;(function r(x){if(typeof x[0]==='number'){a=Math.min(a,x[0]);b=Math.min(b,x[1]);c=Math.max(c,x[0]);d=Math.max(d,x[1])}else x.forEach(r)})(g.coordinates);return[a,b,c,d]}
 
-const CAM=[['uc','Unidades de conservação','#5fc28a'],['ti','Terras indígenas','#e2793f'],['geo','Dunas e áreas alagáveis','#f3d489'],['sigef','Imóveis certificados (SIGEF)','#6fc7ea'],['car','Cadastro ambiental (CAR)','#ffffff'],['marinha','Terreno de marinha (SPU)','#3f8cff'],['emb','Embargos ambientais','#ff5a45'],['anm','Processos de mineração','#c9b6a0'],['arq','Sítios arqueológicos','#d3a4ff']];
+const CAM=[['uc','Unidades de conservação','#5fc28a'],['ti','Terras indígenas','#e2793f'],['geo','Dunas e áreas alagáveis','#f3d489'],['sigef','Imóveis certificados (SIGEF)','#6fc7ea'],['car','Cadastro ambiental (CAR)','#ffffff'],['marinha','Terreno de marinha (SPU)','#3f8cff'],['emb','Embargos ambientais','#ff5a45'],['anm','Processos de mineração','#c9b6a0'],['mata','Área da Lei da Mata Atlântica','#2f9e6b'],['arq','Sítios arqueológicos','#d3a4ff']];
 const lay={};
 $('#painelCamadas').innerHTML=CAM.map(c=>`<label><input type="checkbox" value="${c[0]}"><i style="background:${c[2]};box-shadow:0 0 0 1px #0003"></i>${c[1]}</label>`).join('');
 $('#btCamadas').onclick=()=>{const p=$('#painelCamadas');p.hidden=!p.hidden;$('#btCamadas').setAttribute('aria-expanded',!p.hidden)};
@@ -62,7 +62,7 @@ async function analisa(t){
   if(!cob.length||cob[0].pct<99)return {T,fora:true};
   const V=await vivo(T);
   if(V.emb){const o=await dado('emb');V.emb.features.push(...o.features.filter(f=>f.properties.o!=='IBAMA'))}
-  const [marin,lpm,rip,auto,anm]=await Promise.all([cruza('marinha',T),dado('lpm'),cruza('rip',T,150),cruza('auto',T,500),cruza('anm',T)]);
+  const [mata,marin,lpm,rip,auto,anm]=await Promise.all([cruza('mata',T),cruza('marinha',T),dado('lpm'),cruza('rip',T,150),cruza('auto',T,500),cruza('anm',T)]);
   const ltm=dist(T.m,lpm.features.filter(f=>f.properties.k==='ltm').map(f=>f.geometry.coordinates.map(T.pj)));
   const [uc,ti,quil,ass,sig,car,emb,arq,geo,ag,mun,costa]=await Promise.all([cruza('uc',T),cruza('ti',T,500),cruza('quil',T,500),cruza('assent',T),cruza('sigef',T),cruza(V.car||'car',T),cruza(V.emb||'emb',T,500),cruza('arq',T,500),cruza('geo',T),cruza('agua',T,100),cruza('mun',T),dado('costa')]);
   const mar=dist(m,costa.features.map(f=>f.geometry.coordinates.map(pj)));
@@ -105,6 +105,9 @@ async function analisa(t){
   else if(emb.length)add('amb','Embargo ambiental na vizinhança',`O mais próximo fica a ${nf(emb[0].d)} m.`,le(emb)+'<p>Não atinge o terreno, mas mostra fiscalização ativa por perto.</p>',(V.emb?'Ibama, consultado agora':'Ibama, novembro de 2026')+', ICMBio e Semace (2012 a 2023)','amb');
   else add('ok','Sem embargo no terreno ou perto','Nada em um raio de 500 m.','<p>Embargos da prefeitura e da Semace depois de 2023 não estão nesta base.</p>',(V.emb?'Ibama, consultado agora':'Ibama, novembro de 2026')+', ICMBio e Semace (2012 a 2023)','amb');
   if(ag.length)add('amb','Lagoa ou açude ao lado',ag[0].d?`${esc(ag[0].p.n||'Corpo d’água')} a ${nf(ag[0].d)} m.`:'O terreno toca um corpo d’água.','<p>Margens de lagoas e rios têm faixa de preservação. A largura depende do tamanho e de a área ser urbana ou rural.</p>','DNIT via Ibama','amb');
+  const mt=mata.reduce((a,x)=>a+x.pct,0);
+  if(mt>=1)add('amb','Na área da Lei da Mata Atlântica',`${pc(Math.min(100,mt))} está no mapa oficial da lei.`,'<p>Isso não impede a compra. Se houver vegetação nativa, como restinga, cortar exige autorização e pode ser proibido, conforme o estado da mata. O mapa é regional, na escala 1:250.000, e cobre a maior parte deste litoral.</p>','IBGE, Lei 11.428/2006, versão de 2026','amb');
+  else add('ok','Fora da área da Lei da Mata Atlântica','Nada no mapa oficial da lei.','<p>O corte de vegetação nativa pode precisar de autorização mesmo fora dessa área.</p>','IBGE, Lei 11.428/2006, versão de 2026','amb');
   if(arq.length)add('amb',arq.some(x=>x.pct>0)?'Sítio arqueológico no terreno':'Sítio arqueológico por perto',`${esc(arq[0].p.n)}${arq[0].d?`, a ${nf(arq[0].d)} m`:''}.`,'<p>Obras podem exigir consulta ao Iphan.</p>','Iphan via Ibama','amb');
   return {T,I,mun:mun[0]?.p.n||'',mar,mc,car:car.map(x=>x.p.c)}}
 
@@ -113,7 +116,6 @@ const NA=[
  ['Zoneamento costeiro do Ceará (ZEEC)','Os mapas ficam na PEDEA, do governo do estado.','https://pedea.sema.ce.gov.br/portal/','Abrir a PEDEA'],
  ['Títulos e posses no Idace','A malha fundiária do estado é consultada na plataforma Terra.CE.','https://www.idace.ce.gov.br/','Site do Idace'],
  ['Matrícula, ônus e penhoras','Só a certidão do cartório mostra o dono e as dívidas do imóvel.','https://ridigital.org.br/','Pedir certidão'],
- ['Processos judiciais','Busque o nome do vendedor e dos antigos possuidores no TJCE e na Justiça Federal.','https://www.tjce.jus.br/','Site do TJCE'],
  ['Zoneamento municipal','A prefeitura diz se é zona urbana e o que se pode construir.','','']];
 
 const IC={red:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z"/><path d="M12 7v6M12 16.6v.4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>',amb:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5 23 21.5H1z"/><path d="M12 9.5v5M12 18v.3" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>',ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.3 3 3 6-6.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',na:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" stroke-dasharray="3.4 3"/><path d="M8 12h8" stroke-linecap="round"/></svg>'};
@@ -129,8 +131,32 @@ function docs(tipo,R){const h=k=>R.I.some(i=>i.s!=='ok'&&k.test(i.t)),l=[];
   l.push(['Consulta de terreno de marinha na SPU',R.mar<=300?'Prioridade: o terreno está perto do mar.':'Confirma se a União tem domínio sobre a área.']);
   l.push([`Certidão de zoneamento da prefeitura${R.mun?' de '+esc(R.mun):''}`,'Urbana ou rural, lote mínimo e o que se pode construir.']);
   if(h(/proteção|dunas|sensível|mar|praia|Lagoa/))l.push(['Consulta ambiental na Semace ou no órgão municipal','Pergunte por escrito se o ponto é edificável.']);
-  l.push(['Certidões do vendedor','Cíveis, federais, trabalhistas e de protesto. Se casado, também do cônjuge.']);
+  l.push(['IPTU ou ITR e débitos do imóvel na prefeitura','Veja em nome de quem está. Se for de um dono antigo, a dívida acompanha o imóvel.'],['Certidão de protesto do vendedor','No cartório de protesto ou no site do CENPROT.']);
   return l}
+
+/* certidões de quem vende: a mesma lista usada nas due diligences feitas por advogado */
+const CERT=[
+ ['Justiça',[
+  ['TJCE: ações cíveis e criminais','1º e 2º graus.','https://sirece.tjce.jus.br/sirece-web/nova/solicitacao.jsf'],
+  ['TJCE: ações possessórias e petitórias','É outra certidão, no mesmo site. Mostra briga por posse ou propriedade.','https://sirece.tjce.jus.br/sirece-web/nova/solicitacao.jsf'],
+  ['Justiça Federal: cível e criminal','Certidão unificada. Marque a 5ª Região.','https://certidao-unificada.cjf.jus.br/'],
+  ['TRT7: ações trabalhistas','Processos no Ceará.','https://pje.trt7.jus.br/certidoes/trabalhista/emissao'],
+  ['TST: débitos trabalhistas','Dívidas já reconhecidas, em todo o país.','https://www.tst.jus.br/certidao1']]],
+ ['Ministério Público',[
+  ['MPCE: procedimentos estaduais','Investigações que ainda não viraram processo.','https://www.mpce.mp.br/servicos/consulta_processos/servicos-saj-mp/certidao-extrajudicial/'],
+  ['MPF: procedimentos federais','Inclui questões ambientais e de terras da União.','https://aplicativos.mpf.mp.br/ouvidoria/app/cidadao/certidao']]],
+ ['Impostos',[
+  ['Receita Federal e PGFN','Tributos federais e dívida ativa.','https://servicos.receitafederal.gov.br/servico/certidoes/'],
+  ['Sefaz do Ceará','Débitos estaduais.','https://consultapublica.sefaz.ce.gov.br/certidaonegativa/preparar-consultar'],
+  ['Prefeitura','Débitos da pessoa e do imóvel. Peça também em nome do dono anterior.','']]],
+ ['Meio ambiente',[
+  ['Semace: débitos','Dívida ativa ambiental do estado.','https://www.semace.ce.gov.br/'],
+  ['Semace: autuações','Autos de infração em nome da pessoa.','https://www.semace.ce.gov.br/'],
+  ['Ibama: débitos','Certidão negativa de débito.','https://www.gov.br/pt-br/servicos/emitir-certidao-negativa-ou-positiva-de-debitos-perante-o-ibama'],
+  ['Ibama: embargos','Certidão pelo CPF ou CNPJ.','https://www.gov.br/pt-br/servicos/obter-certidao-de-embargo-ambiental'],
+  ['Ibama: autuações','Multas em nome da pessoa.','https://servicos.ibama.gov.br/ctf/publico/areasembargadas/ConsultaPublicaAreasEmbargadas.php'],
+  ['ICMBio: embargos','Importa perto do Parque de Jericoacoara.','https://www.gov.br/pt-br/servicos/certidao-negativa-de-embargo']]]];
+function certidoes(R){const m=marcados(R);return CERT.map(g=>`<h4>${g[0]}</h4><ul class="chk">${g[1].map(d=>`<li><label><input type="checkbox" data-d="${d[0]}" ${m.includes(d[0])?'checked':''}><span>${d[0]}<small>${d[1]}</small></span></label>${d[2]?`<a class="emit" target="_blank" rel="noopener" href="${d[2]}" aria-label="Abrir o site: ${d[0]}">Abrir</a>`:''}</li>`).join('')}</ul>`).join('')}
 
 /* ---------- tela ---------- */
 let atual=null,contorno=null,tipo='posse',vez=0;
@@ -155,6 +181,8 @@ function mostra(R){
   <h3>Documentos para pedir</h3><p class="sub">O que o vendedor diz ter?</p>
   <div class="seg" id="seg">${[['posse','Só posse'],['matricula','Matrícula'],['nsei','Não sei']].map(x=>`<button data-t="${x[0]}" aria-pressed="${x[0]===tipo}">${x[1]}</button>`).join('')}</div>
   <div id="chk">${checklist(R)}</div>
+  <h3>Certidões de quem vende</h3><p class="sub">Peça de cada vendedor e do cônjuge. Em posse, peça também de quem vendeu antes.</p>
+  <div id="crt">${certidoes(R)}</div>
   ${painelPago(R)}
   <div class="acoes"><a class="pri" id="wa" target="_blank" rel="noopener">Falar com a Terra Ventos</a><button id="pdf">Salvar em PDF</button><button id="kml">Baixar KML</button><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${T.c[1].toFixed(6)},${T.c[0].toFixed(6)}">Abrir no Google Maps</a></div>`;
   if($('#corrir'))$('#corrir').onclick=()=>{const R2=Leitor.le($('#corr').value);if(!R2.anel){$('#corrmsg').textContent='Preciso de pelo menos 3 linhas com E e N.';return}usaDoc({...T.doc,...R2,areaDoc:T.doc.areaDoc,areas:T.doc.areas,tipo:T.doc.tipo,matricula:T.doc.matricula,ladosErr:null,lados:null,avisos:T.doc.avisos,confere:T.doc.areaDoc?Math.abs(T.doc.areaDoc-R2.areaCalc)/T.doc.areaDoc<.02:undefined},T.nome)};
@@ -163,7 +191,7 @@ function mostra(R){
   ligaPago(R);
   $('#pdf').onclick=()=>{document.querySelectorAll('.it').forEach(d=>d.open=true);map.invalidateSize();if(contorno)map.fitBounds(contorno.getBounds(),{padding:[30,30],maxZoom:18,animate:false});setTimeout(()=>print(),900)};
   $('#seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;tipo=b.dataset.t;[...$('#seg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));$('#chk').innerHTML=checklist(R)};
-  $('#chk').onchange=e=>{const s=new Set(marcados(R));e.target.checked?s.add(e.target.dataset.d):s.delete(e.target.dataset.d);R.mem=[...s];try{localStorage.setItem(chave(R),JSON.stringify(R.mem))}catch(x){}};
+  $('#chk').onchange=$('#crt').onchange=e=>{const s=new Set(marcados(R));e.target.checked?s.add(e.target.dataset.d):s.delete(e.target.dataset.d);R.mem=[...s];try{localStorage.setItem(chave(R),JSON.stringify(R.mem))}catch(x){}};
 }
 async function roda(t,rola){const id=++vez;erro('');$('#res').innerHTML='<p class="load">Cruzando com as bases oficiais…</p>';
   contorno&&map.removeLayer(contorno);const ll=t.anel.map(p=>[p[1],p[0]]);
@@ -232,7 +260,7 @@ $('#pX').onclick=()=>saiPos();
 $('#pFim').onclick=()=>{const a=anelPos(),R=pos.R,n=pos.nome;saiPos();$('#medidas').hidden=true;roda({nome:n,anel:a,aprox:true,doc:R.tipo?R:null},true)};
 /* ---------- consultas pagas, só para a equipe ---------- */
 const PG_T=[['cartorio_mapa','Mapa dos cartórios (matrículas ligadas ao CAR)'],['car_demonstrativo','Demonstrativo do CAR']];
-const PG_V=[['justica_federal','Processos na Justiça Federal'],['divida_uniao','Dívida ativa da União'],['divida_estado','Dívida ativa do Ceará'],['debitos_estado','Débitos com o Estado (Sefaz)'],['trabalhista','Débitos trabalhistas'],['mpf','Procedimentos no MPF'],['ibama_embargos','Embargos no Ibama em nome do vendedor'],['ibama_debitos','Débitos no Ibama'],['spu','Imóveis da União em nome do vendedor']];
+const PG_V=[['justica_federal','Processos na Justiça Federal'],['divida_uniao','Dívida ativa da União'],['divida_estado','Dívida ativa do Ceará'],['debitos_estado','Débitos com o Estado (Sefaz)'],['trabalhista','Débitos trabalhistas (TST)'],['trabalhista_acoes','Ações trabalhistas no Ceará (TRT7)'],['mpf','Procedimentos no MPF'],['ibama_embargos','Embargos no Ibama em nome do vendedor'],['ibama_debitos','Débitos no Ibama'],['spu','Imóveis da União em nome do vendedor']];
 /* Registro Rural: cada consulta é cara, então vai uma por vez, com confirmação. O resultado fica só na memória da página. */
 const RR={car_dados:['Titulares e matrículas do CAR','R$ 19,80','car'],rr_incra_dados:['Cadastro do imóvel no Incra','R$ 19,80','incra'],rr_car_doc:['Terrenos no CAR em nome desta pessoa','R$ 12,00','doc'],rr_incra_doc:['Terrenos no Incra em nome desta pessoa','R$ 12,00','doc']};
 const rrFeito=new Map();let senhaMem='';
