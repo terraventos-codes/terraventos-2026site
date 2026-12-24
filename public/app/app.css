@@ -96,6 +96,17 @@ h3{font-family:var(--display);font-weight:500;font-size:29px;line-height:1.15;ma
 .acoes{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
 .acoes .pri{background:var(--navy);color:#fff!important;border-color:var(--navy);flex-basis:100%}
 .acoes .pri:hover{background:var(--navy2)}
+.pago{margin-top:34px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px 18px}
+.pago>summary{cursor:pointer;padding:13px 0;list-style:none;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.pago>summary::-webkit-details-marker{display:none}
+.pago h3{margin:0;font-size:25px}.pago>summary span{font-size:14px;color:var(--mut)}
+.pago p{margin:0 0 14px;font-size:15px}
+.pago label{display:block;font-size:14px;font-weight:600;margin-bottom:10px}
+.pago input,.pago select{display:block;width:100%;margin-top:4px;padding:11px;border:1px solid #bfae90;border-radius:8px;background:#fff;font-size:16px;text-overflow:ellipsis}
+.pago button{border:0;background:var(--navy);color:#fff;border-radius:8px;padding:12px 16px;font-weight:600;margin-bottom:16px}
+.pago button:disabled{opacity:.55}
+.pgr{list-style:none;margin:0 0 14px;padding:0;font-size:15px}.pgr li{border-top:1px solid var(--line);padding:11px 0}.pgr b{display:block;font-weight:600}
+.pgr dl{margin:8px 0 0}.pgr dt{font-size:13px;color:var(--mut)}.pgr dd{margin:0 0 7px;overflow-wrap:anywhere}
 .load{padding:30px 0;color:var(--mut)}
 footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;font-size:14px;color:var(--mut)}
 @media(min-width:960px){
@@ -108,7 +119,7 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;font-si
 }
 @media print{
  body{height:auto;overflow:visible;display:block;background:#fff}
- main{display:block}.praias,.camadas,#colar,#lendo,#medidas,.ex,.corr,.drop,.alt,.acoes,.tag,.leaflet-control-zoom,.hand,.lead,#escolha{display:none!important}
+ main{display:block}.praias,.camadas,.pago,#colar,#lendo,#medidas,.ex,.corr,.drop,.alt,.acoes,.tag,.leaflet-control-zoom,.hand,.lead,#escolha{display:none!important}
  .mapa{height:300px;min-height:0;break-inside:avoid}.painel{padding:14px 0;max-width:none;overflow:visible}
  .top{background:#fff}.brand img{filter:none}.it,.chk li{break-inside:avoid}h1{font-size:34px}
 }

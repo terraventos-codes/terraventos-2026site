@@ -20,7 +20,7 @@ function dado(n){return cache[n]??=fetch(`/app/dados/${n}.json`).then(r=>{if(!r.
   const fs=d.features||[d];for(const f of fs)f.bb=bbox(f.geometry);return {type:'FeatureCollection',features:fs}}).catch(e=>{delete cache[n];throw e});}
 function bbox(g){let a=1e9,b=1e9,c=-1e9,d=-1e9;(function r(x){if(typeof x[0]==='number'){a=Math.min(a,x[0]);b=Math.min(b,x[1]);c=Math.max(c,x[0]);d=Math.max(d,x[1])}else x.forEach(r)})(g.coordinates);return[a,b,c,d]}
 
-const CAM=[['uc','Unidades de conservação','#5fc28a'],['ti','Terras indígenas','#e2793f'],['geo','Dunas e áreas alagáveis','#f3d489'],['sigef','Imóveis certificados (SIGEF)','#6fc7ea'],['car','Cadastro ambiental (CAR)','#ffffff'],['emb','Embargos ambientais','#ff5a45'],['arq','Sítios arqueológicos','#d3a4ff']];
+const CAM=[['uc','Unidades de conservação','#5fc28a'],['ti','Terras indígenas','#e2793f'],['geo','Dunas e áreas alagáveis','#f3d489'],['sigef','Imóveis certificados (SIGEF)','#6fc7ea'],['car','Cadastro ambiental (CAR)','#ffffff'],['marinha','Terreno de marinha (SPU)','#3f8cff'],['emb','Embargos ambientais','#ff5a45'],['anm','Processos de mineração','#c9b6a0'],['arq','Sítios arqueológicos','#d3a4ff']];
 const lay={};
 $('#painelCamadas').innerHTML=CAM.map(c=>`<label><input type="checkbox" value="${c[0]}"><i style="background:${c[2]};box-shadow:0 0 0 1px #0003"></i>${c[1]}</label>`).join('');
 $('#btCamadas').onclick=()=>{const p=$('#painelCamadas');p.hidden=!p.hidden;$('#btCamadas').setAttribute('aria-expanded',!p.hidden)};
@@ -41,10 +41,10 @@ function dist(A,linhas){let m=1e9;const fa=[...A,A[0]];for(const l of linhas)for
 const multi=g=>g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];
 const linhas=g=>g.type==='LineString'?[g.coordinates]:multi(g).flat();
 
-async function cruza(n,T,raio=0){const d=await dado(n),gr=(raio+60)/111000,b=T.bb,out=[];
+async function cruza(n,T,raio=0){const d=typeof n==='string'?await dado(n):n,gr=(raio+60)/111000,b=T.bb,out=[];
   for(const f of d.features){const q=f.bb;if(q[0]>b[2]+gr||q[2]<b[0]-gr||q[1]>b[3]+gr||q[3]<b[1]-gr)continue;
     const mp=multi(f.geometry).map(p=>p.map(r=>r.map(T.pj)));let ar=0;
-    if(mp.length)try{ar=areaMP(polygonClipping.intersection([T.m],mp))}catch(e){throw Error('geometria '+n)}
+    if(mp.length)try{ar=areaMP(polygonClipping.intersection([T.m],mp))}catch(e){throw Error('geometria')}
     if(ar>Math.max(.5,T.lim*.002))out.push({p:f.properties,pct:Math.min(100,100*ar/T.lim),d:0});
     else if(raio){const x=dist(T.m,linhas(f.geometry).map(r=>r.map(T.pj)));if(x<=raio)out.push({p:f.properties,pct:0,d:x})}}
   return out.sort((x,y)=>y.pct-x.pct||x.d-y.d)}
@@ -52,13 +52,19 @@ async function cruza(n,T,raio=0){const d=await dado(n),gr=(raio+60)/111000,b=T.b
 /* ---------- regras ---------- */
 const pc=x=>x>=99.5?'todo o terreno':nf(Math.max(1,x))+'% do terreno';
 const GEO={dunas:'dunas',planicie_eolica:'planície eólica',fluviomarinha:'planície fluviomarinha (mangue, apicum ou salgado)',terraco_fm:'terraço fluviomarinho',fluviolacustre:'área alagável de lagoa',fluvial:'planície de rio'};
+async function vivo(T){const b=T.bb,m=.0052,q=[b[0]-m,b[1]-m,b[2]+m,b[3]+m].map(x=>x.toFixed(5)).join(',');
+  try{const r=await fetch('/api/raiox?a=vivo&bbox='+q,{signal:AbortSignal.timeout(18000)});if(!r.ok)return {};const d=await r.json(),f=x=>{if(!x)return null;x.forEach(y=>y.bb=bbox(y.geometry));return {features:x}};return {car:f(d.car),emb:f(d.emb)}}catch(e){return {}}}
 async function analisa(t){
   const c=t.anel.reduce((a,p)=>[a[0]+p[0]/t.anel.length,a[1]+p[1]/t.anel.length],[0,0]),pj=plano(c[0],c[1]),m=t.anel.map(pj);
   const T={...t,c,pj,m,lim:areaMP(polygonClipping.union([m])),area:areaAnel(m),per:perim(m),bb:bbox({coordinates:t.anel})};
   if(T.area<1)throw Error('O contorno do terreno não tem área. Confira o arquivo.');
   const cob=await cruza('strip',T);
   if(!cob.length||cob[0].pct<99)return {T,fora:true};
-  const [uc,ti,quil,ass,sig,car,emb,arq,geo,ag,mun,costa]=await Promise.all([cruza('uc',T),cruza('ti',T,500),cruza('quil',T,500),cruza('assent',T),cruza('sigef',T),cruza('car',T),cruza('emb',T,500),cruza('arq',T,500),cruza('geo',T),cruza('agua',T,100),cruza('mun',T),dado('costa')]);
+  const V=await vivo(T);
+  if(V.emb){const o=await dado('emb');V.emb.features.push(...o.features.filter(f=>f.properties.o!=='IBAMA'))}
+  const [marin,lpm,rip,auto,anm]=await Promise.all([cruza('marinha',T),dado('lpm'),cruza('rip',T,150),cruza('auto',T,500),cruza('anm',T)]);
+  const ltm=dist(T.m,lpm.features.filter(f=>f.properties.k==='ltm').map(f=>f.geometry.coordinates.map(T.pj)));
+  const [uc,ti,quil,ass,sig,car,emb,arq,geo,ag,mun,costa]=await Promise.all([cruza('uc',T),cruza('ti',T,500),cruza('quil',T,500),cruza('assent',T),cruza('sigef',T),cruza(V.car||'car',T),cruza(V.emb||'emb',T,500),cruza('arq',T,500),cruza('geo',T),cruza('agua',T,100),cruza('mun',T),dado('costa')]);
   const mar=dist(m,costa.features.map(f=>f.geometry.coordinates.map(pj)));
   const I=[],add=(s,t,r,d,f,g)=>I.push({s,t,r,d,f,g});
   /* fundiário */
@@ -66,14 +72,23 @@ async function analisa(t){
     `<ul>${sig.slice(0,6).map(x=>`<li>${x.p.m?`Matrícula ${esc(x.p.m)}`:'Sem matrícula informada'}, ${x.p.s==='REGISTRADA'?'registrada':'certificada, sem registro'}, aprovada em ${x.p.d} (${pc(x.pct)}). <a target="_blank" rel="noopener" href="https://sigef.incra.gov.br/geo/parcela/detalhe/${encodeURIComponent(x.p.c)}/">Ver no SIGEF</a></li>`).join('')}</ul><p>O vendedor precisa mostrar como o lote dele sai dessa área: desmembramento, título ou cadeia de cessões. Peça a certidão atualizada dessa matrícula.</p>`,'Incra/SIGEF, parcelas aprovadas até abril de 2022','posse');
   else add('ok','Nenhuma parcela do SIGEF no local','Nada encontrado nesta base.','<p>Não quer dizer que a área não tenha dono. Muitos imóveis da região têm matrícula sem georreferenciamento, ou só posse.</p>','Incra/SIGEF, parcelas aprovadas até abril de 2022','posse');
   if(car.length){const gr=car.filter(x=>x.p.a*1e4>T.area*20).length;add('amb',car.length>1?`${car.length} cadastros ambientais sobrepostos`:'Há um cadastro ambiental sobre a área',car.length>1?'Mais de uma pessoa pode estar declarando a mesma terra.':gr?`O cadastro cobre ${nf(car[0].p.a,car[0].p.a<100?1:0)} ha, bem mais que o terreno.`:'Confira se foi feito pelo vendedor.',
-    `<ul>${car.slice(0,6).map(x=>`<li>${esc(x.p.c)}: ${nf(x.p.a,2)} ha, ${x.p.s==='PE'?'pendente':'ativo'} (${pc(x.pct)})</li>`).join('')}</ul><p>O CAR é declarado pelo próprio interessado e não prova posse nem propriedade. Serve para descobrir quem mais diz ocupar a área. <a target="_blank" rel="noopener" href="https://consultapublica.car.gov.br/publico/imoveis/index">Consultar no CAR</a></p>`,'SICAR via Ibama, junho de 2026','posse')}
-  else add('ok','Nenhum cadastro ambiental sobreposto','Nada encontrado nesta base.','<p>Se o imóvel for rural, o CAR é obrigatório e ainda precisa ser feito.</p>','SICAR via Ibama, junho de 2026','posse');
+    `<ul>${car.slice(0,6).map(x=>`<li>${esc(x.p.c)}: ${nf(x.p.a,2)} ha, ${x.p.s==='PE'?'pendente':'ativo'} (${pc(x.pct)})${x.p.k?`. ${esc(x.p.k)}`:''}</li>`).join('')}</ul><p>O CAR é declarado pelo próprio interessado e não prova posse nem propriedade. Serve para descobrir quem mais diz ocupar a área. <a target="_blank" rel="noopener" href="https://consultapublica.car.gov.br/publico/imoveis/index">Consultar no CAR</a></p>`,V.car?'SICAR, consultado agora':'SICAR via Ibama, junho de 2026','posse')}
+  else add('ok','Nenhum cadastro ambiental sobreposto','Nada encontrado nesta base.','<p>Se o imóvel for rural, o CAR é obrigatório e ainda precisa ser feito.</p>',V.car?'SICAR, consultado agora':'SICAR via Ibama, junho de 2026','posse');
   const tr=[...ti.map(x=>({...x,k:'Terra indígena '+x.p.n,e:x.p.f})),...quil.map(x=>({...x,k:'Território quilombola '+x.p.n,e:x.p.f}))],dn=tr.filter(x=>x.pct>0);
   if(dn.length)add('red','Dentro de território tradicional',dn.map(x=>esc(x.k)).join(', ')+'.',`<p>Fase: ${esc(dn[0].e)}. Não avance sem parecer jurídico: a compra pode ser nula.</p>`,'Funai e Incra via Ibama','posse');
   else if(tr.length)add('amb','Território tradicional muito perto',`${esc(tr[0].k)} a ${nf(tr[0].d)} m.`,'<p>Confirme o limite com a Funai ou o Incra antes de fechar.</p>','Funai e Incra via Ibama','posse');
   else add('ok','Fora de terra indígena e quilombola','Nada em um raio de 500 m.','<p>Territórios ainda em estudo podem não aparecer no mapa.</p>','Funai e Incra via Ibama','posse');
   if(ass.length)add('red','Dentro de assentamento rural',esc(ass[0].p.n)+'.','<p>Lotes de reforma agrária têm restrição de venda. Consulte o Incra e um advogado.</p>','Incra via Ibama','posse');
   /* ambiental */
+  /* a SPU deixou um vazio em frente à vila do Preá: só vale se a praia mais próxima do terreno estiver demarcada */
+  let pp=null,pd=1e9;for(const f of costa.features){const l=f.geometry.coordinates.map(pj);for(let i=1;i<l.length;i++){const a=l[i-1],b=l[i],x=b[0]-a[0],y=b[1]-a[1],q=x*x+y*y,k=q?Math.max(0,Math.min(1,-(a[0]*x+a[1]*y)/q)):0,z=[a[0]+k*x,a[1]+k*y],h=Math.hypot(...z);if(h<pd){pd=h;pp=z}}}
+  let dl=1e9;for(const f of lpm.features)if(f.properties.k==='lpm'){const l=f.geometry.coordinates.map(pj);for(let i=1;i<l.length;i++)dl=Math.min(dl,dps(pp,l[i-1],l[i]))}
+  const mc=dl<150||marin.length>0;
+  if(marin.length)add('red','Dentro de terreno de marinha',`${pc(marin[0].pct)} está na faixa da União já demarcada pela SPU.`,'<p>Nessa faixa a área é da União. O particular tem só ocupação ou aforamento, com inscrição (RIP) e taxas na SPU. Peça o número do RIP e a certidão de autorização de transferência antes de pagar.</p>','SPU, trecho Guriú a Preá, aprovado em 17/01/2019','amb');
+  else if(mc)add(ltm<60?'amb':'ok',ltm<60?'Colado no terreno de marinha':'Fora do terreno de marinha demarcado',`O limite da União passa a ${nf(ltm)} m.`,'<p>O traçado oficial tem margem de erro. Se o terreno encosta nele, peça a consulta da SPU.</p>','SPU, trecho Guriú a Preá, aprovado em 17/01/2019','amb');
+  if(rip.length)add('amb','Imóvel da União cadastrado ao lado',`${rip.length===1?'Um registro':rip.length+' registros'} da SPU a menos de 150 m.`,`<ul>${rip.slice(0,5).map(x=>`<li>RIP ${esc(x.p.r)}, ${esc(x.p.c.toLowerCase())}, ${esc(x.p.u.toLowerCase())}, a ${nf(x.d)} m</li>`).join('')}</ul><p>A posição desses registros costuma ser aproximada. Pergunte ao vendedor se o terreno tem RIP.</p>`,'SPU, novembro de 2026','posse');
+  if(anm.length)add('amb','Processo de mineração sobre a área',`${anm.length===1?'Há um pedido':'Há '+anm.length+' pedidos'} na ANM.`,`<ul>${anm.slice(0,5).map(x=>`<li>${esc(x.p.p)}: ${esc(x.p.s||'substância não informada')}, ${esc(x.p.f.toLowerCase())}</li>`).join('')}</ul><p>É comum no litoral e raramente impede a compra, mas o titular pode ter direito de pesquisar ou explorar o subsolo.</p>`,'ANM via Ibama','posse');
+  if(auto.length)add('amb','Multas ambientais por perto',`${auto.length===1?'Uma autuação':auto.length+' autuações'} em um raio de 500 m.`,`<ul>${auto.slice(0,6).map(x=>`<li>${esc(x.p.o)}, ${esc(x.p.d||'sem data')}: ${esc((x.p.t||'').toLowerCase())}${x.d>1?`, a ${nf(x.d)} m`:''}</li>`).join('')}</ul><p>Mostra o tipo de problema que os fiscais encontram na vizinhança. A posição é a informada no auto e pode ser imprecisa.</p>`,'Semace, 2012 a 2023, e ICMBio, 2026','amb');
   if(mar<33)add('red','Na faixa da praia',`Cerca de ${nf(mar)} m da linha de costa.`,'<p>É provável que haja terreno de marinha, da União, e a faixa livre de 33 m do zoneamento costeiro. Só a SPU confirma o limite.</p>','Linha de costa do IBGE, aproximada','amb');
   else if(mar<=300)add('amb','Perto do mar',`Cerca de ${nf(Math.round(mar/5)*5)} m da linha de costa.`,'<p>A menos de 300 m da preamar pode haver área de preservação em restinga (Conama 303/2002). Peça também a consulta de terreno de marinha na SPU. A distância é aproximada, porque a praia muda.</p>','Linha de costa do IBGE, aproximada','amb');
   else add('ok','A mais de 300 m do mar',`Cerca de ${nf(Math.round(mar/10)*10)} m da linha de costa.`,'<p>Terreno de marinha também existe em margens de rios e gamboas com maré. Se houver uma por perto, consulte a SPU.</p>','Linha de costa do IBGE, aproximada','amb');
@@ -86,15 +101,15 @@ async function analisa(t){
   else add('ok','Fora das dunas mapeadas','Nada no mapa regional do IBGE.','<p>A escala é 1:250.000 e não enxerga dunas pequenas. Confirme no local.</p>','IBGE, geomorfologia 1:250.000','amb');
   const ed=emb.filter(x=>x.pct>0);
   const le=a=>`<ul>${a.slice(0,5).map(x=>`<li>${esc(x.p.o)}, termo ${esc(x.p.n.trim())}, ${x.p.d||'sem data'}${x.p.p?`, processo ${esc(x.p.p)}`:''}${x.d?`, a ${nf(x.d)} m`:''}</li>`).join('')}</ul>`;
-  if(ed.length)add('red','Área embargada',`${ed.length===1?'Um embargo ambiental atinge':ed.length+' embargos ambientais atingem'} o terreno.`,le(ed)+'<p>Peça o processo e a situação atual antes de qualquer pagamento.</p>','Ibama, novembro de 2026, e ICMBio, até 2018','amb');
-  else if(emb.length)add('amb','Embargo ambiental na vizinhança',`O mais próximo fica a ${nf(emb[0].d)} m.`,le(emb)+'<p>Não atinge o terreno, mas mostra fiscalização ativa por perto.</p>','Ibama, novembro de 2026, e ICMBio, até 2018','amb');
-  else add('ok','Sem embargo no terreno ou perto','Nada em um raio de 500 m.','<p>Embargos da Semace e da prefeitura não estão nesta base.</p>','Ibama, novembro de 2026, e ICMBio, até 2018','amb');
+  if(ed.length)add('red','Área embargada',`${ed.length===1?'Um embargo ambiental atinge':ed.length+' embargos ambientais atingem'} o terreno.`,le(ed)+'<p>Peça o processo e a situação atual antes de qualquer pagamento.</p>',(V.emb?'Ibama, consultado agora':'Ibama, novembro de 2026')+', ICMBio e Semace (2012 a 2023)','amb');
+  else if(emb.length)add('amb','Embargo ambiental na vizinhança',`O mais próximo fica a ${nf(emb[0].d)} m.`,le(emb)+'<p>Não atinge o terreno, mas mostra fiscalização ativa por perto.</p>',(V.emb?'Ibama, consultado agora':'Ibama, novembro de 2026')+', ICMBio e Semace (2012 a 2023)','amb');
+  else add('ok','Sem embargo no terreno ou perto','Nada em um raio de 500 m.','<p>Embargos da prefeitura e da Semace depois de 2023 não estão nesta base.</p>',(V.emb?'Ibama, consultado agora':'Ibama, novembro de 2026')+', ICMBio e Semace (2012 a 2023)','amb');
   if(ag.length)add('amb','Lagoa ou açude ao lado',ag[0].d?`${esc(ag[0].p.n||'Corpo d’água')} a ${nf(ag[0].d)} m.`:'O terreno toca um corpo d’água.','<p>Margens de lagoas e rios têm faixa de preservação. A largura depende do tamanho e de a área ser urbana ou rural.</p>','DNIT via Ibama','amb');
   if(arq.length)add('amb',arq.some(x=>x.pct>0)?'Sítio arqueológico no terreno':'Sítio arqueológico por perto',`${esc(arq[0].p.n)}${arq[0].d?`, a ${nf(arq[0].d)} m`:''}.`,'<p>Obras podem exigir consulta ao Iphan.</p>','Iphan via Ibama','amb');
-  return {T,I,mun:mun[0]?.p.n||'',mar}}
+  return {T,I,mun:mun[0]?.p.n||'',mar,mc,car:car.map(x=>x.p.c)}}
 
 const NA=[
- ['Terreno de marinha (SPU)','O traçado oficial precisa ser pedido à SPU.','https://www.gov.br/gestao/pt-br/assuntos/patrimonio-da-uniao','Site da SPU'],
+ ['Terreno de marinha (SPU)','A SPU demarcou a costa do Guriú ao Preá, menos a frente da vila do Preá. Aqui é preciso pedir.','https://www.gov.br/gestao/pt-br/assuntos/patrimonio-da-uniao','Site da SPU'],
  ['Zoneamento costeiro do Ceará (ZEEC)','Os mapas ficam na PEDEA, do governo do estado.','https://pedea.sema.ce.gov.br/portal/','Abrir a PEDEA'],
  ['Títulos e posses no Idace','A malha fundiária do estado é consultada na plataforma Terra.CE.','https://www.idace.ce.gov.br/','Site do Idace'],
  ['Matrícula, ônus e penhoras','Só a certidão do cartório mostra o dono e as dívidas do imóvel.','https://ridigital.org.br/','Pedir certidão'],
@@ -136,14 +151,16 @@ function mostra(R){
   <h3>Posse e propriedade</h3>${bl('posse')}
   <h3>Meio ambiente</h3>${bl('amb')}
   <h3>O que falta verificar</h3><p class="sub">Nenhum mapa público responde a estes pontos. É onde entram cartório, órgão e advogado.</p>
-  ${NA.map(x=>item({s:'na',t:x[0],r:x[1],d:x[2]?`<p><a target="_blank" rel="noopener" href="${x[2]}">${x[3]}</a></p>`:`<p>Procure a secretaria de urbanismo ou meio ambiente${R.mun?' de '+esc(R.mun):''}.</p>`})).join('')}
+  ${NA.filter(x=>!(R.mc&&/marinha/.test(x[0]))).map(x=>item({s:'na',t:x[0],r:x[1],d:x[2]?`<p><a target="_blank" rel="noopener" href="${x[2]}">${x[3]}</a></p>`:`<p>Procure a secretaria de urbanismo ou meio ambiente${R.mun?' de '+esc(R.mun):''}.</p>`})).join('')}
   <h3>Documentos para pedir</h3><p class="sub">O que o vendedor diz ter?</p>
   <div class="seg" id="seg">${[['posse','Só posse'],['matricula','Matrícula'],['nsei','Não sei']].map(x=>`<button data-t="${x[0]}" aria-pressed="${x[0]===tipo}">${x[1]}</button>`).join('')}</div>
   <div id="chk">${checklist(R)}</div>
+  ${painelPago(R)}
   <div class="acoes"><a class="pri" id="wa" target="_blank" rel="noopener">Falar com a Terra Ventos</a><button id="pdf">Salvar em PDF</button><button id="kml">Baixar KML</button><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${T.c[1].toFixed(6)},${T.c[0].toFixed(6)}">Abrir no Google Maps</a></div>`;
   if($('#corrir'))$('#corrir').onclick=()=>{const R2=Leitor.le($('#corr').value);if(!R2.anel){$('#corrmsg').textContent='Preciso de pelo menos 3 linhas com E e N.';return}usaDoc({...T.doc,...R2,areaDoc:T.doc.areaDoc,areas:T.doc.areas,tipo:T.doc.tipo,matricula:T.doc.matricula,ladosErr:null,lados:null,avisos:T.doc.avisos,confere:T.doc.areaDoc?Math.abs(T.doc.areaDoc-R2.areaCalc)/T.doc.areaDoc<.02:undefined},T.nome)};
   $('#kml').onclick=()=>baixaKML(T);
   $('#wa').href=`https://wa.me/${WA}?text=${encodeURIComponent(`Olá! Fiz o Raio-X de um terreno${R.mun?' em '+R.mun:''} (${nf(T.area)} m²). Resultado: ${tit.toLowerCase()}. Localização: https://www.google.com/maps/search/?api=1&query=${T.c[1].toFixed(6)},${T.c[0].toFixed(6)}. Quero ajuda para verificar a documentação.`)}`;
+  ligaPago(R);
   $('#pdf').onclick=()=>{document.querySelectorAll('.it').forEach(d=>d.open=true);map.invalidateSize();if(contorno)map.fitBounds(contorno.getBounds(),{padding:[30,30],maxZoom:18,animate:false});setTimeout(()=>print(),900)};
   $('#seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;tipo=b.dataset.t;[...$('#seg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));$('#chk').innerHTML=checklist(R)};
   $('#chk').onchange=e=>{const s=new Set(marcados(R));e.target.checked?s.add(e.target.dataset.d):s.delete(e.target.dataset.d);R.mem=[...s];try{localStorage.setItem(chave(R),JSON.stringify(R.mem))}catch(x){}};
@@ -206,13 +223,33 @@ function usaDoc(R,nome){
 let pos=null;
 function anelPos(){const {f,l}=pos,c=pos.mk.getLatLng(),a=-$('#giro').value*Math.PI/180,ky=110574,kx=111320*Math.cos(c.lat*Math.PI/180);return [[-f/2,-l/2],[f/2,-l/2],[f/2,l/2],[-f/2,l/2]].map(([x,y])=>[c.lng+(x*Math.cos(a)-y*Math.sin(a))/kx,c.lat+(x*Math.sin(a)+y*Math.cos(a))/ky])}
 function posiciona(f,l,p,R,nome){saiPos();const c=R.ponto?[R.ponto[1],R.ponto[0]]:[p[1],p[2]];
-  if(contorno){map.removeLayer(contorno);contorno=null}vez++;$('#res').innerHTML='';map.setView(c,17);
+  if(contorno){map.removeLayer(contorno);contorno=null}vez++;$('#res').innerHTML='';map.setView(c,f*l<4000?19:f*l<6e4?17:15);
   pos={f,l,R,nome,mk:L.marker(c,{draggable:true,icon:L.divIcon({className:'alvo',iconSize:[30,30]})}).addTo(map)};pos.pg=L.polygon([],{color:'#ffd58a',weight:3}).addTo(map);
   const d=()=>pos&&pos.pg.setLatLngs(anelPos().map(q=>[q[1],q[0]]));d();pos.mk.on('drag',d);$('#giro').value=0;$('#giro').oninput=d;pos.clk=e=>{pos.mk.setLatLng(e.latlng);d()};map.on('click',pos.clk);
   $('#posBar').hidden=false;document.querySelector('.mapa').scrollIntoView({block:'start'})}
 function saiPos(){if(!pos)return;map.removeLayer(pos.mk);map.removeLayer(pos.pg);map.off('click',pos.clk);pos=null;$('#posBar').hidden=true}
 $('#pX').onclick=()=>saiPos();
 $('#pFim').onclick=()=>{const a=anelPos(),R=pos.R,n=pos.nome;saiPos();$('#medidas').hidden=true;roda({nome:n,anel:a,aprox:true,doc:R.tipo?R:null},true)};
+/* ---------- consultas pagas, só para a equipe ---------- */
+const PG_T=[['cartorio_mapa','Mapa dos cartórios (matrículas ligadas ao CAR)'],['car_dados','Titulares e documentos do CAR'],['car_demonstrativo','Demonstrativo do CAR']];
+const PG_V=[['justica_federal','Processos na Justiça Federal'],['divida_uniao','Dívida ativa da União'],['divida_estado','Dívida ativa do Ceará'],['debitos_estado','Débitos com o Estado (Sefaz)'],['trabalhista','Débitos trabalhistas'],['mpf','Procedimentos no MPF'],['ibama_embargos','Embargos no Ibama em nome do vendedor'],['ibama_debitos','Débitos no Ibama'],['spu','Imóveis da União em nome do vendedor']];
+let senhaMem='';
+function painelPago(R){return `<details class="pago"><summary><h3>Consultas pagas</h3><span>Uso interno da equipe</span></summary>
+  <p>Cada consulta é cobrada na conta da Terra Ventos. Consulte o CPF ou CNPJ de alguém só quando houver uma negociação em andamento.</p>
+  <label>Senha da equipe<input type="password" id="pgS" autocomplete="off"></label>
+  ${R.car.length?`<label>Cadastro ambiental<select id="pgC">${R.car.slice(0,12).map(c=>`<option>${esc(c)}</option>`).join('')}</select></label><button data-g="t">Consultar o terreno (${PG_T.length} consultas)</button><ul class="pgr" id="pgt"></ul>`:''}
+  <label>CPF ou CNPJ do vendedor<input id="pgD" inputmode="numeric" autocomplete="off"></label><button data-g="v">Consultar o vendedor (${PG_V.length} consultas)</button><ul class="pgr" id="pgv"></ul></details>`}
+function ligaPago(R){const P=$('.pago');$('#pgS').value=senhaMem;$('#pgS').oninput=e=>senhaMem=e.target.value;
+  P.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const g=b.dataset.g,U=$('#pg'+g),L=g==='t'?PG_T:PG_V,x=g==='t'?{car:$('#pgC').value}:{doc:$('#pgD').value.replace(/\D/g,'')};
+    if(!senhaMem){U.innerHTML='<li>Digite a senha da equipe.</li>';return}if(g==='v'&&![11,14].includes(x.doc.length)){U.innerHTML='<li>Confira o CPF ou CNPJ.</li>';return}
+    b.disabled=true;U.innerHTML=L.map(l=>`<li id="r_${l[0]}"><b>${l[1]}</b><span>Consultando…</span></li>`).join('');
+    const um=async l=>{let d;try{const r=await fetch('/api/raiox',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({senha:senhaMem,servico:l[0],...x})});d=await r.json()}catch(e){d={erro:'rede'}}const li=document.getElementById('r_'+l[0]);if(li)li.lastElementChild.innerHTML=respPago(d);return d};
+    const p=await um(L[0]);if(p.erro==='senha'||p.erro==='sem_senha')U.innerHTML=`<li>${respPago(p)}</li>`;else await Promise.all(L.slice(1).map(um));b.disabled=false})}
+function plano2(o,pre=''){const r=[];for(const [k,v] of Object.entries(o||{})){if(v==null||v===''||/receipt|normalizado|signature/i.test(k))continue;const n=(pre?pre+' ':'')+k.replace(/_/g,' ');if(Array.isArray(v))v.slice(0,8).forEach((y,i)=>typeof y==='object'?r.push(...plano2(y,n+' '+(i+1))):r.push([n,y]));else if(typeof v==='object')r.push(...plano2(v,n));else r.push([n,v===true?'sim':v===false?'não':v])}return r}
+function respPago(d){const m={senha:'Senha incorreta.',sem_senha:'As consultas pagas ainda não foram ligadas no servidor.',sem_chave:'Falta ligar a chave desta fonte no servidor.',doc:'Documento inválido.',car:'Código do CAR inválido.',rede:'Sem conexão. Tente de novo.'};
+  if(d.erro)return esc(m[d.erro]||'A fonte não respondeu: '+(d.msg||'erro'));if(d.vazio)return 'Nada encontrado.';
+  const x=d.dados||{},n=x.conseguiu_emitir_certidao_negativa??x.conseguiu_emitir,l=plano2(x).slice(0,60),pdf=/^https:\/\//.test(d.pdf||'')?` <a target="_blank" rel="noopener" href="${esc(d.pdf)}">Abrir comprovante</a>`:'';
+  return `${n===true?'Certidão emitida. Confira o resultado.':n===false?'<strong class="s-red">Não saiu certidão negativa. Veja os detalhes.</strong>':'Resposta recebida.'}${pdf}${l.length?`<details><summary>Ver dados</summary><dl>${l.map(q=>`<dt>${esc(q[0])}</dt><dd>${esc(q[1])}</dd>`).join('')}</dl></details>`:''}`}
 function leitura(D){const I=[],T=atual.T,a=(s,t,r,d)=>I.push({s,t,r,d:d||''});
   if(D.anel){
     a('ok',`${D.anel.length} vértices lidos`,`${D.tipo}${D.ocr?', lido da imagem':''}. Confira o desenho no mapa.`,`<div class="corr"><p>Se algum número saiu errado, corrija aqui, uma linha por vértice.</p><textarea id="corr" rows="${Math.min(12,D.anel.length+1)}" aria-label="Coordenadas dos vértices">${D.utm?D.utm.map((p,i)=>`P${String(i+1).padStart(2,'0')} E ${nf(p[0],3)} N ${nf(p[1],3)}`).join('\n'):D.anel.map(p=>`${p[1].toFixed(7)} ${p[0].toFixed(7)}`).join('\n')}</textarea><button id="corrir">Refazer com estas coordenadas</button><p id="corrmsg" class="s-red"></p></div>`);
@@ -237,7 +274,7 @@ map.on('click',e=>{if(pts){pts.push([e.latlng.lat,e.latlng.lng]);pinta()}});
 $('#dUndo').onclick=()=>{pts.pop();rasc&&map.removeLayer(rasc);pinta()};$('#dX').onclick=sai;
 $('#dFim').onclick=()=>{if(pts.length<3){$('#desenhoBar span').textContent='Marque pelo menos 3 cantos';return}const a=pts.map(p=>[p[1],p[0]]);sai();$('#escolha').hidden=true;roda({nome:'Área desenhada no mapa',anel:a},true)};
 
-liga('uc',true).catch(()=>{});
+liga('uc',true).catch(()=>{});liga('marinha',true).catch(()=>{});
 roda(EXEMPLO,false);
 window.__raiox={analisa};
 })();

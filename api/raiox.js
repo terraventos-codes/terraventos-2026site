@@ -1,49 +1,93 @@
 // Raio-X do Terreno (/app): ponte com as fontes oficiais e com as APIs pagas.
-// Roda em São Paulo porque vários servidores do governo só respondem para o Brasil.
-// As consultas pagas exigem a senha interna (RAIOX_SENHA) e as chaves nas variáveis de ambiente:
-//   INFOSIMPLES_TOKEN  (infosimples.com)   REGISTRO_RURAL_KEY  (registrorural.com.br)
-// Nunca escreva as chaves neste arquivo: o repositório vai para o site.
-import tls from 'node:tls';
+// Roda em São Paulo (vercel.json) porque o SICAR não responde bem para fora do Brasil.
+// As consultas pagas exigem a senha interna e as chaves nas variáveis de ambiente do Vercel:
+//   RAIOX_SENHA        senha que a equipe digita no app (12 caracteres ou mais)
+//   INFOSIMPLES_TOKEN  infosimples.com
+//   REGISTRO_RURAL_KEY registrorural.com.br
+// Nunca escreva as chaves neste arquivo.
+import { createHash, timingSafeEqual } from 'node:crypto';
 
+const busca = (url, opt = {}, ms = 15000) => fetch(url, { ...opt, signal: AbortSignal.timeout(ms) });
+const dia = (v) => { if (!v) return null; const d = new Date(v); return isNaN(d) ? null : d.toLocaleDateString('pt-BR', { timeZone: 'America/Fortaleza' }); };
+const REGIAO = [-41.45, -3.35, -39.35, -2.65];
 
+/* ---- dados ao vivo, sem nomes nem CPF ---- */
+async function carAoVivo(b) {
+  const q = new URLSearchParams({ service: 'WFS', version: '1.0.0', request: 'GetFeature', typeName: 'sicar:sicar_imoveis_ce', outputFormat: 'application/json', maxFeatures: '300', srsName: 'EPSG:4326', bbox: b.join(',') });
+  const r = await busca(`https://geoserver.car.gov.br/geoserver/sicar/ows?${q}`);
+  if (!r.ok) throw Error('http');
+  const d = await r.json();
+  return d.features.filter((f) => f.geometry && ['AT', 'PE'].includes(f.properties.status_imovel)).map((f) => ({
+    type: 'Feature', geometry: f.geometry,
+    properties: { c: f.properties.cod_imovel, s: f.properties.status_imovel, a: +Number(f.properties.area).toFixed(2), t: f.properties.tipo_imovel, k: f.properties.condicao || '' },
+  }));
+}
+async function embargosAoVivo(b) {
+  const q = new URLSearchParams({ where: '1=1', geometry: b.join(','), geometryType: 'esriGeometryEnvelope', inSR: '4326', outSR: '4326', spatialRel: 'esriSpatialRelIntersects', outFields: 'num_tad,serie_tad,dat_embargo,num_processo', geometryPrecision: '6', f: 'geojson' });
+  const r = await busca(`https://pamgia.ibama.gov.br/server/rest/services/01_Publicacoes_Bases/adm_embargos_ibama_a/MapServer/0/query?${q}`);
+  const d = await r.json();
+  if (!d.features) throw Error('formato');
+  return d.features.filter((f) => f.geometry).map((f) => ({
+    type: 'Feature', geometry: f.geometry,
+    properties: { o: 'IBAMA', n: `${f.properties.num_tad || ''} ${f.properties.serie_tad || ''}`.trim(), d: dia(f.properties.dat_embargo), p: f.properties.num_processo || '' },
+  }));
+}
 
-
-const busca = async (url, opt = {}, ms = 14000) => {
-  const c = new AbortController();
-  const t = setTimeout(() => c.abort(), ms);
-  try { return await fetch(url, { ...opt, signal: c.signal }); } finally { clearTimeout(t); }
+/* ---- consultas pagas ---- */
+const doc = (p) => (p.doc.length === 14 ? { cnpj: p.doc } : { cpf: p.doc });
+const SERVICOS = {
+  car_dados: { rr: (p) => `/car/consulta/${p.car}/dados?allow_incomplete_data=true`, usa: 'car' },
+  car_demonstrativo: { is: 'car/demonstrativo', usa: 'car', par: (p) => ({ car: p.car }) },
+  cartorio_mapa: { is: 'onr/mapa-registro-imoveis', usa: 'car', par: (p) => ({ camada: 'CAR', car: p.car }) },
+  ibama_embargos: { is: 'ibama/certidao-embargos', usa: 'doc', par: doc },
+  ibama_debitos: { is: 'ibama/certidao-debitos', usa: 'doc', par: doc },
+  divida_uniao: { is: 'receita-federal/pgfn/devedores', usa: 'doc', par: doc },
+  divida_estado: { is: 'pge/ce/divida-ativa', usa: 'doc', par: (p) => (p.doc.length === 14 ? { cnpj_base: p.doc.slice(0, 8) } : { cpf: p.doc }) },
+  debitos_estado: { is: 'sefaz/ce/certidao-debitos', usa: 'doc', par: doc },
+  trabalhista: { is: 'tribunal/tst/cndt', usa: 'doc', par: doc },
+  justica_federal: { is: 'tribunal/trf/cert-unificada', usa: 'doc', par: (p) => ({ tipo: '1', ...doc(p) }) },
+  mpf: { is: 'mpf/certidao-negativa', usa: 'doc', par: doc },
+  spu: { is: 'sefaz/spu/dados-imoveis', usa: 'doc', par: doc },
 };
+const h = (s) => createHash('sha256').update(String(s)).digest();
+const senhaOk = (s) => { const k = process.env.RAIOX_SENHA || ''; return k.length >= 12 && typeof s === 'string' && timingSafeEqual(h(s), h(k)); };
 
-const BB = '-40.42,-2.83,-40.40,-2.81';
-const TESTES = {
-  sicar: `https://geoserver.car.gov.br/geoserver/sicar/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=sicar:sicar_imoveis_ce&maxFeatures=1&outputFormat=application/json&bbox=${BB}`,
-  spu: 'https://geoportal-spunet.gestao.gov.br/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=spunet:vw_app_trecho_terreno_marinha_a&maxFeatures=1&outputFormat=application/json',
-  inde: 'https://geoservicos.inde.gov.br/geoserver/SPU/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=SPU:vw_lpp_trecho_lpm_l_12112026&maxFeatures=1&outputFormat=application/json&propertyName=uf',
-  pamgia: 'https://pamgia.ibama.gov.br/server/rest/services/01_Publicacoes_Bases/adm_embargos_ibama_a/MapServer?f=json',
-  pedea: 'https://pedea.sema.ce.gov.br/portal/',
-  incra: 'https://acervofundiario.incra.gov.br/i3geo/ogc.php?tema=certificada_sigef_particular_ce&service=WFS&version=1.0.0&request=GetFeature&typeName=certificada_sigef_particular_ce&maxFeatures=1',
-  incra_zip: 'https://certificacao.incra.gov.br/csv_shp/export_shp.py',
-  funai: 'https://geoserver.funai.gov.br/geoserver/Funai/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=Funai:tis_poligonais_portarias&maxFeatures=1&outputFormat=application/json',
-};
-
-const cert = (host) => new Promise((ok) => {
-  const c = tls.connect({ host, port: 443, servername: host, rejectUnauthorized: false, timeout: 8000 }, () => {
-    const p = c.getPeerCertificate(true); const l = []; let x = p; const v = new Set();
-    while (x && x.subject && !v.has(x.fingerprint)) { v.add(x.fingerprint); l.push([x.subject.CN, x.issuer?.CN, x.infoAccess?.['CA Issuers - URI']]); x = x.issuerCertificate; }
-    const e = c.authorizationError; c.end(); ok({ e: String(e), l });
-  });
-  c.on('error', (e) => ok({ e: e.code || String(e) })); c.on('timeout', () => { c.destroy(); ok({ e: 'timeout' }); });
-});
+async function paga(corpo) {
+  const s = Object.hasOwn(SERVICOS, corpo.servico) ? SERVICOS[corpo.servico] : null;
+  if (!s) return [400, { erro: 'servico' }];
+  const p = { car: String(corpo.car || '').toUpperCase(), doc: String(corpo.doc || '').replace(/\D/g, '') };
+  if (s.usa === 'car' && !/^CE-\d{7}-[0-9A-F]{32}$/.test(p.car)) return [400, { erro: 'car' }];
+  if (s.usa === 'doc' && ![11, 14].includes(p.doc.length)) return [400, { erro: 'doc' }];
+  if (s.rr) {
+    if (!process.env.REGISTRO_RURAL_KEY) return [200, { erro: 'sem_chave' }];
+    const r = await busca(`https://api-gateway-v2.registrorural.com.br${s.rr(p)}`, { headers: { 'X-API-Key': process.env.REGISTRO_RURAL_KEY } }, 50000);
+    const d = await r.json().catch(() => null);
+    return [200, r.ok && d ? { ok: true, dados: d.data ?? d } : { erro: 'fonte', msg: String(d?.message || d?.error || r.status).slice(0, 200) }];
+  }
+  if (!process.env.INFOSIMPLES_TOKEN) return [200, { erro: 'sem_chave' }];
+  const r = await busca(`https://api.infosimples.com/api/v2/consultas/${s.is}`, { method: 'POST', body: new URLSearchParams({ ...s.par(p), token: process.env.INFOSIMPLES_TOKEN, timeout: '45' }) }, 52000);
+  const d = await r.json().catch(() => null);
+  if (!d) return [200, { erro: 'fonte', msg: `HTTP ${r.status}` }];
+  if (d.code === 200) return [200, { ok: true, dados: d.data?.[0] ?? null, pdf: (d.site_receipts || [])[0] || null, preco: d.header?.price || null }];
+  if (d.code === 612) return [200, { ok: true, vazio: true, preco: d.header?.price || null }];
+  return [200, { erro: 'fonte', msg: String((d.errors || [])[0] || d.code_message || d.code).slice(0, 220) }];
+}
 
 export default async function handler(req, res) {
+  if (req.method === 'GET' && req.query.a === 'vivo') {
+    const b = String(req.query.bbox || '').split(',').map(Number);
+    if (b.length !== 4 || b.some((x) => !isFinite(x)) || b[0] >= b[2] || b[1] >= b[3] || b[2] - b[0] > 0.12 || b[3] - b[1] > 0.12 || b[0] < REGIAO[0] || b[1] < REGIAO[1] || b[2] > REGIAO[2] || b[3] > REGIAO[3]) return res.status(400).json({ erro: 'area' });
+    const [car, emb] = await Promise.allSettled([carAoVivo(b), embargosAoVivo(b)]);
+    res.setHeader('Cache-Control', car.status === 'fulfilled' && emb.status === 'fulfilled' ? 'public, s-maxage=3600' : 'no-store');
+    return res.status(200).json({ car: car.status === 'fulfilled' ? car.value : null, emb: emb.status === 'fulfilled' ? emb.value : null });
+  }
   res.setHeader('Cache-Control', 'no-store');
-  if (req.query.a === 'fontes') {
-    const r = await Promise.all(Object.entries(TESTES).map(async ([k, url]) => {
-      const t = Date.now();
-      try { const x = await busca(url, {}, 12000); const b = await x.text(); return [k, { http: x.status, ms: Date.now() - t, inicio: b.slice(0, 120) }]; }
-      catch (e) { return [k, { erro: e.cause?.code || String(e).slice(0, 90), ms: Date.now() - t, tls: await cert(new URL(url).host) }]; }
-    }));
-    return res.status(200).json({ regiao: process.env.VERCEL_REGION, ...Object.fromEntries(r) });
+  if (req.method === 'POST') {
+    const c = req.body && typeof req.body === 'object' ? req.body : {};
+    if (!process.env.RAIOX_SENHA) return res.status(200).json({ erro: 'sem_senha' });
+    if (!senhaOk(c.senha)) { await new Promise((r) => setTimeout(r, 1500)); return res.status(401).json({ erro: 'senha' }); }
+    try { const [st, d] = await paga(c); return res.status(st).json(d); }
+    catch { return res.status(200).json({ erro: 'fonte', msg: 'A fonte demorou demais para responder.' }); }
   }
   return res.status(400).json({ erro: 'acao' });
 }

@@ -7,7 +7,7 @@
     },
     "api/raiox.js": {
       "regions": ["gru1"],
-      "maxDuration": 30
+      "maxDuration": 60
     },
     "api/blog-og.js": {
       "includeFiles": "node_modules/@img/**"
