@@ -21,7 +21,7 @@ def ok(c,m):
 
 # ---------- 1. servidor ----------
 sv=sobe()
-ok(api('saude')[1]=={'cofre':True,'lista':True,'email':True},'cofre grava, lê e lista')
+ok(api('saude')[1]=={'cofre':True,'lista':True,'trava':True,'primeira':True,'email':True},'cofre grava, lê, lista e recusa arquivo repetido')
 C=dict(nome='Maria da Silva',email='maria@exemplo.com',rede='@maria.silva',perfil='comprador',aceite=True)
 ok(api('cadastro',**{**C,'nome':'M'})[1].get('erro')=='nome','nome curto')
 ok(api('cadastro',**{**C,'rede':'https://golpe.com/x'})[1].get('erro')=='rede','rede de outro site recusada')

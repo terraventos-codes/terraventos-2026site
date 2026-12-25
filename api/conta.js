@@ -92,7 +92,8 @@ export default async function handler(req, res) {
     if (c.a === 'saude') {   // confere se o cofre grava, lê e lista, sem tocar em conta nenhuma
       let d = await le('saude.json');
       if (!d) { await grava('saude.json', { criado: agora() }); d = await le('saude.json'); }
-      return sai({ cofre: !!d, lista: (await lista('')).includes('saude.json'), email: !!process.env.BREVO_API_KEY });
+      const t1 = await vaga('saude-trava.json'), t2 = await vaga('saude-trava.json');   // a trava das tentativas depende de o Storage recusar o segundo arquivo com o mesmo nome
+      return sai({ cofre: !!d, lista: (await lista('')).includes('saude.json'), trava: !t2, primeira: t1, email: !!process.env.BREVO_API_KEY });
     }
     const mail = String(c.email || '').trim().toLowerCase().slice(0, 120);
 
