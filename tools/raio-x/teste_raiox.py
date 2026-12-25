@@ -17,7 +17,9 @@ def api(r):
     q=r.request
     if q.method=='GET':
         return r.fulfill(json={'car':[{'type':'Feature','geometry':{'type':'Polygon','coordinates':[[[-40.42,-2.83],[-40.39,-2.83],[-40.39,-2.80],[-40.42,-2.80],[-40.42,-2.83]]]},'properties':{'c':CAR,'s':'AT','a':50,'t':'IRU','k':''}}],'emb':[]})
-    b=json.loads(q.post_data);calls.append(b['servico'])
+    b=json.loads(q.post_data)
+    if b.get('a')=='interno':return r.fulfill(json={'erro':'sem_lista'})   # a lista interna não entra neste teste
+    calls.append(b['servico'])
     d={'rr_saldo':{'ok':True,'dados':{'balance':100}},'car_dados':{'ok':True,'dados':{'cadastrante':{'nome':'X'},'dados_basicos':{'nome_imovel':'Sítio Teste','area':50},'titulares':[{'nome':'Fulano <b>','cpfCnpj':'***.111'}],'matriculas':[{'numero':'123','livro':'2','area':50,'cod_imovel_incra':'950.123.456.789-0','municipioCartorio':{'nome':'Cruz'},'proprietarios':[{'nome':'Beltrano','cpf_cnpj':'222'}]}]}}}.get(b['servico'],{'ok':True,'vazio':True})
     r.fulfill(json=d)
 def kml(lon,lat,m=30):
