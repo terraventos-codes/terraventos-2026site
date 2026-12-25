@@ -4,7 +4,7 @@ Bernardo e Leo editam este repositório ao mesmo tempo, cada um com o seu Claude
 
 **Este repositório é público.** Nunca grave aqui chaves, senhas, CPFs, contratos, preços de negociação ou nomes de clientes.
 
-A única exceção são os dados internos do mapa (terrenos em análise e anúncios ocultos): eles entram só cifrados, em `public/app/dados/privado.bin`, gerado pelo `tools/raio-x/7_mapa.py`. A senha da equipe nunca vai para arquivo nenhum, nem para teste: passe por variável de ambiente (`RAIOX_PORTA`). O `terrenos.json` em claro fica no Drive.
+Os dados internos do mapa (terrenos em análise e anúncios ocultos) **não entram no repositório, nem cifrados**: o `tools/raio-x/7_mapa.py` grava a lista cifrada numa pasta de fora (`RAIOX_SAIDA`) e ela vai para as variáveis `RAIOX_INTERNO` e `RAIOX_INTERNO_V` do projeto no Vercel. O `public/app/dados/privado.bin` é vazio e só confere a senha. A senha da equipe nunca vai para arquivo nenhum, nem para teste: passe por variável de ambiente (`RAIOX_PORTA`). O `terrenos.json` em claro fica no Drive.
 
 ## Antes de editar
 1. `git pull --rebase origin main`

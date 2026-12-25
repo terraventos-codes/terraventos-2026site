@@ -46,7 +46,7 @@ function info(p,volta){mostraSel(`<p class="sel-g ct-i">Informativo</p><h3>${esc
 const F={g:{v:true,a:true,i:true},q:''};
 const praias=[...new Set(IT.map(x=>x.praia).filter(Boolean))].sort((a,b)=>IT.filter(x=>x.praia===b).length-IT.filter(x=>x.praia===a).length);
 $('#fPraia').insertAdjacentHTML('beforeend',praias.map(p=>`<option>${esc(p)}</option>`).join(''));
-if(priv.pendente){const b=$('#tipos button[data-g=a]');b.querySelector('span').textContent='lista interna ainda não publicada';b.disabled=true}
+if(priv.pendente){const b=$('#tipos button[data-g=a]');b.querySelector('span').textContent=priv.falha?'lista interna fora do ar agora':'lista interna ainda não publicada';b.disabled=true}
 $('#nV').textContent=IT.filter(x=>x.g==='v').length;$('#nA').textContent=IT.filter(x=>x.g==='a').length;$('#nI').textContent=atencao.features.length+comMat.length;
 function passa(x){if(!F.g[x.g])return false;const pr=$('#fPraia').value,tp=$('#fTipo').value,dc=$('#fDoc').value,pm=+$('#fPreco').value,am=+$('#fArea').value;
   if(pr&&x.praia!==pr)return false;if(tp&&x.tipo!==tp)return false;

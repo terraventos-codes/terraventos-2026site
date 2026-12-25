@@ -13,7 +13,7 @@ HTML, CSS e JavaScript puros, com Leaflet. Não tem build: editar em `public/app
 | Arquivo | O que faz |
 |---|---|
 | `public/app/index.html`, `app.css`, `home.css` | Home: mapa, busca, filtros, envio de arquivo e fontes |
-| `public/app/porta.js` | Porta de entrada: transforma a senha na chave que abre `dados/privado.bin` |
+| `public/app/porta.js` | Porta de entrada: a senha vira a chave que abre `dados/privado.bin`; depois pede a lista interna ao servidor |
 | `public/app/home.js` | Pinos (à venda, em análise, informativo), cartões, filtros, busca e lista de fontes |
 | `public/app/app.js` | Camadas, análise e resultado |
 | `public/app/leitor.js` | Lê KML, PDF, Word e foto no aparelho da pessoa |
@@ -22,7 +22,7 @@ HTML, CSS e JavaScript puros, com Leaflet. Não tem build: editar em `public/app
 | `public/app/dados/leis/*.json` | Texto das leis por página e imóveis da União (`spu-*.json`) |
 | `public/app/leis/*.pdf` | PDFs para baixar |
 | `public/app/dados/venda.json` | Anúncios visíveis no site (público) |
-| `public/app/dados/privado.bin` | Terrenos em análise e anúncios ocultos, cifrados. Só abre com a senha |
+| `public/app/dados/privado.bin` | Vazio. Só serve para conferir a senha. A lista interna não fica no repositório |
 | `public/app/dados/atencao.json` | Áreas com disputa de matrícula ou posse, com fontes |
 | `public/app/dados/fontes.json` | Lista "De onde vêm os dados" da home |
 | `api/raiox.js` | CAR e embargos ao vivo, e consultas pagas com senha |
@@ -49,8 +49,8 @@ O que vem depois do `#` não vai para o servidor. Serve para o atalho do iPhone,
 Não ponha nome de pessoa nem CPF em `n`. Arquivo grande no link pode não abrir no iPhone: para PDF pesado, use o botão de envio.
 
 ## Senha e dados internos
-- **Situação em 24/12/2026: a lista interna não está no ar.** O `privado.bin` publicado saiu com `RAIOX_SO_PORTA=1`, vazio, e só confere a senha. Os terrenos em análise e os anúncios ocultos ficam fora do site até o Bernardo decidir onde guardá-los (ver o diário).
-- A porta é feita no navegador. Ela protege de verdade só o `privado.bin`, que é cifrado (AES-256-GCM, chave derivada da senha com PBKDF2). Camadas, leis e anúncios públicos continuam acessíveis por link direto.
+- **Lista interna (terrenos em análise e anúncios ocultos): fica no servidor, fora do repositório.** O `7_mapa.py` grava `interno.b64` (lista compactada e cifrada) e `interno.v` (conferidor da senha) na pasta `RAIOX_SAIDA`. Os dois vão para as variáveis `RAIOX_INTERNO` e `RAIOX_INTERNO_V` do projeto `terraventos-2026site` no Vercel (Production), e é preciso publicar de novo para valerem. Depois que a senha abre a porta, o app manda ao `/api/raiox` uma prova tirada da chave; o servidor confere e devolve a lista cifrada, que o navegador abre. Sem as variáveis, o app abre normalmente e avisa "lista interna ainda não publicada". Para atualizar a lista: editar o `terrenos.json` do Drive, rodar o `7_mapa.py` e trocar o valor de `RAIOX_INTERNO`.
+- A porta é feita no navegador, e a senha pode ser testada por quem baixar o `privado.bin`: escolha senha longa. Camadas, leis e anúncios públicos continuam acessíveis por link direto.
 - O repositório é público e o histórico não se apaga: nunca grave a senha, nem `terrenos.json` em claro. Não ponha nome de vendedor, CPF ou contrato nem dentro do arquivo cifrado.
 - Para trocar a senha: apague `dados/porta.json`, rode o `7_mapa.py` com a senha nova e publique. Quem já entrou precisa entrar de novo.
 - Para incluir ou corrigir um terreno em análise: edite `terrenos.json` (baixado do Drive), rode o `7_mapa.py` e devolva o arquivo ao Drive.
@@ -81,7 +81,7 @@ Variáveis de ambiente no Vercel (Production), nunca no código: `RAIOX_SENHA` (
 ```
 pip install playwright && playwright install chromium
 export RAIOX_PORTA='a senha da equipe'     # só no terminal, nunca em arquivo
-python3 tools/raio-x/teste_home.py        # 24 cenários de uso no celular e no computador (precisa do privado.bin completo)
+RAIOX_SAIDA=/pasta/de/fora python3 tools/raio-x/teste_home.py   # 24 cenários de uso; o teste faz o papel do servidor com o interno.b64 dessa pasta
 python3 tools/raio-x/teste_raiox.py       # 13 pontos do litoral
 python3 tools/raio-x/teste_consulta.py    # três municípios e a busca
 ```
@@ -100,7 +100,7 @@ python3 tools/raio-x/6_leis_e_spu.py         # busca nas leis, SPU e junção de
 python3 tools/raio-x/8_prea_zonas.py         # zonas do Preá (Lei 761/2022) dentro do mz_cruz.json
 python3 tools/raio-x/9_docs_e_fontes.py      # orla, portarias e apresentações na busca; fontes.json
 npx -y tsx tools/raio-x/7_imoveis.mts > /tmp/imoveis.json      # lê os anúncios do site
-RAIOX_PORTA='senha' RAIOX_PRIVADO=/pasta/com/terrenos.json python3 tools/raio-x/7_mapa.py   # venda.json, atencao.json e privado.bin
+RAIOX_PORTA='senha' RAIOX_PRIVADO=/pasta/com/terrenos.json RAIOX_SAIDA=/pasta/de/fora python3 tools/raio-x/7_mapa.py   # venda.json, atencao.json e a lista interna cifrada (fora do repositório)
 ```
 O 8 e o 9 vêm depois do 6, porque o 2 e o 6 recriam os arquivos que eles completam.
 O `5_ocr_tabelas.py` só é preciso quando entra lei escaneada com tabela deitada. Projeção de trabalho: EPSG:31984. No app: EPSG:4326.

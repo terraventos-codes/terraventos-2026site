@@ -4,6 +4,8 @@
 //   RAIOX_SENHA        senha que a equipe digita no app (12 caracteres ou mais)
 //   INFOSIMPLES_TOKEN  infosimples.com
 //   REGISTRO_RURAL_KEY registrorural.com.br
+//   RAIOX_INTERNO      lista interna do mapa (terrenos em análise e anúncios ocultos), cifrada; sai do tools/raio-x/7_mapa.py
+//   RAIOX_INTERNO_V    conferidor da senha da porta, do mesmo script
 // Nunca escreva as chaves neste arquivo.
 import { createHash, timingSafeEqual } from 'node:crypto';
 
@@ -128,6 +130,12 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'POST') {
     const c = req.body && typeof req.body === 'object' ? req.body : {};
+    if (c.a === 'interno') {   // lista interna do mapa: só sai para quem abriu a porta com a senha da equipe
+      const v = process.env.RAIOX_INTERNO_V || '', d = process.env.RAIOX_INTERNO || '';
+      if (!/^[0-9a-f]{64}$/.test(v) || !d) return res.status(200).json({ erro: 'sem_lista' });
+      if (typeof c.p !== 'string' || c.p.length !== 64 || !timingSafeEqual(h(c.p), Buffer.from(v, 'hex'))) { await new Promise((r) => setTimeout(r, 1500)); return res.status(401).json({ erro: 'senha' }); }
+      return res.status(200).json({ b: d });
+    }
     if (!process.env.RAIOX_SENHA) return res.status(200).json({ erro: 'sem_senha' });
     if (!senhaOk(c.senha)) { await new Promise((r) => setTimeout(r, 1500)); return res.status(401).json({ erro: 'senha' }); }
     try { const [st, d] = await paga(c); return res.status(st).json(d); }

@@ -9,11 +9,16 @@ Saída
   public/app/dados/venda.json    anúncios visíveis no site (público)
   public/app/dados/atencao.json  áreas com disputa de matrícula ou posse (público, fontes oficiais e imprensa)
   public/app/dados/porta.json    sal e número de voltas da senha (público, não é segredo)
-  public/app/dados/privado.bin   terrenos em análise + anúncios ocultos, cifrado com AES-256-GCM
+  public/app/dados/privado.bin   vazio: só serve para o app conferir a senha (público)
+  $RAIOX_SAIDA/interno.b64       terrenos em análise + anúncios ocultos, compactado e cifrado com AES-256-GCM
+  $RAIOX_SAIDA/interno.v         conferidor que o servidor usa para saber se a senha está certa
 
-Sem RAIOX_PORTA, só os arquivos públicos são refeitos. Com RAIOX_SO_PORTA=1, o privado.bin sai vazio (só confere a senha).   pip install cryptography shapely
+A lista interna NUNCA entra no repositório. O interno.b64 e o interno.v vão para as variáveis RAIOX_INTERNO e
+RAIOX_INTERNO_V do projeto no Vercel (Production); o app pede a lista a /api/raiox depois que a senha abre a porta.
+RAIOX_SAIDA tem de ser uma pasta fora do repositório. Sem RAIOX_PORTA, só os arquivos públicos são refeitos.
+pip install cryptography shapely
 """
-import base64, json, math, os, re, sys, unicodedata
+import base64, gzip, hashlib, json, math, os, re, sys, unicodedata
 from shapely.geometry import shape, mapping, Point
 from shapely.ops import unary_union
 
@@ -138,9 +143,18 @@ porta = json.load(open(pj)) if os.path.exists(pj) else {'sal': base64.b64encode(
 grava('porta.json', porta)
 chave = PBKDF2HMAC(hashes.SHA256(), 32, base64.b64decode(porta['sal']), porta['voltas']).derive(senha.encode())
 terr = json.load(open(os.path.join(pasta, 'terrenos.json'), encoding='utf8'))
-pend = bool(os.environ.get('RAIOX_SO_PORTA'))   # publica só a porta: a lista interna fica fora até decidirem onde guardá-la
-if pend: terr, ocu = {'terrenos': []}, []
-claro = json.dumps({'atualizado': terr.get('atualizado', HOJE), 'terrenos': terr['terrenos'], 'ocultos': ocu, 'pendente': pend}, ensure_ascii=False, separators=(',', ':')).encode()
-iv = os.urandom(12)
-open(os.path.join(DADOS, 'privado.bin'), 'wb').write(b'TV1' + iv + AESGCM(chave).encrypt(iv, claro, b'raio-x'))
-print('privado.bin:', len(terr['terrenos']), 'terrenos em análise +', len(ocu), 'anúncios ocultos,', len(claro), 'bytes em claro')
+mini = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).encode()
+cifra = lambda marca, claro: (lambda iv: marca + iv + AESGCM(chave).encrypt(iv, claro, b'raio-x'))(os.urandom(12))
+pb = os.path.join(DADOS, 'privado.bin')
+try: b = open(pb, 'rb').read(); AESGCM(chave).decrypt(b[3:15], b[15:], b'raio-x')   # a porta pública já abre com esta senha: não mexe
+except Exception: open(pb, 'wb').write(cifra(b'TV1', mini({'atualizado': HOJE, 'terrenos': [], 'ocultos': [], 'pendente': True})))
+saida = os.environ.get('RAIOX_SAIDA')
+if not saida: sys.exit('Sem RAIOX_SAIDA: a lista interna não foi gerada.')
+if os.path.realpath(saida).startswith(os.path.realpath(os.path.join(AQUI, '..', '..')) + os.sep): sys.exit('RAIOX_SAIDA tem de ficar fora do repositório.')
+claro = mini({'atualizado': terr.get('atualizado', HOJE), 'terrenos': terr['terrenos'], 'ocultos': ocu})
+b64 = base64.b64encode(cifra(b'TV2', gzip.compress(claro, 9))).decode()
+prova = hashlib.sha256(chave + b'raio-x-porta').hexdigest()   # o que o app manda ao servidor; o servidor só guarda o resumo disto
+os.makedirs(saida, exist_ok=True)
+open(os.path.join(saida, 'interno.b64'), 'w').write(b64)
+open(os.path.join(saida, 'interno.v'), 'w').write(hashlib.sha256(prova.encode()).hexdigest())
+print('lista interna:', len(terr['terrenos']), 'terrenos em análise +', len(ocu), 'anúncios ocultos,', len(claro), 'bytes em claro,', len(b64), 'na variável RAIOX_INTERNO')

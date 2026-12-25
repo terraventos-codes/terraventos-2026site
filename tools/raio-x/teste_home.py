@@ -13,8 +13,14 @@ anel=[(-40.40640,-2.81945),(-40.40585,-2.81945),(-40.40585,-2.81990),(-40.40640,
 kml='<?xml version="1.0"?><kml xmlns="http://www.opengis.net/kml/2.2"><Placemark><name>Lote teste</name><Polygon><outerBoundaryIs><LinearRing><coordinates>'+' '.join(f'{x},{y},0' for x,y in anel+anel[:1])+'</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></kml>'
 z=io.BytesIO();zipfile.ZipFile(z,'w').writestr('doc.kml',kml);open('/tmp/t.kmz','wb').write(z.getvalue());open('/tmp/t.kml','w').write(kml)
 er=[];falhas=[];n=[0]
+SAI=os.environ.get('RAIOX_SAIDA')   # pasta com interno.b64 e interno.v (fora do repositório): o teste faz o papel do servidor
 def mapa_api(r):
     u=r.request.url
+    if r.request.method=='POST':
+        import hashlib;c=r.request.post_data_json or {}
+        if c.get('a')!='interno' or not SAI:return r.fulfill(json={'erro':'sem_lista'})
+        ok=hashlib.sha256(str(c.get('p')).encode()).hexdigest()==open(SAI+'/interno.v').read().strip()
+        return r.fulfill(status=200 if ok else 401,json={'b':open(SAI+'/interno.b64').read()} if ok else {'erro':'senha'})
     if 'a=mapa' in u:r.fulfill(json={'lat':-2.8196,'lon':-40.4061,'nome':'Pino'} if 'goo.gl%2Fbom' in u or 'goo.gl/bom' in u else {'erro':'sem_coordenada'})
     else:r.fulfill(json={'car':[],'emb':[]})
 with sync_playwright() as p:
