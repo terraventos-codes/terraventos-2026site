@@ -12,7 +12,7 @@
   {"id": "dnit-camadas", "n": "DNIT: camadas de rodovias", "u": "https://geoservicos.inde.gov.br/geoserver/DNIT/ows?service=WFS&version=2.0.0&request=GetCapabilities"},
   {"id": "aneel-siga", "n": "ANEEL: cadastro de usinas (parques eólicos)", "u": "https://dadosabertos.aneel.gov.br/api/3/action/package_show?id=siga-sistema-de-informacoes-de-geracao-da-aneel"},
   {"id": "ibama-embargos", "n": "Ibama: serviços de embargos", "u": "https://pamgia.ibama.gov.br/server/rest/services?f=json"},
-  {"id": "cnuc", "n": "Cadastro Nacional de Unidades de Conservação", "u": "https://cnuc.mma.gov.br/"},
+  {"id": "cnuc", "n": "Unidades de conservação: arquivos do cadastro nacional (CNUC)", "u": "https://dados.mma.gov.br/dataset/unidadesdeconservacao"},
   {"id": "zeec-sema", "n": "ZEEC do Ceará (pasta da Sema no Drive)", "u": "https://drive.google.com/drive/folders/1qcQ1_eJ0DYaKsUL5wO0rBq6Mdz-5MFjI", "manual": true},
   {"id": "barroquinha-plano", "n": "Plano diretor novo de Barroquinha (pasta oficial no Drive)", "u": "https://drive.google.com/drive/folders/1Vx5eLYpxifvbroDxW_PvZ4HoVj-5xcjn", "manual": true}
 ]

@@ -22,7 +22,7 @@ async function leFonte(it) {
   if (!r.ok) throw Error('resposta ' + r.status);
   const tipo = r.headers.get('content-type') || '', tam = +(r.headers.get('content-length') || 0);
   if (!/html|xml|json|text/.test(tipo) || tam > 12e6) { r.body && r.body.cancel().catch(() => {}); return { sig: sha([tam, r.headers.get('etag'), r.headers.get('last-modified')].join('|')), linhas: null }; }
-  const linhas = linhasDe(await r.text());
+  const corpo = await r.text(), linhas = /json/.test(tipo) ? [...new Set(corpo.split(/[{}\[\],]+/).map((x) => x.trim().slice(0, 300)).filter((x) => x.length > 5))].slice(0, 5000) : linhasDe(corpo);   // JSON: um campo por linha
   if (linhas.length < 3) throw Error('página vazia');
   return { sig: sha(linhas.join('\n')), linhas };
 }
