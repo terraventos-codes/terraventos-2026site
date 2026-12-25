@@ -29,7 +29,7 @@ with sync_playwright() as p:
         c=b.new_context(viewport={'width':w,'height':h},has_touch=toque,is_mobile=toque,permissions=['clipboard-read','clipboard-write']);pg=c.new_page();pg.on('pageerror',lambda e:er.append(str(e)))
         pg.on('response',lambda r:r.status>399 and '127.0.0.1' in r.url and er.append(f'{r.status} {r.url}'))
         pg.route('**/api/raiox**',mapa_api);pg.route('**nominatim**',lambda r:r.fulfill(json=[{'lat':'-2.8133','lon':'-40.3789','display_name':'Praia do Preá, Cruz, Ceará'}]))
-        pg.goto(U);pg.wait_for_selector('#senha');pg.fill('#senha',S);pg.press('#senha','Enter');pg.click('#termo .te-ok');pg.wait_for_selector('#lista li',state='attached',timeout=30000);pg.wait_for_timeout(1200);return pg
+        pg.goto(U);pg.wait_for_selector('#senha');pg.fill('#email','teste@terraventos.com');pg.fill('#senha',S);pg.press('#senha','Enter');pg.click('#termo .te-ok');pg.wait_for_selector('#lista li',state='attached',timeout=30000);pg.wait_for_timeout(1200);return pg
     def cena(quem,onde,o_que,f,pg):
         n[0]+=1
         try:

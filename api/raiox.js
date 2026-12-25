@@ -6,6 +6,7 @@
 //   REGISTRO_RURAL_KEY registrorural.com.br
 //   RAIOX_INTERNO      lista interna do mapa (terrenos em análise e anúncios ocultos), cifrada; sai do tools/raio-x/7_mapa.py
 //   RAIOX_INTERNO_V    conferidor da senha da porta, do mesmo script
+//   VITE_SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY  já usadas pelo blog; aqui gravam o registro de visitas (tabela raiox_visitas)
 // Nunca escreva as chaves neste arquivo.
 import { createHash, timingSafeEqual } from 'node:crypto';
 
@@ -130,6 +131,20 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'POST') {
     const c = req.body && typeof req.body === 'object' ? req.body : {};
+    if (c.a === 'visita') {   // registro de visitas do app: e-mail, página, evento e tipo de aparelho, na tabela raiox_visitas do Supabase
+      const v = process.env.RAIOX_INTERNO_V || '', tem = /^[0-9a-f]{64}$/.test(v), email = String(c.email || '').trim().toLowerCase().slice(0, 120);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return res.status(400).json({ erro: 'email' });
+      const conf = tem && typeof c.p === 'string' && c.p.length === 64 && timingSafeEqual(h(c.p), Buffer.from(v, 'hex'));
+      if (tem && !conf) return res.status(401).json({ erro: 'senha' });   // com o conferidor no ar, só registra quem abriu a porta
+      const ua = String(req.headers['user-agent'] || ''), ap = /iPhone|iPad/.test(ua) ? 'iPhone ou iPad' : /Android/.test(ua) ? 'Android' : /Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : 'outro';
+      const U = process.env.VITE_SUPABASE_URL, K = process.env.SUPABASE_SERVICE_ROLE_KEY;
+      if (!U || !K) return res.status(200).json({ ok: false, erro: 'sem_banco' });
+      try {
+        const r = await busca(`${U}/rest/v1/raiox_visitas`, { method: 'POST', headers: { apikey: K, Authorization: `Bearer ${K}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+          body: JSON.stringify({ email, pagina: String(c.pg || '').slice(0, 80), evento: String(c.ev || 'visita').slice(0, 40), aparelho: ap, conferido: conf }) }, 8000);
+        return res.status(200).json(r.ok ? { ok: true } : { ok: false, erro: 'sem_tabela' });
+      } catch { return res.status(200).json({ ok: false, erro: 'fonte' }); }
+    }
     if (c.a === 'interno') {   // lista interna do mapa: só sai para quem abriu a porta com a senha da equipe
       const v = process.env.RAIOX_INTERNO_V || '', d = process.env.RAIOX_INTERNO || '';
       if (!/^[0-9a-f]{64}$/.test(v) || !d) return res.status(200).json({ erro: 'sem_lista' });

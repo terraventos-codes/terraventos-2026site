@@ -375,3 +375,37 @@ main{display:flex;flex-direction:column}
 #termo .te-nao{border:0;background:none;color:var(--ink);font-weight:600;font-size:15px;padding:12px;text-decoration:underline;text-underline-offset:3px}
 #termo .te-p{margin:6px 0 0;font-size:13px;color:var(--mut);text-align:center}
 #termo button:focus-visible,#termo a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* tela de entrada: capa com a ilustração e a frase da marca de um lado, formulário claro do outro */
+.trancado .porta{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(360px,.8fr);place-items:stretch;padding:0;background:var(--sand);background-image:none;overflow:auto}
+.porta-capa{display:flex;flex-direction:column;min-height:100%;background:var(--navy);overflow:hidden}
+.porta .porta-arte{order:2;flex:1 1 0;min-height:240px;width:100%;object-fit:cover;object-position:50% 100%;filter:none;margin:0;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 30%);mask-image:linear-gradient(to bottom,transparent,#000 30%)}
+.porta-msg{flex:none;padding:clamp(28px,5vw,64px) clamp(28px,5vw,64px) 8px;max-width:40rem}
+.porta .porta-logo{filter:brightness(0) invert(1);margin:0 0 clamp(20px,4vh,44px) -22px}
+.porta .porta-frase{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(30px,3.5vw,50px);line-height:1.08;color:#fff;margin:0 0 16px;text-wrap:balance}
+.porta .porta-sub{color:#d8e0e0;font-size:16px;line-height:1.55;margin:0;max-width:34rem}
+.porta form{width:auto;align-self:center;justify-self:center;max-width:400px;padding:36px 28px;color:var(--ink);box-sizing:content-box}
+.porta form h1{color:var(--navy);font-size:40px;margin:0 0 6px}
+.porta .porta-lead{color:var(--mut);margin:0 0 26px}
+.porta form label{color:var(--ink);margin-top:16px}
+.porta form input{background:#fff;color:var(--ink);border:1.5px solid #bfae90;border-radius:10px;transition:border-color .15s,box-shadow .15s}
+.porta form input:focus{outline:0;border-color:var(--navy);box-shadow:0 0 0 3px rgba(196,167,125,.55)}
+.porta form input[aria-invalid=true]{border-color:#b3402a}
+.porta .porta-dica{font-size:13px;color:var(--mut);margin:6px 0 0}
+.porta form button{margin-top:22px;background:var(--navy);color:#fff;border-radius:10px;padding:15px;font-size:17px;transition:background .15s}
+.porta form button:hover{background:#22394a}
+.porta form button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.porta form #portaErro{color:#a3351f}
+@media(max-width:860px){
+  .trancado .porta{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .porta-capa{min-height:min-content}
+  .porta-msg{padding:18px 20px 0}
+  .porta .porta-arte{flex:none;height:132px;min-height:0;object-position:50% 80%;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 22%);mask-image:linear-gradient(to bottom,transparent,#000 22%)}
+  .porta .porta-frase{font-size:27px;margin-bottom:6px}
+  .porta form{padding-top:20px}
+  .porta .porta-lead{margin-bottom:14px}
+  .porta .porta-logo{width:120px;margin-bottom:16px}
+  .porta .porta-sub{font-size:15px}
+  .porta form{align-self:start;justify-self:stretch;max-width:none;padding:26px 20px 40px}
+  .porta form h1{font-size:34px}
+}
+@media(max-width:560px){.porta .porta-sub{display:none}}

@@ -31,10 +31,20 @@
 <symbol id="i-camadas" viewBox="0 0 24 24"><path d="m12 4 8 4-8 4-8-4 8-4Zm-8 8 8 4 8-4M4 16l8 4 8-4"/></symbol>
 </defs></svg>
 <div class="porta" id="porta">
-  <form id="portaF">
-    <img src="/logo.avif" alt="Terra Ventos" width="174">
+  <div class="porta-capa">
+    <img class="porta-arte" src="/app/img/litoral.svg" alt="">
+    <div class="porta-msg">
+      <img class="porta-logo" src="/logo.avif" alt="Terra Ventos" width="150">
+      <p class="porta-frase">Encontramos os melhores imóveis do litoral oeste do Ceará e conferimos a documentação antes da compra.</p>
+      <p class="porta-sub">Documentação, zoneamento e área da União de cada terreno, de Bitupitá a Icaraizinho. Com o olhar de quem constrói: já reformamos e decoramos duas casas.</p>
+    </div>
+  </div>
+  <form id="portaF" novalidate>
     <h1>Raio-X do litoral</h1>
-    <p>Área da equipe. Digite a senha para entrar.</p>
+    <p class="porta-lead">Acesso da equipe e de convidados.</p>
+    <label for="email">Seu e-mail</label>
+    <input id="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" aria-describedby="emailDica" required>
+    <p class="porta-dica" id="emailDica">Fica registrado com a data de cada visita.</p>
     <label for="senha">Senha</label>
     <input id="senha" type="password" autocomplete="current-password" required>
     <button>Entrar</button>

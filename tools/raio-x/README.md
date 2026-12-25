@@ -51,6 +51,16 @@ Não ponha nome de pessoa nem CPF em `n`. Arquivo grande no link pode não abrir
 
 ## Senha e dados internos
 - **Lista interna (terrenos em análise e anúncios ocultos): fica no servidor, fora do repositório.** O `7_mapa.py` grava `interno.b64` (lista compactada e cifrada) e `interno.v` (conferidor da senha) na pasta `RAIOX_SAIDA`. Os dois vão para as variáveis `RAIOX_INTERNO` e `RAIOX_INTERNO_V` do projeto `terraventos-2026site` no Vercel (Production), e é preciso publicar de novo para valerem. Depois que a senha abre a porta, o app manda ao `/api/raiox` uma prova tirada da chave; o servidor confere e devolve a lista cifrada, que o navegador abre. Sem as variáveis, o app abre normalmente e avisa "lista interna ainda não publicada". Para atualizar a lista: editar o `terrenos.json` do Drive, rodar o `7_mapa.py` e trocar o valor de `RAIOX_INTERNO`.
+- **Registro de visitas.** A entrada pede e-mail. A cada entrada, visita e aceite do aviso, o app chama `/api/raiox` com `a:'visita'`, e o servidor grava e-mail, página, evento, tipo de aparelho e data na tabela `raiox_visitas` do Supabase (variáveis `VITE_SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`, as mesmas do blog). Com `RAIOX_INTERNO_V` no ar, só grava quem abriu a porta com a senha. A tabela precisa ser criada uma vez, no SQL Editor do Supabase:
+  ```sql
+  create table if not exists public.raiox_visitas (
+    id bigint generated always as identity primary key,
+    criado_em timestamptz not null default now(),
+    email text not null, pagina text, evento text, aparelho text, conferido boolean
+  );
+  alter table public.raiox_visitas enable row level security;  -- sem políticas: só o servidor lê e grava
+  ```
+  Para ver o registro: Supabase, Table Editor, `raiox_visitas`. O e-mail não é conferido (a pessoa pode digitar qualquer um).
 - A porta é feita no navegador, e a senha pode ser testada por quem baixar o `privado.bin`: escolha senha longa. Camadas, leis e anúncios públicos continuam acessíveis por link direto.
 - O repositório é público e o histórico não se apaga: nunca grave a senha, nem `terrenos.json` em claro. Não ponha nome de vendedor, CPF ou contrato nem dentro do arquivo cifrado.
 - Para trocar a senha: apague `dados/porta.json`, rode o `7_mapa.py` com a senha nova e publique. Quem já entrou precisa entrar de novo.

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 620" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Praia do litoral oeste do Ceará: dunas, coqueiros, jangada e kite ao entardecer">
+<!-- Ilustração original da Terra Ventos. Cores da marca: azul-marinho, areia e dourado. -->
+<defs>
+<linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15242f"/><stop offset=".6" stop-color="#24475a"/><stop offset="1" stop-color="#4b7c86"/></linearGradient>
+<linearGradient id="mar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34707a"/><stop offset="1" stop-color="#1d3f4b"/></linearGradient>
+<linearGradient id="duna" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5ead3"/><stop offset="1" stop-color="#e4d2ad"/></linearGradient>
+</defs>
+<rect width="800" height="620" fill="url(#ceu)"/>
+<circle cx="520" cy="330" r="58" fill="#edd3a1"/>
+<g fill="none" stroke="#f5f0e7" stroke-opacity=".3" stroke-width="1.5" stroke-linecap="round">
+<path d="M330 268c40-12 80-12 120 0s80 12 110 2"/><path d="M380 300c30-9 60-9 90 0"/>
+</g>
+<path d="M650 262c26-24 64-24 90 0-30-9-60-9-90 0z" fill="#c4a77d"/>
+<path d="M695 268L668 346" stroke="#f5f0e7" stroke-opacity=".45" stroke-width="1"/>
+<rect y="352" width="800" height="268" fill="url(#mar)"/>
+<g stroke="#edd3a1" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"><path d="M476 366h88M490 380h60M504 394h32"/></g>
+<g stroke="#f5f0e7" stroke-opacity=".28" stroke-width="1.5" fill="none" stroke-linecap="round"><path d="M40 382h90M196 374h60M330 396h80M684 402h70M90 412h50M250 420h44"/></g>
+<g stroke="#f5f0e7" stroke-linecap="round" fill="none"><path d="M655 360h26" stroke-width="2.5"/><path d="M668 358v-11" stroke-width="2.5"/></g>
+<circle cx="668" cy="343" r="3" fill="#f5f0e7"/>
+<g transform="translate(300 336)"><path d="M0 24h70l-9 9H9z" fill="#f5f0e7"/><path d="M33 24V-38c24 15 33 37 33 62z" fill="#f5f0e7"/><path d="M33 24V-38" stroke="#15242f" stroke-width="1.5"/></g>
+<path d="M0 478c120-72 240-82 360-42s220 32 440-30v214H0z" fill="#d6bf93"/>
+<path d="M0 546c100-52 210-62 330-26s250 46 470-14v114H0z" fill="url(#duna)"/>
+<path d="M44 566c90-30 180-34 270-10M470 574c70 12 150 8 230-14" fill="none" stroke="#c4a77d" stroke-width="2" stroke-linecap="round" opacity=".75"/>
+<g fill="none" stroke="#15242f" stroke-linecap="round">
+<path d="M150 524c-6-60 2-122 26-172" stroke-width="7"/>
+<g stroke-width="5"><path d="M176 352c-30-22-62-22-86-4"/><path d="M176 352c-12-36-40-54-70-54"/><path d="M176 352c8-36 36-56 68-56"/><path d="M176 352c30-18 62-14 84 8"/><path d="M176 352c20 6 38 24 44 48"/><path d="M176 352c-22 8-40 26-46 50"/></g>
+<path d="M238 544c0-50 10-98 34-138" stroke-width="6"/>
+<g stroke-width="4.5"><path d="M272 406c-26-18-54-16-74 0"/><path d="M272 406c-8-30-32-46-58-46"/><path d="M272 406c8-30 32-46 58-44"/><path d="M272 406c26-14 52-8 70 12"/><path d="M272 406c16 8 28 24 32 44"/></g>
+</g>
+</svg>
