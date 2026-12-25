@@ -63,6 +63,16 @@ st,r=api('adm_muda',t=ta,id=jid,o='apagar');ok(r.get('apagado')==jid and api('eu
 aid=[x['id'] for x in api('adm_lista',t=ta)[1]['usuarios'] if x['admin']][0]
 ok(api('adm_muda',t=ta,id=aid,o='apagar')[0]==403 and api('adm_muda',t=ta,id=aid,o='bloquear')[0]==403,'administrador não é apagado nem bloqueado')
 r=[api('cadastro',ip='9.9.9.9',**{**C,'email':f'x{i}@exemplo.com'})[0] for i in range(10)];ok(r.count(200)==8 and r.count(429)==2,'limite de 8 cadastros por dia no mesmo endereço')
+# pedido de laudo ao advogado recomendado
+L=dict(nome='Carla Mendes',email='carla@exemplo.com',fone='(85) 99999-0000 <x>',obs='Só tem posse. Dá para regularizar?',aceite=True,terreno=dict(nome='lote <b>',mun='Cruz',area=1250.4,tit='Atenção',lat=-2.8196,lon=-40.40605))
+ok(api('laudo',**{**L,'aceite':False})[1].get('erro')=='aceite' and api('laudo',**{**L,'nome':'C'})[1].get('erro')=='nome' and api('laudo',**{**L,'email':'x'})[1].get('erro')=='email_invalido','laudo: valida nome, e-mail e autorização')
+ok(api('laudo',**{**L,'terreno':{'lat':48.85,'lon':2.35}})[1].get('erro')=='terreno','laudo: terreno fora do Ceará é recusado')
+ok(api('laudo',ip='7.7.7.7',**L)[1]=={'ok':True,'avisado':True},'laudo: pedido aceito sem precisar de conta')
+pd=[v for k,v in get('/__cofre').items() if k.startswith('p/')];ml=[m for m in get('/__emails') if m['subject'].startswith('Pedido de laudo')]
+ok(len(pd)==1 and pd[0]['terreno']['area']==1250 and '<' not in pd[0]['fone']+pd[0]['terreno']['nome'] and pd[0]['mapa'].endswith('query=-2.8196,-40.40605'),'laudo: fica salvo no cofre, com os campos limpos')
+ok(len(ml)==1 and ml[0]['to'][0]['email']=='admin@teste.dev' and ml[0]['replyTo']['email']=='carla@exemplo.com' and 'Cruz' in ml[0]['subject'] and 'regularizar' in ml[0]['textContent'],'laudo: e-mail para a equipe, com resposta direto para quem pediu')
+ok(api('adm_lista',t=ta)[1]['laudos'][0]['nome']=='Carla Mendes' and api('adm_lista',t=tj)[0]!=200,'laudo: aparece só no painel do administrador')
+r=[api('laudo',ip='8.8.8.8',**L)[0] for i in range(12)];ok(r.count(200)==10 and r.count(429)==2,'laudo: limite de 10 pedidos por dia no mesmo endereço')
 sv.kill();sv.wait()
 
 # ---------- 2. telas ----------
@@ -107,6 +117,17 @@ with sync_playwright() as p:
     m.click('#btMenu');ok(m.locator('#menu a[href="/app/admin/"]').count()==0,'convidada não vê o painel');m.click('#ctMenu');m.wait_for_selector('#cdLink');m.wait_for_timeout(600);foto(m,'7_conta_cel')
     ok(larg(m)<=390,'minha conta cabe na tela do celular');ok(not re.search('plano|pagamento|assinar',m.inner_text('#contaD'),re.I),'minha conta não fala de plano nem de pagamento')
     a.reload();a.wait_for_selector('#filtros');a.click('#filtros [data-f=aprovado]');ok(not re.search('plano|pago',a.inner_text('main'),re.I),'painel sem plano e sem pagamento')
+    # convidada analisa um terreno e pede o laudo ao advogado recomendado
+    m.keyboard.press('Escape');open('/tmp/laudo.kml','w').write('<?xml version="1.0"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><Placemark><name>T</name><Polygon><outerBoundaryIs><LinearRing><coordinates>-40.40620,-2.81975,0 -40.40590,-2.81975,0 -40.40590,-2.81945,0 -40.40620,-2.81945,0 -40.40620,-2.81975,0</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></Document></kml>')
+    m.locator('#arq').set_input_files('/tmp/laudo.kml');m.wait_for_selector('#btLaudo',timeout=40000);m.locator('.adv').scroll_into_view_if_needed();m.wait_for_timeout(400);foto(m,'9_advogado_cel')
+    ok(m.locator('.pago').is_hidden(),'convidada não vê o bloco de consultas pagas da equipe')
+    ok('Alexandre M.' in m.inner_text('.adv') and 'recomendado pela Terra Ventos' in m.inner_text('.adv') and larg(m)<=390,'resultado traz o advogado recomendado, com foto, nome e botão')
+    m.click('#btLaudo');m.wait_for_selector('#laudoD[open]');ok(m.input_value('#ldN')=='Ana Beatriz Lima' and m.input_value('#ldE')=='ana@exemplo.com' and 'Cruz' in m.inner_text('#ldTer'),'formulário abre com nome, e-mail e o terreno já preenchidos')
+    m.click('#ldB');ok('autorizar' in m.inner_text('#laudoD .ld-e'),'sem a autorização, explica e não envia');m.fill('#ldF','85 98888-7777');ok(m.inner_text('#laudoD .ld-e')=='','o aviso some quando a pessoa volta a preencher');m.fill('#ldO','Quero saber se dá para construir.');m.check('#ldA');m.wait_for_timeout(200);foto(m,'10_laudo_cel');m.click('#ldB')
+    m.wait_for_selector('#laudoOk:not([hidden])');ok('ana@exemplo.com' in m.inner_text('#laudoOk') and larg(m)<=390,'pedido enviado: confirma na tela');m.click('#laudoOk button')
+    ok(any(x['subject'].startswith('Pedido de laudo: Ana Beatriz Lima') and x['to'][0]['email']=='admin@teste.dev' and 'construir' in x['textContent'] for x in get('/__emails')),'o pedido chega por e-mail para a equipe')
+    a.reload();a.wait_for_selector('#filtros');ok('Pedidos de laudo (1)' in a.inner_text('#sLaudos') and 'Ana Beatriz Lima' in a.inner_text('#laudos') and 'wa.me/5585988887777' in a.inner_html('#laudos'),'painel lista o pedido de laudo')
+    foto(a,'11_painel_laudo_pc')
     m.reload();dentro(m);ok(m.locator('#termo').count()==0,'na volta, entra direto: sem código e sem aceitar de novo');m.wait_for_selector('#lista li',state='attached',timeout=30000)
     m.goto(B+'/app/admin/');m.wait_for_function("/só para administradores/.test(document.querySelector('#sub').textContent)");ok(m.locator('#corpo').is_hidden(),'convidada não abre o painel')
     m.goto(B+'/app/consulta/');dentro(m);m.click('#btMenu');ok(m.locator('#ctMenu').is_visible(),'a consulta por município abre com a mesma conta')

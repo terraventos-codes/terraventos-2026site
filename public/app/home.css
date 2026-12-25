@@ -477,3 +477,37 @@ main{display:flex;flex-direction:column}
 #contaD .cd-n{margin-top:10px;color:var(--mut)}
 #contaD .cd-e{min-height:1.4em;margin:10px 0 0;font-weight:600;color:var(--ok)}
 @media(max-width:860px) and (max-height:700px){.porta .porta-arte{height:84px}}
+
+/* advogado recomendado: cartão no fim do resultado e formulário do pedido de laudo (laudo.js) */
+.adv{display:grid;grid-template-columns:64px 1fr;gap:6px 16px;align-items:center;margin-top:30px;padding:18px;border-radius:14px;background:#fff;box-shadow:0 1px 0 var(--line)}
+.adv img{width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--sand2)}
+.adv .adv-s{margin:0;font-size:13.5px;color:var(--mut)}
+.adv h3{margin:2px 0 4px;font:700 19px/1.25 var(--body)}
+.adv p{margin:0;font-size:15px;line-height:1.45}
+.adv button{grid-column:1/-1;margin-top:10px;border:0;border-radius:10px;padding:14px 16px;background:var(--navy);color:#fff;font:700 16px var(--body);cursor:pointer}
+.adv button:hover{background:#22394a}
+@media(min-width:620px){.adv{grid-template-columns:64px 1fr auto}.adv button{grid-column:auto;margin:0}}
+@media print{.adv{display:none!important}}
+#laudoD{border:0;border-radius:16px;padding:22px 22px 18px;width:min(480px,calc(100vw - 24px));max-height:min(92vh,760px);color:var(--ink);background:var(--sand);box-shadow:0 20px 70px rgba(0,0,0,.5)}
+#laudoD::backdrop{background:rgba(21,36,47,.6)}
+#laudoD .sel-x{right:12px;top:14px}
+#laudoD .ld-q{display:flex;align-items:center;gap:12px;margin:0 70px 14px 0}
+#laudoD .ld-q img{width:52px;height:52px;border-radius:50%;background:var(--sand2)}
+#laudoD .ld-q p{margin:0;font-size:13.5px;color:var(--mut)}#laudoD .ld-q b{font-size:17px}
+#laudoD h2{margin:0 0 8px;font-size:30px}
+#laudoD .ld-t{margin:0 0 6px;padding:10px 12px;border-radius:10px;background:#fff;font-size:14.5px;line-height:1.45}
+#laudoD label{display:block;margin:14px 0 6px;font-weight:600;font-size:15px}
+#laudoD label span{font-weight:400;color:var(--mut)}
+#laudoD :is(input,textarea){width:100%;box-sizing:border-box;padding:13px;border:1.5px solid #bfae90;border-radius:10px;background:#fff;color:var(--ink);font:400 16px var(--body)}
+#laudoD textarea{resize:vertical;min-height:84px}
+#laudoD :is(input,textarea):focus{outline:0;border-color:var(--navy);box-shadow:0 0 0 3px rgba(196,167,125,.55)}
+#laudoD .ld-mel{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+#laudoD label.ld-ck{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14.5px;line-height:1.45;margin-top:16px}
+#laudoD label.ld-ck input{width:20px;height:20px;flex:none;padding:0;margin:1px 0 0;accent-color:var(--navy)}
+#laudoD #ldB,#laudoD .ld-f{width:100%;margin-top:16px;border:0;border-radius:10px;padding:14px;background:var(--navy);color:#fff;font:700 16px var(--body);cursor:pointer}
+#laudoD #ldB:disabled{opacity:.6}
+#laudoD .ld-e{min-height:1.4em;margin:10px 0 0;color:#a3351f;font-weight:600;font-size:15px}
+#laudoD .ld-p{margin:6px 0 0;font-size:13.5px;line-height:1.45;color:var(--mut)}
+#laudoD .ld-ok{margin:8px 0 0;padding:14px;border-radius:12px;background:#fff;font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+/* conta de convidado não vê o bloco de consultas pagas, que é de uso interno da equipe */
+.convidado .pago{display:none}

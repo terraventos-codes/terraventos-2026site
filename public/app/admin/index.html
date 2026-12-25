@@ -41,6 +41,7 @@ body{background:var(--sand);color:var(--ink)}
 details.eq{margin-top:28px}details.eq summary{cursor:pointer;font-weight:700;padding:10px 0}
 details.eq table{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden;font-size:14.5px}
 details.eq td,details.eq th{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+details.eq .cd{margin:0 0 10px}details.eq .cd a{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -55,6 +56,7 @@ details.eq td,details.eq th{text-align:left;padding:9px 12px;border-bottom:1px s
     <div class="pn-b"><input id="busca" type="search" placeholder="Buscar por nome, e-mail ou código" aria-label="Buscar cadastro"><button id="btCsv" type="button">Baixar lista</button></div>
     <p id="aviso" role="status"></p>
     <ul id="lista"></ul>
+    <details class="eq" id="dLaudos"><summary id="sLaudos">Pedidos de laudo</summary><div id="laudos"></div></details>
     <details class="eq"><summary>Visitas de quem entra com a senha da equipe</summary><div id="equipe"></div></details>
   </div>
 </main>

@@ -1,4 +1,4 @@
-/* Painel de acessos do Raio-X: aprova ou recusa cadastros, bloqueia e apaga cadastro a pedido da pessoa.
+/* Painel de acessos do Raio-X: aprova ou recusa cadastros, bloqueia e apaga cadastro; mostra os pedidos de laudo a pedido da pessoa.
    Usa a sessão criada na entrada do app (/app). Só responde para e-mail de administrador (RAIOX_ADMINS no servidor). */
 (function(){
 const $=s=>document.querySelector(s),T=(()=>{try{return localStorage.getItem('tv-raiox-sessao')||''}catch(e){return ''}})();
@@ -31,6 +31,10 @@ async function carrega(){if(!T)return some('Entre no <a href="/app/">Raio-X</a> 
   US=r.usuarios;$('#corpo').hidden=false;
   $('#sub').textContent=`${US.filter(u=>u.status==='aprovado').length} com acesso · ${US.filter(u=>u.status==='pendente').length} aguardando`;
   $('#equipe').innerHTML=r.equipe.length?'<table><tr><th>E-mail informado</th><th>Visitas</th><th>Última</th></tr>'+r.equipe.sort((a,b)=>String(b.ultimo).localeCompare(String(a.ultimo))).map(e=>`<tr><td>${esc(e.email)}</td><td>${e.visitas}</td><td>${dia(e.ultimo)}</td></tr>`).join('')+'</table>':'<p>Nenhuma visita registrada ainda.</p>';
+  const L=r.laudos||[];$('#sLaudos').textContent=`Pedidos de laudo (${L.length})`;$('#dLaudos').open=L.length>0;
+  $('#laudos').innerHTML=L.length?L.map(p=>{const t=p.terreno||{},f=String(p.fone||'').replace(/\D/g,''),m=/^https:\/\/www\.google\.com\/maps\//.test(p.mapa||'')?p.mapa:'';
+    return `<div class="cd"><h2>${esc(p.nome)}</h2><p><a href="mailto:${esc(p.email)}">${esc(p.email)}</a>${f.length>=10?` · <a href="https://wa.me/${f.length<=11?'55'+f:f}" target="_blank" rel="noopener noreferrer">${esc(p.fone)}</a>`:p.fone?' · '+esc(p.fone):''}</p>
+    <p>Terreno${t.mun?' em '+esc(t.mun):''}, ${Number(t.area||0).toLocaleString('pt-BR')} m² · ${esc(t.tit)}${m?` · <a href="${esc(m)}" target="_blank" rel="noopener noreferrer">ver no mapa</a>`:''}</p>${p.obs?`<p>${esc(p.obs)}</p>`:''}<p class="dt">Pedido em ${dia(p.em)}${p.conta?' · tem conta no Raio-X':''}</p></div>`}).join(''):'<p>Nenhum pedido de laudo ainda.</p>';
   pinta()}
 $('#filtros').onclick=e=>{const b=e.target.closest('[data-f]');if(b){filtro=b.dataset.f;pinta()}};
 $('#busca').oninput=pinta;

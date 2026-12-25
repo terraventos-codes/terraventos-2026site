@@ -4,6 +4,7 @@
 //   u/<id>.json   uma conta (id tirado do e-mail)        r/<CÓDIGO>.json  código de indicação -> id
 //   t/...         vagas de tentativa de código           l/<dia>/...      limite por endereço de rede
 //   e/<id>.json   visitas de quem entra com a senha da equipe
+//   p/<data>-<n>.json  pedidos de laudo ao advogado recomendado
 // Quando houver acesso ao banco, o caminho natural é passar isto para tabelas.
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 

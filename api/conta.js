@@ -1,5 +1,5 @@
 // Contas do Raio-X (/app): cadastro com aprovação, entrada por código enviado por e-mail (sem senha),
-// indicação e painel de acessos (/app/admin/).
+// indicação, pedido de laudo ao advogado recomendado e painel de acessos (/app/admin/).
 // Guarda tudo no cofre (api/_cofre.js). E-mails saem pela Brevo, com a BREVO_API_KEY que o site já usa.
 //   RAIOX_ADMINS  (opcional) e-mails que abrem o painel, separados por vírgula. Sem ela: info@terraventos.com
 // Quem tem e-mail de administrador entra aprovado. Os demais ficam pendentes até alguém aprovar no painel.
@@ -151,6 +151,23 @@ export default async function handler(req, res) {
       return sai({ ok: true, t: ficha(id), eu: publico(u) });
     }
 
+    if (c.a === 'laudo') {   // pedido de laudo ao advogado recomendado: fica salvo no cofre (p/) e a equipe é avisada por e-mail
+      if (c.site) return sai({ ok: true });
+      const nome = limpa(c.nome), fone = limpa(c.fone, 30).replace(/[^\d+() -]/g, ''), obs = limpa(c.obs, 1000), tr = c.terreno && typeof c.terreno === 'object' ? c.terreno : {}, lat = +tr.lat, lon = +tr.lon;
+      if (nome.length < 3) return sai({ erro: 'nome' }, 400);
+      if (!EMAIL.test(mail)) return sai({ erro: 'email_invalido' }, 400);
+      if (c.aceite !== true) return sai({ erro: 'aceite' }, 400);
+      if (!(lat > -6 && lat < 0 && lon > -43 && lon < -36)) return sai({ erro: 'terreno' }, 400);
+      if (!(await limite(req, 'laudo', 10))) return sai({ erro: 'muitos' }, 429);
+      const em = agora(), t = { nome: limpa(tr.nome, 100), mun: limpa(tr.mun, 60), area: Math.round(+tr.area) || 0, tit: limpa(tr.tit, 120), lat: +lat.toFixed(6), lon: +lon.toFixed(6) };
+      const mapa = `https://www.google.com/maps/search/?api=1&query=${t.lat},${t.lon}`, onde = `${t.mun || 'município não identificado'}, ${t.area.toLocaleString('pt-BR')} m²`;
+      await grava(`p/${em.replace(/\D/g, '').slice(0, 14)}-${randomInt(1e6)}.json`, { em, nome, email: mail, fone, obs, conta: leFicha(c.t) || '', terreno: t, mapa });
+      const avisos = await avisaAdmins(`Pedido de laudo: ${nome}${t.mun ? ' · ' + t.mun : ''}`, carta('Pedido de laudo ao advogado',
+        `<p style="margin:0 0 6px"><b>${esc(nome)}</b></p><p style="margin:0 0 6px">${esc(mail)}${fone ? ' · ' + esc(fone) : ''}</p><p style="margin:14px 0 6px"><b>Terreno:</b> ${esc(onde)}${t.nome ? ' (' + esc(t.nome) + ')' : ''}</p><p style="margin:0 0 6px"><b>Resultado do Raio-X:</b> ${esc(t.tit) || 'sem título'}</p>${obs ? `<p style="margin:14px 0 0"><b>O que a pessoa quer saber:</b><br>${esc(obs)}</p>` : ''}<p style="margin:14px 0 0;font-size:14px;color:#5f6a6c">A pessoa autorizou o envio dos dados e da localização ao advogado. Para responder, basta responder a este e-mail.</p>`,
+        ['Ver o terreno no mapa', mapa]), `Pedido de laudo ao advogado\n${nome}\n${mail}${fone ? ' · ' + fone : ''}\nTerreno: ${onde}\nResultado do Raio-X: ${t.tit}\n${obs ? 'Quer saber: ' + obs + '\n' : ''}Mapa: ${mapa}`, mail);
+      return sai({ ok: true, avisado: avisos.some(Boolean) });
+    }
+
     /* daqui para baixo, só com sessão */
     const id = leFicha(c.t), u = id ? await le(`u/${id}.json`) : null;
     if (!u || u.status === 'novo') return sai({ erro: 'sessao' }, 401);
@@ -162,8 +179,8 @@ export default async function handler(req, res) {
 
     if (!admin(u) || u.status !== 'aprovado') return sai({ erro: 'sem_permissao' }, 403);
     if (c.a === 'adm_lista') {
-      const [us, eq] = await Promise.all([todos('u'), todos('e')]);
-      return sai({ usuarios: us.filter((x) => x.status !== 'novo' || Date.now() - Date.parse(x.criado) < 7 * 864e5).map(paraPainel), equipe: eq.map((x) => ({ email: x.email, visitas: x.visitas || 0, ultimo: x.ultimo || null })) });
+      const [us, eq, pd] = await Promise.all([todos('u'), todos('e'), todos('p')]);
+      return sai({ laudos: pd.sort((a, b) => String(b.em).localeCompare(String(a.em))).slice(0, 200), usuarios: us.filter((x) => x.status !== 'novo' || Date.now() - Date.parse(x.criado) < 7 * 864e5).map(paraPainel), equipe: eq.map((x) => ({ email: x.email, visitas: x.visitas || 0, ultimo: x.ultimo || null })) });
     }
     if (c.a === 'adm_muda') {
       const alvo = /^[0-9a-f]{32}$/.test(c.id || '') ? await le(`u/${c.id}.json`) : null;

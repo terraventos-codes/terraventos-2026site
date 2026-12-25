@@ -83,7 +83,9 @@ $('#ctSai').onclick=sair;
 
 /* ---------- dentro do app: Minha conta e convite ---------- */
 let EU=null;
-function noApp(eu){EU=eu;const s=$('#btSair');if(!s||$('#ctMenu'))return;
+window.ContaEu=()=>EU;   // o laudo.js usa para preencher nome e e-mail
+function noApp(eu){EU=eu;document.documentElement.classList.add('convidado');   // esconde o que é só da equipe (ver home.css)
+  const s=$('#btSair');if(!s||$('#ctMenu'))return;
   s.insertAdjacentHTML('beforebegin','<a href="#" id="ctMenu" data-faz="conta">Minha conta e convites</a>'+(eu.admin?'<a href="/app/admin/">Painel de acessos</a>':''))}
 const convite=()=>location.origin+'/app/?ref='+EU.cod;
 function pinta(){const d=$('#contaD'),n=EU.ind||{cad:0,apr:0};
