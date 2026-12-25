@@ -1,0 +1,130 @@
+"""Contas do Raio-X: cadastro, código por e-mail, aprovação, convite, plano e painel.
+Sobe o tools/raio-x/servidor_teste.mjs (funções de verdade, Supabase e Brevo de mentira, tudo em 127.0.0.1) e confere
+primeiro o servidor e depois as telas, no celular e no computador. Nada sai para a internet.
+python3 tools/raio-x/teste_conta.py        A última linha precisa ser [].
+Com RAIOX_PORTA=<senha da equipe> confere também a entrada da equipe e o registro das visitas dela."""
+import os,sys,json,re,time,subprocess,urllib.request,concurrent.futures as cf
+from playwright.sync_api import sync_playwright
+AQUI=os.path.dirname(os.path.abspath(__file__));B='http://127.0.0.1:8140';falhas=[]
+def sobe():
+    p=subprocess.Popen(['node',os.path.join(AQUI,'servidor_teste.mjs'),'8140'],stdout=subprocess.PIPE,text=True);p.stdout.readline();return p
+def api(a,ip='1.1.1.1',**d):
+    r=urllib.request.Request(B+'/api/conta',json.dumps({'a':a,**d}).encode(),{'Content-Type':'application/json','x-forwarded-for':ip})
+    try:
+        with urllib.request.urlopen(r) as x:return x.status,json.load(x)
+    except urllib.error.HTTPError as e:return e.code,json.load(e)
+get=lambda p:json.load(urllib.request.urlopen(B+p))
+cod=lambda para:[re.match(r'\d{6}',m['subject']).group() for m in get('/__emails') if m['to'][0]['email']==para and re.match(r'\d{6}',m['subject'])][-1]
+def ok(c,m):
+    print(('ok   ' if c else 'FALHA'),m)
+    if not c:falhas.append(m)
+
+# ---------- 1. servidor ----------
+sv=sobe()
+ok(api('saude')[1]=={'cofre':True,'lista':True,'email':True},'cofre grava, lê e lista')
+C=dict(nome='Maria da Silva',email='maria@exemplo.com',rede='@maria.silva',perfil='comprador',aceite=True)
+ok(api('cadastro',**{**C,'nome':'M'})[1].get('erro')=='nome','nome curto')
+ok(api('cadastro',**{**C,'rede':'https://golpe.com/x'})[1].get('erro')=='rede','rede de outro site recusada')
+ok(api('cadastro',**{**C,'rede':'javascript:alert(1)'})[1].get('erro')=='rede','rede com script recusada')
+ok(api('cadastro',**{**C,'aceite':False})[1].get('erro')=='aceite','sem aceite')
+ok(api('cadastro',**{**C,'perfil':'equipe'})[1].get('erro')=='perfil','perfil equipe recusado')
+ok(api('cadastro',**{**C,'site':'http://spam'})[1]=={'ok':True} and 'u/' not in ''.join(get('/__cofre')),'robô: finge que deu certo e não grava')
+ok(api('codigo',email='maria@exemplo.com')[1].get('erro')=='sem_cadastro','código para e-mail sem cadastro')
+ok(api('cadastro',**C)[1]=={'ok':True},'cadastro')
+ok(api('cadastro',**C)[1].get('erro')=='espere','segundo pedido em menos de um minuto')
+u=[v for k,v in get('/__cofre').items() if k.startswith('u/')][0]
+ok(u['status']=='novo' and u['rede']=='https://www.instagram.com/maria.silva' and 'login' in u and len(u['cod'])==6,'ficha gravada: '+u['rede'])
+c=cod('maria@exemplo.com');errado='000000' if c!='000000' else '111111'
+with cf.ThreadPoolExecutor(30) as ex:r=list(ex.map(lambda i:api('entrar',email='maria@exemplo.com',codigo=errado)[1].get('erro'),range(30)))
+ok(r.count('codigo')==5 and r.count('tentativas')==25,f'30 palpites ao mesmo tempo: {r.count("codigo")} conferidos, {r.count("tentativas")} barrados')
+ok(api('entrar',email='maria@exemplo.com',codigo=c)[1].get('erro')=='tentativas','código certo depois de estourar as tentativas não entra')
+# segunda pessoa, fluxo normal
+D=dict(nome='João <b>Souza</b>',email='joao@exemplo.com',rede='linkedin.com/in/joao-souza?utm=x',perfil='advogado',aceite=True,ref=u['cod'])
+ok(api('cadastro',ip='2.2.2.2',**D)[1]=={'ok':True},'cadastro com convite')
+st,r=api('entrar',email='joao@exemplo.com',codigo=cod('joao@exemplo.com'));tj=r.get('t')
+ok(bool(tj) and r['eu']['status']=='pendente' and '<' not in r['eu']['nome'],'entra e fica pendente; nome limpo: '+r['eu']['nome'])
+ok(api('entrar',email='joao@exemplo.com',codigo=cod('joao@exemplo.com'))[1].get('erro')=='codigo','código não vale duas vezes')
+ok(any(m['to'][0]['email']=='admin@teste.dev' and 'Novo pedido' in m['subject'] and '&lt;' not in m['subject'] for m in get('/__emails')),'administrador avisado por e-mail')
+ok(api('eu',t=tj[:-2]+'ab')[0]==401 and api('eu',t='x.y')[0]==401,'sessão adulterada recusada')
+ok(api('adm_lista',t=tj)[0]==403 and api('adm_muda',t=tj,id=u['id'],o='aprovar')[0]==403,'quem não é administrador não abre o painel')
+ok(api('plano',t=tj)[0]==401,'pendente não pede plano')
+ok(api('codigo',ip='3.3.3.3',email='admin@teste.dev')[1]=={'ok':True},'administrador pede código sem cadastro prévio')
+st,r=api('entrar',email='admin@teste.dev',codigo=cod('admin@teste.dev'));ta=r['t'];ok(r['eu']['status']=='aprovado' and r['eu']['admin'],'administrador entra aprovado')
+st,r=api('adm_lista',t=ta);ok(len(r['usuarios'])==3 and all('login' not in x and 'envios' not in x for x in r['usuarios']),'painel lista 3 cadastros sem dados de login')
+jid=[x['id'] for x in r['usuarios'] if x['email']=='joao@exemplo.com'][0]
+st,r=api('adm_muda',t=ta,id=jid,o='aprovar');ok(r['usuario']['status']=='aprovado','aprovar')
+api('adm_muda',t=ta,id=jid,o='aprovar')
+ok(sum('liberado' in m['subject'] for m in get('/__emails'))==1,'e-mail de liberação sai uma vez só')
+ok(get('/__cofre')['u/'+u['id']+'.json']['ind']=={'cad':1,'apr':1},'convite contado para quem indicou')
+st,r=api('eu',t=tj,v=1,pg='/app/',aceite='3|2026');ok(r['eu']['status']=='aprovado' and get('/__cofre')['u/'+jid+'.json']['visitas']==1,'visita contada')
+st,r=api('plano',t=tj);ok(r['eu']['pedido'] and any('plano profissional' in m['subject'] for m in get('/__emails')),'pedido do plano registra e avisa')
+st,r=api('adm_muda',t=ta,id=jid,o='pago');ok(r['usuario']['plano']=='pro' and api('eu',t=tj)[1]['eu']['plano']=='pro','marcar pago')
+st,r=api('adm_muda',t=ta,id=jid,o='bloquear');ok(api('eu',t=tj)[1]['eu']['status']=='bloqueado' and api('plano',t=tj)[0]==401,'bloquear vale na hora')
+st,r=api('adm_muda',t=ta,id=jid,o='apagar');ok(r.get('apagado')==jid and api('eu',t=tj)[0]==401 and not any(k.startswith('u/'+jid) for k in get('/__cofre')),'apagar cadastro encerra a sessão')
+aid=[x['id'] for x in api('adm_lista',t=ta)[1]['usuarios'] if x['admin']][0]
+ok(api('adm_muda',t=ta,id=aid,o='apagar')[0]==403 and api('adm_muda',t=ta,id=aid,o='bloquear')[0]==403,'administrador não é apagado nem bloqueado')
+r=[api('cadastro',ip='9.9.9.9',**{**C,'email':f'x{i}@exemplo.com'})[0] for i in range(10)];ok(r.count(200)==8 and r.count(429)==2,'limite de 8 cadastros por dia no mesmo endereço')
+sv.kill();sv.wait()
+
+# ---------- 2. telas ----------
+sv=sobe();er=[];S=os.environ.get('RAIOX_PORTA');FOTO=os.environ.get('RAIOX_FOTOS')
+with sync_playwright() as p:
+    b=p.chromium.launch()
+    def nova(w,h,toque=False):
+        c=b.new_context(viewport={'width':w,'height':h},has_touch=toque,is_mobile=toque,permissions=['clipboard-read','clipboard-write']);pg=c.new_page();pg.on('pageerror',lambda e:er.append(str(e)))
+        pg.on('dialog',lambda d:d.accept());pg.route('**nominatim**',lambda r:r.fulfill(json=[]));return pg
+    foto=lambda pg,n:FOTO and pg.screenshot(path=f'{FOTO}/{n}.png')
+    def entra(pg,email):
+        pg.fill('#ctE',email);pg.click('#ctEntrar button:not(.ct-lk)');pg.wait_for_selector('#ctC');pg.fill('#ctC',cod(email));pg.click('#ctCod button:not(.ct-lk)')
+    dentro=lambda pg:pg.wait_for_function("!document.documentElement.classList.contains('trancado')",timeout=20000)
+    larg=lambda pg:pg.evaluate('document.documentElement.scrollWidth')
+    # administrador entra pela primeira vez e pega o link de convite
+    a=nova(1280,800);a.goto(B+'/app/');a.wait_for_selector('#ctE');foto(a,'1_entrada_pc')
+    ok(a.locator('#senha').is_hidden() and a.locator('#ctEquipe').is_visible(),'entrada mostra o e-mail; a senha da equipe fica atrás de "Sou da equipe"')
+    a.fill('#ctE','ninguem@exemplo.com');a.click('#ctEntrar button:not(.ct-lk)');a.wait_for_function("/Não encontramos/.test(document.querySelector('#ctEntrar .ct-erro').textContent)");ok(True,'e-mail sem cadastro: avisa e oferece pedir acesso')
+    entra(a,'admin@teste.dev');a.click('#termo .te-ok');dentro(a);a.wait_for_selector('#lista li',state='attached',timeout=30000)
+    a.click('#btMenu');ok(a.locator('#menu a[href="/app/admin/"]').is_visible(),'administrador vê o painel no menu');a.click('#ctMenu');a.wait_for_selector('#contaD[open]');link=a.input_value('#cdLink')
+    ok(re.search(r'/app/\?ref=[A-Z0-9]{6}$',link) is not None,'minha conta mostra o link de convite');a.click('#cdCopia');a.wait_for_function("/copiado/.test(document.querySelector('#contaD .cd-e').textContent)")
+    ok(a.evaluate('navigator.clipboard.readText()')==link,'Copiar põe o link na área de transferência')
+    # convidada abre o link no celular e pede acesso
+    m=nova(390,780,True);m.goto(link);m.wait_for_selector('#ctN');foto(m,'2_pedir_cel')
+    ok('convite' in m.inner_text('#ctRef') and larg(m)<=390,'link de convite abre direto no pedido de acesso, sem sobra de tela')
+    m.click('#ctPedir button:not(.ct-lk)');ok('nome' in m.inner_text('#ctPedir .ct-erro'),'formulário vazio: diz o que falta')
+    m.fill('#ctN','Ana Beatriz Lima');m.fill('#ctM','ana@exemplo.com');m.fill('#ctR','site-qualquer.com/ana');m.select_option('#ctQ','advogado');m.check('#ctA');m.click('#ctPedir button:not(.ct-lk)')
+    m.wait_for_function("/Instagram/.test(document.querySelector('#ctPedir .ct-erro').textContent)");ok(True,'rede que não é Instagram nem LinkedIn: explica')
+    m.fill('#ctR','@anabeatriz.adv');m.click('#ctPedir button:not(.ct-lk)');m.wait_for_selector('#ctC');foto(m,'3_codigo_cel')
+    c=cod('ana@exemplo.com');m.fill('#ctC','123456' if c!='123456' else '654321');m.click('#ctCod button:not(.ct-lk)');m.wait_for_function("/incorreto/.test(document.querySelector('#ctCod .ct-erro').textContent)");ok(True,'código errado: avisa')
+    m.fill('#ctC',c);m.click('#ctCod button:not(.ct-lk)');m.wait_for_selector('#ctEspera:not([hidden])');foto(m,'4_espera_cel')
+    ok('Ana' in m.inner_text('#ctEp') and m.evaluate("document.documentElement.classList.contains('trancado')"),'depois do código: pedido recebido, app continua fechado')
+    m.click('#ctEspera button:not(.ct-lk)');m.wait_for_function("/conferência/.test(document.querySelector('#ctEspera .ct-erro').textContent)");ok(True,'verificar antes da aprovação: continua aguardando')
+    # administrador aprova no painel
+    a.goto(B+'/app/admin/');a.wait_for_selector('#lista .cd');foto(a,'5_painel_pc')
+    ok(a.locator('#lista .cd').count()==1 and 'Ana Beatriz Lima' in a.inner_text('#lista') and 'instagram.com/anabeatriz.adv' in a.inner_text('#lista') and 'convite de Equipe' in a.inner_text('#lista'),'painel mostra o pedido, o perfil e quem convidou')
+    a.click('#lista [data-o=aprovar]');a.wait_for_function("/aprovado/.test(document.querySelector('#aviso').textContent)")
+    ok(any(x['to'][0]['email']=='ana@exemplo.com' and 'liberado' in x['subject'] for x in get('/__emails')),'aprovar envia o e-mail de liberação')
+    # convidada entra, pede o plano; administrador marca pago
+    m.click('#ctEspera button:not(.ct-lk)');m.wait_for_selector('#termo .te-ok');foto(m,'6_aviso_cel');m.click('#termo .te-ok');dentro(m);m.wait_for_selector('#lista li',state='attached',timeout=30000)
+    ok(m.evaluate("getComputedStyle(document.querySelector('#tipos button[data-g=a]')).display=='none'&&getComputedStyle(document.querySelector('#tipos button[data-g=v]')).display!='none'"),'convidada não vê o grupo "Em análise"')
+    m.click('#btMenu');ok(m.locator('#menu a[href="/app/admin/"]').count()==0,'convidada não vê o painel');m.click('#ctMenu');m.wait_for_selector('#cdQuero');m.wait_for_timeout(600);foto(m,'7_conta_cel')
+    ok(larg(m)<=390,'minha conta cabe na tela do celular');m.click('#cdQuero');m.wait_for_function("/Recebemos seu pedido/.test(document.querySelector('#cdPl').textContent)");ok(True,'interesse no plano profissional fica registrado')
+    a.reload();a.wait_for_selector('#filtros');a.click('#filtros [data-f=pro]');a.click('#lista [data-o=pago]');a.wait_for_function("/ativo/.test(document.querySelector('#aviso').textContent)")
+    m.reload();dentro(m);ok(m.locator('#termo').count()==0,'na volta, entra direto: sem código e sem aceitar de novo');m.wait_for_selector('#lista li',state='attached',timeout=30000);m.click('#btMenu');m.click('#ctMenu');m.wait_for_function("/profissional ativo/.test(document.querySelector('#cdPl').textContent)");ok(True,'plano pago aparece na conta')
+    m.goto(B+'/app/admin/');m.wait_for_function("/só para administradores/.test(document.querySelector('#sub').textContent)");ok(m.locator('#corpo').is_hidden(),'convidada não abre o painel')
+    m.goto(B+'/app/consulta/');dentro(m);m.click('#btMenu');ok(m.locator('#ctMenu').is_visible(),'a consulta por município abre com a mesma conta')
+    a.goto(B+'/app/');dentro(a);a.wait_for_selector('#lista li',state='attached',timeout=30000);a.click('#btMenu');a.click('#ctMenu');a.wait_for_function("/1 pessoa pediu acesso pelo seu link. 1 aprovada/.test(document.querySelector('#cdN').textContent)");ok(True,'quem convidou vê a contagem')
+    # bloquear e sair
+    a.goto(B+'/app/admin/');a.wait_for_selector('#filtros');a.click('#filtros [data-f=aprovado]');a.locator('#lista .cd',has_text='Ana Beatriz').locator('[data-o=bloquear]').click();a.wait_for_function("/bloqueado/.test(document.querySelector('#aviso').textContent)")
+    m.goto(B+'/app/');m.wait_for_selector('#ctEspera:not([hidden])');ok('não está liberado' in m.inner_text('#ctEp') and m.locator('#ctEspera button:not(.ct-lk)').is_hidden(),'bloqueada: app fechado, com o contato da Terra Ventos')
+    m.click('#ctSai');m.wait_for_selector('#ctE');ok(m.evaluate("localStorage.getItem('tv-raiox-sessao')") is None,'Sair apaga a sessão do aparelho')
+    # equipe
+    e=nova(390,780,True);e.goto(B+'/app/');e.wait_for_selector('#ctEquipe');e.click('#ctEquipe');e.wait_for_selector('#senha');foto(e,'8_equipe_cel');ok(e.evaluate("document.activeElement.id")=='email','"Sou da equipe" abre e-mail e senha')
+    if S:
+        e.fill('#email','teste@terraventos.com');e.fill('#senha',S);e.press('#senha','Enter');e.click('#termo .te-ok');dentro(e);e.wait_for_selector('#lista li',state='attached',timeout=30000)
+        ok(e.evaluate("getComputedStyle(document.querySelector('#tipos button[data-g=a]')).display!='none'") and e.locator('#ctMenu').count()==0,'equipe entra com a senha como antes');e.wait_for_timeout(1500)
+        ok(any(k.startswith('e/') and v.get('email')=='teste@terraventos.com' and v['visitas']>=1 for k,v in get('/__cofre').items()),'visita da equipe fica registrada mesmo sem a tabela')
+        a.reload();a.wait_for_selector('#filtros');ok('teste@terraventos.com' in a.inner_html('#equipe'),'painel mostra as visitas da equipe')
+        e.reload();dentro(e);ok(True,'equipe volta sem digitar a senha de novo')
+    else:print('     (sem RAIOX_PORTA: entrada da equipe com senha não conferida)')
+    e2=nova(1280,800);e2.goto(B+'/app/?equipe');e2.wait_for_selector('#senha');ok(e2.locator('#ctE').is_hidden(),'/app/?equipe abre direto na senha')
+sv.kill()
+print('falhas:',falhas);print(er)

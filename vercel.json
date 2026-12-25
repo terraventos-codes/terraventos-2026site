@@ -9,6 +9,9 @@
       "regions": ["gru1"],
       "maxDuration": 60
     },
+    "api/conta.js": {
+      "maxDuration": 30
+    },
     "api/blog-og.js": {
       "includeFiles": "node_modules/@img/**"
     }

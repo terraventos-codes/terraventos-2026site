@@ -9,6 +9,7 @@
 //   VITE_SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY  já usadas pelo blog; aqui gravam o registro de visitas (tabela raiox_visitas)
 // Nunca escreva as chaves neste arquivo.
 import { createHash, timingSafeEqual } from 'node:crypto';
+import { visitaEquipe } from './_cofre.js';
 
 const busca = (url, opt = {}, ms = 15000) => fetch(url, { ...opt, signal: AbortSignal.timeout(ms) });
 const dia = (v) => { if (!v) return null; const d = new Date(v); return isNaN(d) ? null : d.toLocaleDateString('pt-BR', { timeZone: 'America/Fortaleza' }); };
@@ -142,7 +143,9 @@ export default async function handler(req, res) {
       try {
         const r = await busca(`${U}/rest/v1/raiox_visitas`, { method: 'POST', headers: { apikey: K, Authorization: `Bearer ${K}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
           body: JSON.stringify({ email, pagina: String(c.pg || '').slice(0, 80), evento: String(c.ev || 'visita').slice(0, 40), aparelho: ap, conferido: conf }) }, 8000);
-        return res.status(200).json(r.ok ? { ok: true } : { ok: false, erro: 'sem_tabela' });
+        if (r.ok) return res.status(200).json({ ok: true });
+        // sem a tabela raiox_visitas, a visita vai para o cofre (api/_cofre.js) e aparece no painel /app/admin/
+        return res.status(200).json((await visitaEquipe(req, email, c.pg, c.ev)) ? { ok: true, onde: 'cofre' } : { ok: false, erro: 'sem_tabela' });
       } catch { return res.status(200).json({ ok: false, erro: 'fonte' }); }
     }
     if (c.a === 'interno') {   // lista interna do mapa: só sai para quem abriu a porta com a senha da equipe

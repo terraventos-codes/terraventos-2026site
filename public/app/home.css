@@ -421,3 +421,43 @@ main{display:flex;flex-direction:column}
 #leg{max-width:min(250px,calc(100vw - 90px));line-height:1.3}
 #leg b{font-weight:700}
 #leg span{display:block;padding-left:19px;text-indent:-19px}
+
+/* entrada com conta própria (conta.js): o painel da direita troca de tela; a senha da equipe fica dentro dele */
+#conta{align-self:center;justify-self:center;width:min(400px,calc(100% - 56px));padding:36px 28px;box-sizing:content-box;color:var(--ink)}
+#conta form{width:100%;max-width:none;padding:0;box-sizing:border-box}
+#conta form[hidden]{display:none}
+.porta form select{width:100%;padding:14px;border:1.5px solid #bfae90;border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:17px}
+.porta form select:focus{outline:0;border-color:var(--navy);box-shadow:0 0 0 3px rgba(196,167,125,.55)}
+.porta form .ct-cod{font-size:28px;letter-spacing:.3em;text-align:center;font-variant-numeric:tabular-nums}
+.porta form .ct-mel{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.porta form label.ct-ck{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14.5px;line-height:1.45;margin-top:18px}
+.porta form label.ct-ck input{width:20px;height:20px;flex:none;padding:0;margin:1px 0 0;accent-color:var(--navy)}
+.porta form label.ct-ck a{color:var(--navy);font-weight:600}
+.porta form .ct-erro{margin:12px 0 0;min-height:1.5em;color:#a3351f;font-weight:600}
+.porta form .ct-links{margin:10px 0 0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.porta form .ct-lk{width:auto;margin:0;padding:9px 0;border:0;background:none;color:var(--navy);font-size:15px;font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:3px;border-radius:4px;cursor:pointer}
+.porta form .ct-lk:hover{background:none;color:#285b6b}
+.porta form .ct-ref{margin:0 0 4px;padding:10px 12px;border-radius:10px;background:#fff;color:var(--ink);font-size:14.5px}
+.porta form .porta-lead b{color:var(--ink);overflow-wrap:anywhere}
+/* no celular a entrada vira blocos empilhados: com a grade, um formulário alto espremia a faixa de cima e ficava por baixo dela */
+@media(max-width:860px){.trancado .porta{display:block}#conta{width:auto;padding:26px 20px 40px;box-sizing:border-box}}
+/* minha conta: convite e plano */
+#contaD{border:0;border-radius:16px;padding:22px 22px 18px;width:min(480px,calc(100vw - 24px));max-height:min(88vh,720px);color:var(--ink);background:var(--sand);box-shadow:0 20px 70px rgba(0,0,0,.5)}
+#contaD::backdrop{background:rgba(21,36,47,.6)}
+#contaD h2{margin:0 70px 12px 0;font-size:30px}
+#contaD .sel-x{right:12px;top:14px}
+#contaD h3{margin:22px 0 6px;font:700 16px/1.3 var(--body)}
+#contaD p{margin:0 0 10px;font-size:15px;line-height:1.5}
+#contaD .cd-q{overflow-wrap:anywhere}
+#contaD .cd-l{display:flex;gap:8px}
+#contaD .cd-l input{flex:1;min-width:0;padding:12px;border:1.5px solid #bfae90;border-radius:10px;background:#fff;font-size:14px;color:var(--ink)}
+#contaD .cd-l button,#contaD .cd-bt{border:0;border-radius:10px;padding:12px 16px;background:var(--navy);color:#fff;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;text-align:center}
+#contaD .cd-bt{display:block;width:100%;margin-top:10px;box-sizing:border-box}
+#contaD .cd-2{background:none;color:var(--navy);border:1.5px solid var(--navy)}
+#contaD .cd-bt:disabled{opacity:.6}
+#contaD .cd-n{margin-top:10px;color:var(--mut)}
+#contaD .cd-pl{background:#fff;border-radius:12px;padding:14px 16px}
+#contaD .cd-pl b{font-size:17px}#contaD .cd-pl span{float:right;font-weight:700}#contaD .cd-pl p{margin:6px 0 0;color:var(--mut)}
+#contaD .cd-ok{background:#fff;border-radius:12px;padding:12px 14px}
+#contaD .cd-e{min-height:1.4em;margin:10px 0 0;font-weight:600;color:var(--ok)}
+@media(max-width:860px) and (max-height:700px){.porta .porta-arte{height:84px}}

@@ -1,4 +1,4 @@
-/* Porta de entrada da equipe. A senha não está em nenhum arquivo: ela vira a chave que abre dados/privado.bin.
+/* Porta de entrada da equipe (quem não é da equipe entra com conta própria: ver conta.js). A senha não está em nenhum arquivo: ela vira a chave que abre dados/privado.bin.
    Sem a senha certa o arquivo não abre. As camadas e leis públicas continuam acessíveis por link direto.
    A lista interna (terrenos em análise e anúncios ocultos) não está no site: depois que a porta abre, o app
    pede a lista ao servidor (/api/raiox) com uma prova tirada da chave, e abre a resposta com a mesma chave. */
@@ -12,7 +12,8 @@ async function prova(raw){const t=new Uint8Array(raw.length+12);t.set(raw);t.set
   return [...new Uint8Array(await crypto.subtle.digest('SHA-256',t))].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const email=()=>{try{return localStorage.getItem(GE)||''}catch(e){return ''}};
 /* registro de visitas: e-mail, página e data vão para o servidor (tabela raiox_visitas). Não espera resposta nem trava o app se falhar. */
-async function registra(raw,ev){try{const k='tv-raiox-visto-'+ev+location.pathname;if(ev==='visita'){if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}
+async function registra(raw,ev){if(!raw)return;   // quem entra com conta própria é registrado pelo conta.js
+  try{const k='tv-raiox-visto-'+ev+location.pathname;if(ev==='visita'){if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}
   fetch('/api/raiox',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({a:'visita',p:await prova(raw),email:email(),pg:location.pathname,ev})}).catch(()=>{})}catch(e){}}
 async function interno(raw){   // falhou a rede ou o servidor ainda não tem a lista: o app abre sem ela e avisa
   const p=await prova(raw);
@@ -28,7 +29,7 @@ async function deriva(senha){const m=await crypto.subtle.importKey('raw',new Tex
 const guarda=raw=>{try{localStorage.setItem(G,btoa(String.fromCharCode(...raw)))}catch(e){}};
 /* Aviso legal: depois da senha, a pessoa precisa aceitar. O aceite vale para a versão abaixo; mudou o texto de /app/termos/, mude a versão.
    Fica guardado só no aparelho (não há login individual para registrar no servidor). */
-const TV='2',GA='tv-raiox-aceite';
+const TV='3',GA='tv-raiox-aceite';
 function aceite(raw){let ok=null;try{ok=localStorage.getItem(GA)}catch(e){}
   if(ok&&ok.split('|')[0]===TV)return Promise.resolve();
   return new Promise(segue=>{const d=document.createElement('dialog');d.id='termo';d.setAttribute('aria-labelledby','teT');
@@ -38,7 +39,7 @@ function aceite(raw){let ok=null;try{ok=localStorage.getItem(GA)}catch(e){}
 <li>Não aparecer alerta não quer dizer que o terreno esteja regular.</li>
 <li>Nenhuma compra, venda, pagamento ou obra deve ser decidida só com ele. Confirme com advogado, topógrafo, cartório, prefeitura e SPU.</li>
 <li>A Terra Ventos não responde por decisões tomadas com base nestas informações. O uso é por sua conta e risco.</li>
-<li>O acesso é restrito: não compartilhe a senha nem os dados internos.</li></ul>
+<li>O acesso é pessoal: não compartilhe a senha, o código de entrada nem os dados internos.</li></ul>
 <p><a href="/app/termos/" target="_blank" rel="noopener">Ler o aviso legal completo</a></p>
 <button type="button" class="te-ok">Aceitar</button><button type="button" class="te-nao">Não aceito, sair</button>
 <p class="te-p">Ao aceitar, você declara que leu e concorda com o aviso legal, versão ${TV}, de 25/12/2026. Seu e-mail e a data das visitas ficam registrados.</p>`;
@@ -48,6 +49,8 @@ function aceite(raw){let ok=null;try{ok=localStorage.getItem(GA)}catch(e){}
     d.showModal?d.showModal():d.setAttribute('open','');d.querySelector('.te-ok').focus()})}
 window.Porta=new Promise(async entra=>{
   const libera=async(d,raw,ev)=>{await aceite(raw);registra(raw,ev);document.documentElement.classList.remove('trancado');entra(d)};
+  /* quem entra com conta própria (conta.js) não tem a chave da equipe: abre o app sem a lista interna */
+  window.PortaConta=async eu=>{await aceite(null);document.documentElement.classList.remove('trancado');entra({pendente:true,terrenos:[],ocultos:[],conta:eu})};
   try{await carrega()}catch(e){$('#portaErro').textContent='Não consegui carregar. Verifique a conexão e recarregue a página.';return}
   let salva=null;try{salva=localStorage.getItem(G)}catch(e){}
   if(salva&&email())try{const raw=de(salva);return libera(await abre(raw),raw,'visita')}catch(e){try{localStorage.removeItem(G)}catch(x){}}
