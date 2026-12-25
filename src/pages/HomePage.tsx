@@ -6,6 +6,7 @@ import VillaCondudu from '../components/VillaCondudu';
 import Cidades from '../components/Cidades';
 import EstudoVentos from '../components/EstudoVentos';
 import Mapa from '../components/Mapa';
+import MapaImoveis from '../components/MapaImoveis';
 import Assessoria from '../components/Assessoria';
 import Depoimentos from '../components/Depoimentos';
 import FormularioLuxo from '../components/FormularioLuxo';
@@ -173,6 +174,7 @@ export default function HomePage() {
       </section>
 
       <Oportunidades onSelect={handleSelectOpportunity} />
+      <MapaImoveis />
 
       <section className="beach-banner"></section>
 

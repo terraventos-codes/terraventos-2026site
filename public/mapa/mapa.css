@@ -61,3 +61,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   main{display:flex;flex-direction:column-reverse}
   h1{font-size:30px}
 }
+/* modo embutido (/mapa/?embed=1), usado na home do site: mapa inteiro com um cartão de filtros por cima */
+.embed body{display:block;height:100%}
+.embed .topo,.embed #tit,.embed .lead,.embed #lq,.embed #q,.embed #lista,.embed .sobre,.embed .nota,.embed #lv,.embed #preco{display:none}
+.embed main{display:block;position:absolute;inset:0}
+.embed .mapa{position:absolute;inset:0;height:auto}
+.embed .painel{position:absolute;z-index:1000;top:12px;left:56px;width:min(360px,calc(100% - 68px));padding:12px 14px;background:rgba(245,240,231,.96);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.35);overflow:visible}
+.embed .chips{margin:0 0 10px}
+.embed .chips button{padding:7px 12px;font-size:13px}
+.embed .dupla{display:block}
+.embed #lp{display:none}
+.embed select{padding:9px 10px;font-size:15px}
+.embed .conta{margin:10px 0 0;font-size:14px}
+.embed #limpa{display:none}
+#lkCheio{font-weight:700;font-size:14px;text-underline-offset:3px}

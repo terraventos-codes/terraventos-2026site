@@ -3,11 +3,7 @@ import { useTranslation } from 'react-i18next';
 import './Mapa.css';
 
 export default function Mapa() {
-  const { t, i18n } = useTranslation();
-  // link para o mapa público dos imóveis (página estática em /mapa/, fora do roteador)
-  const mapLang = i18n.language?.startsWith('en') ? 'en' : i18n.language?.startsWith('es') ? 'es' : 'pt';
-  const mapHref = `/mapa/${mapLang === 'pt' ? '' : `?lang=${mapLang}`}`;
-  const mapLabel = { pt: 'Ver imóveis à venda no mapa', en: 'See properties for sale on the map', es: 'Ver propiedades en venta en el mapa' }[mapLang];
+  const { t } = useTranslation();
   const [isVisible, setIsVisible] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -67,8 +63,6 @@ export default function Mapa() {
         ></iframe>
       </div>
       
-      <a className="mapa-venda-link" href={mapHref}>{mapLabel}</a>
-
       {isMapActive && (
         <button className="mapa-deactivate" onClick={() => setIsMapActive(false)}>
           {t('mapa.deactivate') || 'Travar mapa para scroll'}
