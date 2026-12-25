@@ -48,10 +48,10 @@ h2{font-family:var(--display);font-weight:500;font-size:31px;line-height:1.12;ma
 .leaflet-marker-icon .pin{width:22px;height:22px;border-width:3px;cursor:pointer}
 .leaflet-marker-icon .pin-a{width:18px;height:18px;margin:2px}
 .leaflet-marker-icon:hover .pin{box-shadow:0 0 0 4px rgba(255,255,255,.55),0 1px 5px rgba(0,0,0,.5)}
-.tipos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.tipos{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-bottom:10px}
 .tipos button{position:relative;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:12px 10px 10px;display:grid;gap:1px;min-width:0}
 .tipos .pin{margin-bottom:8px}
-.tipos b{font-weight:600;font-size:15px;line-height:1.2}
+.tipos b{font-weight:600;font-size:min(15px,4vw);line-height:1.2}
 .tipos span{font-size:12.5px;color:var(--mut);line-height:1.25}
 .tipos em{position:absolute;right:10px;top:9px;font-style:normal;font-weight:600;font-size:17px;font-variant-numeric:tabular-nums}
 .tipos button[aria-pressed=false]{background:none;border-style:dashed;color:var(--mut)}
@@ -222,14 +222,13 @@ button,a{-webkit-tap-highlight-color:transparent}
 #btColar.lig,.lig{border:0;background:none;color:#285b6b;text-decoration:underline;text-underline-offset:3px;padding:8px 0;font-size:14.5px}
 
 /* grupos: ligado e desligado sem dúvida */
-.tipos button{padding:11px 10px 9px;transition:background .15s,opacity .15s}
+.tipos button{padding:11px 10px 9px;grid-template-rows:auto auto 1fr auto;transition:background .15s,opacity .15s}
 .tipos button[aria-pressed=true]{background:#fff;border:2px solid var(--navy)}
-.tipos button[aria-pressed=true]:after{content:"no mapa";position:absolute;right:9px;bottom:8px;font-size:11px;font-weight:700;color:#1f7a5c}
+.tipos button[aria-pressed=true]:after{content:"no mapa";margin-top:6px;font-size:11px;font-weight:700;color:#1f7a5c}
 .tipos button[aria-pressed=false]{background:none;border:2px dashed #bfae90;color:var(--mut)}
-.tipos button[aria-pressed=false]:after{content:"oculto";position:absolute;right:9px;bottom:8px;font-size:11px;font-weight:700;color:var(--mut)}
+.tipos button[aria-pressed=false]:after{content:"oculto";margin-top:6px;font-size:11px;font-weight:700;color:var(--mut)}
 .tipos button[aria-pressed=false] b{text-decoration:line-through}
 .tipos button:disabled{opacity:.6}
-.tipos span{padding-right:44px}
 .filtros summary span{font-weight:400;color:var(--mut)}
 
 /* folha: o que foi tocado, sem sair do mapa */
