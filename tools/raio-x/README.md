@@ -99,6 +99,8 @@ python3 tools/raio-x/4_cruz_perimetro.py     # perímetro da Lei 651/2019
 python3 tools/raio-x/6_leis_e_spu.py         # busca nas leis, SPU e junção de 3 e 4
 python3 tools/raio-x/8_prea_zonas.py         # zonas do Preá (Lei 761/2022) dentro do mz_cruz.json
 python3 tools/raio-x/9_docs_e_fontes.py      # orla, portarias e apresentações na busca; fontes.json
+python3 tools/raio-x/10_outros_municipios.py # leis e imóveis da União de Itarema, Amontada, Barroquinha e Jijoca (OCR; guarda o texto em RAIOX_BRUTOS/ocr)
+python3 tools/raio-x/11_infra.py             # rodovias, aeródromos e parques eólicos -> infra.json
 npx -y tsx tools/raio-x/7_imoveis.mts > /tmp/imoveis.json      # lê os anúncios do site
 RAIOX_PORTA='senha' RAIOX_PRIVADO=/pasta/com/terrenos.json RAIOX_SAIDA=/pasta/de/fora python3 tools/raio-x/7_mapa.py   # venda.json, atencao.json e a lista interna cifrada (fora do repositório)
 ```
@@ -118,6 +120,13 @@ Não há script para as camadas `car`, `sigef`, `anm`, `auto`, `emb`, `uc`, `geo
 | Leis de Camocim | https://camocim.ce.gov.br/secretarias/ama/ e https://www.camaracamocim.ce.gov.br/leis |
 | Leis de Cruz | https://prefeitura.cruz.ce.gov.br/leis/ |
 | Leis de Acaraú | https://www.acarau.ce.gov.br/leis.php |
+| Leis de Jijoca | https://www.jijocadejericoacoara.ce.gov.br/leis.php e https://www.cmjijocadejericoacoara.ce.gov.br/leis |
+| Leis de Itarema | https://www.itarema.ce.gov.br/leis.php (plano de 2023: id=1726) |
+| Leis de Amontada | https://camaraamontada.ce.gov.br/leis (956 a 959 e 1000) |
+| Rodovias | INDE, camadas `DNIT:cide_2024_25` (estaduais) e `DNIT:snv_202507a` (federais) |
+| Aeródromos | INDE, camada `MPOR:cadastrodeaerodromoscivispublicos` |
+| Parques eólicos | https://dadosabertos.aneel.gov.br, conjunto SIGA, arquivo `siga-empreendimentos-geracao.csv` |
+| Imóveis da União (RIP) | INDE, camada `SPU:qualificageo_26_nov_787174_publico_inde` |
 
 ## Limites conhecidos
 - Zonas do Preá: o mapa da Lei 761/2022 é imagem. O encaixe tem erro de 20 a 40 m; perto do limite entre zonas, só a prefeitura responde.
@@ -129,6 +138,11 @@ Não há script para as camadas `car`, `sigef`, `anm`, `auto`, `emb`, `uc`, `geo
 - Cruz: as zonas do Preá (Lei 761/2022) só existem em imagem. A sede de Cruz ficou fora.
 - Acaraú: parte das zonas da sede (Lei 2.172/2026) tem polígono com erro e ficou fora.
 - Barroquinha: o plano novo aguardava sanção em dezembro de 2026. Quando sair, tirar os avisos em `munic` e `quadro`.
-- Itarema: a lei não publica índices de construção.
+- Itarema: os índices vêm do plano de 2023 (Lei Complementar 891/2023, anexo XX). O mapa das zonas só existe em PDF e o app ainda não o lê.
+- Jijoca: os quadros de índices da Lei Complementar 109/2017 são tabelas escaneadas. A ficha manda abrir o PDF, sem repetir números.
+- Rodovias: o eixo vem do cadastro do DNIT e pode estar deslocado alguns metros; a regra avisa, não mede a faixa de domínio.
+- Aeroportos: o aviso só aparece a até 5 km do aeródromo. O de Jericoacoara fica a uns 10 km do Preá, fora da faixa de 9 km que o app cobre.
+- Parques eólicos: a ANEEL publica um ponto por parque, não cada torre. Linhas de transmissão não entram: os serviços da ANEEL (SIGEL) e da EPE não responderam em 25/12/2026.
+- Sem base pública utilizável em 25/12/2026: erosão da costa (o geoservidor da Sema, PEDEA, recusou a conexão), licenças da Semace por terreno, processos judiciais por imóvel, loteamentos aprovados e áreas de Reurb em mapa.
 - Barrinha: subzonas lidas de mapa 1:25.000. Perto do limite, só a prefeitura confirma.
 - Leis escaneadas: o texto da busca tem erros de leitura.

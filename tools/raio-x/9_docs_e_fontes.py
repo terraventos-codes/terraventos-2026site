@@ -36,6 +36,8 @@ def conta(n):
     except Exception: return None
 F = [  # grupo, base, órgão, o que traz e de quando é o dado, arquivo, link
  ('Urbanístico', 'Leis municipais com texto pesquisável', 'Prefeituras e Câmaras de Acaraú, Cruz e Camocim', 'Planos diretores, uso do solo, perímetros, meio ambiente e Reurb. Camocim: plano de 2011. Cruz: de 2008, com mudanças até 2022. Acaraú: de 2011, com perímetros de 06/2026.', 'leis/cruz', '/app/consulta/'),
+ ('Urbanístico', 'Leis de Jijoca, Itarema, Amontada e Barroquinha', 'Prefeituras e Câmaras', 'Planos diretores, uso do solo e perímetros, baixados em 25/12/2026. Itarema: plano revisto em 2023. Jijoca: de 2009, com mudanças de 2017 e lei de transição de 2025. Amontada: de 2009. Barroquinha: de 2010; o plano novo aguarda sanção.', 'leis/jijoca', '/app/consulta/#jijoca'),
+ ('Urbanístico', 'Rodovias, aeroportos e parques eólicos', 'DNIT, cadastro de aeródromos e ANEEL', 'Eixo das rodovias estaduais e federais (bases de 2024 e 2025), dois aeródromos públicos e 51 parques eólicos do cadastro da ANEEL de 01/12/2026. Linhas de transmissão ainda não entram.', 'infra', 'https://dadosabertos.aneel.gov.br/dataset/siga-sistema-de-informacoes-de-geracao-da-aneel'),
  ('Urbanístico', 'Zonas do Preá e de Caiçara', 'Prefeitura de Cruz, Lei 761/2022', 'Sete zonas do anexo V. O mapa é imagem: encaixe com erro de 20 a 40 m.', 'mz_cruz', '/app/leis/cruz-lei-761-2022-alta-resolucao.pdf'),
  ('Urbanístico', 'Perímetros urbanos', 'Cruz (Lei 651/2019), Acaraú (Lei 2.172/2026), Camocim (plano de 2011)', 'Limites com coordenadas. Em Camocim, só Tatajuba.', 'mz_acarau', '/app/consulta/'),
  ('Urbanístico', 'Plano diretor novo de Barroquinha', 'Prefeitura de Barroquinha', 'Aprovado na Câmara em 04/12/2026, aguardando sanção.', 'mz_barroquinha', 'https://drive.google.com/drive/folders/1Vx5eLYpxifvbroDxW_PvZ4HoVj-5xcjn'),
@@ -56,7 +58,7 @@ F = [  # grupo, base, órgão, o que traz e de quando é o dado, arquivo, link
  ('Posse e registro', 'Assentamentos, terras indígenas e quilombos', 'Incra e Funai', 'Dez assentamentos, duas terras indígenas e um território quilombola.', 'assent', None),
  ('Posse e registro', 'Mineração e sítios arqueológicos', 'ANM e Iphan', 'Processos minerários e sítios cadastrados.', 'anm', None),
  ('Imóveis', 'Anúncios da Terra Ventos', 'terraventos.com', 'Lidos do site em 24/12/2026. Onde o anúncio só diz a localidade, o pino é aproximado.', 'venda', 'https://www.terraventos.com/'),
- ('Imóveis', 'Terrenos em análise', 'Equipe Terra Ventos', 'Lista interna, só para quem entra com a senha.', 'privado.bin', None),
+ ('Imóveis', 'Terrenos em análise', 'Equipe Terra Ventos', 'Lista interna. Fica no servidor, fora do site, e só é entregue a quem entra com a senha.', None, None),
 ]
 out = []
 for g, n, o, t, arq, u in F:
