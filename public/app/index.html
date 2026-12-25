@@ -67,7 +67,10 @@
     <div id="map"></div>
     <div class="camadas"><button id="btCheia" aria-pressed="false" aria-label="Mapa em tela cheia" title="Tela cheia"><svg class="ic"><use href="#i-cheia"/></svg></button><button id="btCamadas" aria-expanded="false" aria-controls="painelCamadas"><svg class="ic"><use href="#i-camadas"/></svg><span>Camadas</span></button>
       <div id="painelCamadas" hidden></div></div>
-    <div id="leg" hidden><span><i style="background:#ff5a45"></i><b>Preservação:</b> em regra, não se constrói</span><span><i style="background:#ffc13d"></i><b>Uso restrito:</b> constrói com limites e estudo</span><span><i style="background:#6fcf83"></i><b>Uso sustentável:</b> ocupação com regras</span></div>
+    <div id="leg" hidden>
+      <div class="leg-t"><button type="button" id="legM" aria-expanded="true" aria-controls="legC"><i style="background:#ff5a45"></i><i style="background:#ffc13d"></i><i style="background:#6fcf83"></i><b>Cores do zoneamento</b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button type="button" id="legI" aria-label="Saiba mais sobre as cores do zoneamento">i</button></div>
+      <div class="leg-c" id="legC"><span><i style="background:#ff5a45"></i><b>Preservação:</b> em regra, não se constrói</span><span><i style="background:#ffc13d"></i><b>Uso restrito:</b> constrói com limites e estudo</span><span><i style="background:#6fcf83"></i><b>Uso sustentável:</b> ocupação com regras</span><span><i style="background:#58aef0"></i><b>Água:</b> rio, lagoa ou mar</span></div>
+    </div>
     <div id="posBar" hidden><span>Arraste o ponto até o lugar do terreno</span><label>Girar <input type="range" id="giro" min="-90" max="90" value="0"></label><button id="pFim">Analisar aqui</button><button id="pX">Cancelar</button></div>
     <div id="desenhoBar" hidden><span>Toque nos cantos do terreno</span><button id="dFim">Concluir</button><button id="dUndo">Desfazer</button><button id="dX">Cancelar</button></div>
     <p id="aviso" role="status" hidden></p>
@@ -153,6 +156,20 @@
 <div id="sel" hidden></div>
 
 
+
+<dialog id="legD" aria-labelledby="lgT">
+  <form method="dialog"><button class="sel-x" aria-label="Fechar a explicação">Fechar</button></form>
+  <h2 id="lgT">Cores do zoneamento</h2>
+  <p>O zoneamento diz o que a lei permite fazer em cada parte do litoral. No mapa, cada cor é uma classe.</p>
+  <ul class="lg-l">
+    <li><i style="background:#ff5a45"></i><div><b>Preservação</b><p>Praia, dunas, mangue e margens de rio e de lagoa. Em regra, não se pode construir casa, pousada nem lotear. O uso segue o Código Florestal, que só admite exceções.</p></div></li>
+    <li><i style="background:#ffc13d"></i><div><b>Uso restrito</b><p>Construir pode ser possível, mas com limites e estudo ambiental. Não conte com o aproveitamento normal do lote antes de consultar a prefeitura e o órgão ambiental.</p></div></li>
+    <li><i style="background:#6fcf83"></i><div><b>Uso sustentável</b><p>Área onde a ocupação é admitida. Valem as regras da prefeitura (zona, altura, tamanho do lote) e a licença ambiental, quando exigida.</p></div></li>
+    <li><i style="background:#58aef0"></i><div><b>Água</b><p>Rio, lagoa ou mar no mapa do zoneamento. As margens costumam ser área de preservação.</p></div></li>
+  </ul>
+  <p>As cores vêm do zoneamento costeiro do Estado (ZEEC) e, onde existe, do zoneamento ambiental da prefeitura. O desenho é aproximado: o limite exato depende de medição no terreno. No zoneamento municipal, as zonas da cidade aparecem em outras cores.</p>
+  <p>Para saber a zona de um terreno e o que ela permite, analise o terreno: o resultado traz a zona, a regra e a lei.</p>
+</dialog>
 
 <dialog id="ajuda" aria-labelledby="ajT">
   <form method="dialog"><button class="sel-x" aria-label="Fechar a ajuda">Fechar</button></form>

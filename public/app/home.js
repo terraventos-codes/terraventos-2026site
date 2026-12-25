@@ -167,6 +167,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-faz]'),f=b
 $('#arq').addEventListener('change',()=>{fechaSel();document.body.classList.remove('cheia')});
 $('#btDesenhar').addEventListener('click',()=>{fechaSel();noMapa()});
 
+/* ---------- legenda do zoneamento: recolhe para uma linha e tem um (i) com a explicação ---------- */
+{const lg=$('#leg'),bm=$('#legM'),ld=$('#legD'),K='tv-raiox-leg';
+  const rec=m=>{lg.classList.toggle('min',m);bm.setAttribute('aria-expanded',!m);try{localStorage.setItem(K,m?'1':'0')}catch(e){}};
+  let ini=innerWidth<700;try{const v=localStorage.getItem(K);if(v)ini=v==='1'}catch(e){}   // no celular começa recolhida, para não cobrir o mapa
+  rec(ini);bm.onclick=()=>rec(!lg.classList.contains('min'));
+  $('#legI').onclick=()=>ld.showModal?ld.showModal():ld.setAttribute('open','');ld.onclick=e=>{if(e.target===ld)ld.close()}}
+
 /* ---------- camadas: marcar tudo, limpar, contar ---------- */
 const PC=$('#painelCamadas'),bc=$('#btCamadas');
 PC.insertAdjacentHTML('afterbegin','<div class="cam-top"><b>Camadas do mapa</b><button type="button" data-cam="x" aria-label="Fechar as camadas">Fechar</button></div><div class="cam-ac"><button type="button" data-cam="1">Marcar tudo</button><button type="button" data-cam="0">Limpar</button></div><p class="cam-dica">Cada camada desenha no mapa uma regra ou um risco. Marque as que quiser ver.</p>');

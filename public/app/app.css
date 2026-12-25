@@ -139,3 +139,6 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;font-si
 
 .consulta{display:block;margin-top:34px;padding:16px 18px;border-radius:10px;background:#15242f;color:#fff;text-decoration:none}.consulta b{display:block;font-size:18px;font-weight:600}.consulta span{font-size:15px;opacity:.85}.consulta+.leis{margin-top:12px}
 @media print{.consulta{display:none}}
+
+/* logo do topo menor no celular */
+@media(max-width:700px){.brand{width:98px;height:40px}.brand img{width:132px;left:-19px;top:-6px}}
