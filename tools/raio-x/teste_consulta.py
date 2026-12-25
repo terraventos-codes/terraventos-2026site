@@ -17,7 +17,9 @@ def api(r):
     q=r.request
     if q.method=='GET':
         return r.fulfill(json={'car':[{'type':'Feature','geometry':{'type':'Polygon','coordinates':[[[-40.42,-2.83],[-40.39,-2.83],[-40.39,-2.80],[-40.42,-2.80],[-40.42,-2.83]]]},'properties':{'c':CAR,'s':'AT','a':50,'t':'IRU','k':''}}],'emb':[]})
-    b=json.loads(q.post_data);calls.append(b['servico'])
+    b=json.loads(q.post_data)
+    if b.get('a')=='interno':return r.fulfill(json={'erro':'sem_lista'})   # a lista interna não entra neste teste
+    calls.append(b['servico'])
     d={'rr_saldo':{'ok':True,'dados':{'balance':100}},'car_dados':{'ok':True,'dados':{'cadastrante':{'nome':'X'},'dados_basicos':{'nome_imovel':'Sítio Teste','area':50},'titulares':[{'nome':'Fulano <b>','cpfCnpj':'***.111'}],'matriculas':[{'numero':'123','livro':'2','area':50,'cod_imovel_incra':'950.123.456.789-0','municipioCartorio':{'nome':'Cruz'},'proprietarios':[{'nome':'Beltrano','cpf_cnpj':'222'}]}]}}}.get(b['servico'],{'ok':True,'vazio':True})
     r.fulfill(json=d)
 B=sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8123'
@@ -25,7 +27,7 @@ C=B+'/app/consulta/index.html' if '8123' in B else B+'/app/consulta/'
 A=B+'/app/index.html' if '8123' in B else B+'/app'
 with sync_playwright() as p:
     b=p.chromium.launch();pg=b.new_page(viewport={'width':420,'height':900});er=[];pg.on('pageerror',lambda e:er.append(str(e)));pg.on('response',lambda r:r.status>399 and er.append(f'{r.status} {r.url}'))
-    for m in('acarau','cruz','camocim'):
+    for m in('acarau','cruz','camocim','jijoca','itarema','amontada','barroquinha'):
         pg.goto(C+'#'+m);pg.reload();entra(pg);pg.wait_for_selector('#lst li');pg.wait_for_selector('#rt table');print('##',m,pg.locator('#lst li').count(),pg.inner_text('#rip p'),'largura',pg.evaluate('document.documentElement.scrollWidth'))
         pg.screenshot(path=f'/tmp/k_{m}.png',full_page=True)
         for q in('altura','recuo','pousada','duna','lote mínimo','faixa de praia','condominio','Tatajuba'):
