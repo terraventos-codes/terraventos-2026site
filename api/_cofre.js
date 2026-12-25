@@ -5,6 +5,7 @@
 //   t/...         vagas de tentativa de código           l/<dia>/...      limite por endereço de rede
 //   e/<id>.json   visitas de quem entra com a senha da equipe
 //   p/<data>-<n>.json  pedidos de laudo ao advogado recomendado
+//   g/estado.json e g/t/  última leitura de cada fonte oficial (vigia das fontes, api/vigia.js)
 // Quando houver acesso ao banco, o caminho natural é passar isto para tabelas.
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 

@@ -233,3 +233,7 @@ if(!veioLink&&!new URLSearchParams(location.search).get('ver'))map.fitBounds([[-
 window.__home={IT,pinta,escolhe};
 document.dispatchEvent(new Event('home-pronta'));
 })();
+
+/* ---------- vigia das fontes: mostra em "Sobre os dados" quando as fontes oficiais foram reconferidas (api/vigia.js) ---------- */
+fetch('/api/vigia?a=estado').then(r=>r.json()).then(v=>{if(!v.ultima||!$('#mais summary'))return;const p=document.createElement('p');p.className='vigia';
+  p.textContent=`Fontes oficiais reconferidas em ${new Date(v.ultima).toLocaleDateString('pt-BR')}: ${v.fontes} páginas de leis e bases públicas. ${v.mudaram?`${v.mudaram} ${v.mudaram===1?'mudou na origem e está':'mudaram na origem e estão'} em revisão.`:'Nenhuma mudança pendente.'}`;$('#mais summary').after(p)}).catch(()=>{});

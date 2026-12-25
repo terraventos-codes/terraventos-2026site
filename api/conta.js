@@ -28,7 +28,7 @@ function rede(s) {   // aceita @perfil do Instagram ou link do Instagram ou do L
 }
 
 /* ---- e-mail ---- */
-const carta = (titulo, corpo, botao) => `<!doctype html><html lang="pt-BR"><body style="margin:0;background:#f5f0e7;font-family:Arial,Helvetica,sans-serif;color:#1c2a33">
+export const carta = (titulo, corpo, botao) => `<!doctype html><html lang="pt-BR"><body style="margin:0;background:#f5f0e7;font-family:Arial,Helvetica,sans-serif;color:#1c2a33">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f0e7"><tr><td align="center" style="padding:28px 14px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:14px"><tr><td style="padding:30px 28px">
 <img src="${SITE}/app/img/logo-email.png" width="150" alt="Terra Ventos" style="display:block;border:0;margin:0 0 22px -10px">
@@ -47,7 +47,7 @@ async function email(para, assunto, html, texto, responder) {
     return r.ok;
   } catch { return false; }
 }
-const avisaAdmins = (assunto, html, texto, responder) => Promise.all(ADMINS().map((a) => email(a, assunto, html, texto, responder)));
+export const avisaAdmins = (assunto, html, texto, responder) => Promise.all(ADMINS().map((a) => email(a, assunto, html, texto, responder)));
 
 /* ---- contas ---- */
 const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -179,8 +179,14 @@ export default async function handler(req, res) {
 
     if (!admin(u) || u.status !== 'aprovado') return sai({ erro: 'sem_permissao' }, 403);
     if (c.a === 'adm_lista') {
-      const [us, eq, pd] = await Promise.all([todos('u'), todos('e'), todos('p')]);
-      return sai({ laudos: pd.sort((a, b) => String(b.em).localeCompare(String(a.em))).slice(0, 200), usuarios: us.filter((x) => x.status !== 'novo' || Date.now() - Date.parse(x.criado) < 7 * 864e5).map(paraPainel), equipe: eq.map((x) => ({ email: x.email, visitas: x.visitas || 0, ultimo: x.ultimo || null })) });
+      const [us, eq, pd, vg] = await Promise.all([todos('u'), todos('e'), todos('p'), le('g/estado.json').catch(() => null)]);
+      return sai({ vigia: vg ? { ultima: vg.ultima, itens: Object.entries(vg.itens).map(([id, x]) => ({ id, n: x.n, u: x.u, manual: !!x.manual, visto: x.visto || null, mudou: x.mudou || null, pendente: !!x.pendente, falhas: x.falhas || 0, erro: x.erro || '', novo: x.novo || [] })) } : null, laudos: pd.sort((a, b) => String(b.em).localeCompare(String(a.em))).slice(0, 200), usuarios: us.filter((x) => x.status !== 'novo' || Date.now() - Date.parse(x.criado) < 7 * 864e5).map(paraPainel), equipe: eq.map((x) => ({ email: x.email, visitas: x.visitas || 0, ultimo: x.ultimo || null })) });
+    }
+    if (c.a === 'adm_vigia') {   // marca uma fonte como revisada depois que alguém conferiu a mudança
+      const vg = await le('g/estado.json'), it = vg && vg.itens[String(c.id || '')];
+      if (!it) return sai({ erro: 'sem_cadastro' }, 404);
+      it.pendente = false; it.revisado = agora(); it.novo = []; await grava('g/estado.json', vg);
+      return sai({ ok: true });
     }
     if (c.a === 'adm_muda') {
       const alvo = /^[0-9a-f]{32}$/.test(c.id || '') ? await le(`u/${c.id}.json`) : null;

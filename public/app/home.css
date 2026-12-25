@@ -511,3 +511,5 @@ main{display:flex;flex-direction:column}
 #laudoD .ld-ok{margin:8px 0 0;padding:14px;border-radius:12px;background:#fff;font-size:16px;line-height:1.5;overflow-wrap:anywhere}
 /* conta de convidado não vê o bloco de consultas pagas, que é de uso interno da equipe */
 .convidado .pago{display:none}
+/* linha do vigia das fontes em Sobre os dados */
+#mais .vigia{margin:10px 0 4px;padding:10px 12px;border-radius:10px;background:#fff;font-size:14.5px;line-height:1.45;color:var(--ink)}

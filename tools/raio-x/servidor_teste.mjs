@@ -7,16 +7,21 @@ import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const PORTA = +(process.argv[2] || 8140), FALSO = PORTA + 1, CHAVE = 'chave-de-teste';
-Object.assign(process.env, { VITE_SUPABASE_URL: `http://127.0.0.1:${FALSO}`, SUPABASE_SERVICE_ROLE_KEY: CHAVE, BREVO_API_KEY: 'brevo-de-teste', RAIOX_BREVO_URL: `http://127.0.0.1:${FALSO}/brevo`, RAIOX_ADMINS: 'admin@teste.dev' });
+Object.assign(process.env, { VITE_SUPABASE_URL: `http://127.0.0.1:${FALSO}`, SUPABASE_SERVICE_ROLE_KEY: CHAVE, BREVO_API_KEY: 'brevo-de-teste', RAIOX_BREVO_URL: `http://127.0.0.1:${FALSO}/brevo`, RAIOX_ADMINS: 'admin@teste.dev', RAIOX_VIGIA_LISTA: `http://127.0.0.1:${FALSO}/vigia-lista`, RAIOX_VIGIA_HORAS: '0' });
 for (const k of ['RAIOX_INTERNO', 'RAIOX_INTERNO_V', 'RAIOX_SENHA']) delete process.env[k];
 const corpo = (req) => new Promise((ok) => { let b = ''; req.on('data', (x) => (b += x)); req.on('end', () => ok(b)); });
 const j = (res, st, d) => { res.writeHead(st, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(d)); };
 
 /* ---- Supabase Storage e Brevo de mentira ---- */
 const baldes = new Map(), emails = [];
+let leiNova = false;   // GET /__lei-nova faz a página de leis de mentira ganhar uma lei, para testar o vigia das fontes
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x'), b = await corpo(req);
   if (u.pathname === '/brevo') { if (req.headers['api-key'] !== 'brevo-de-teste') return j(res, 401, {}); emails.push(JSON.parse(b)); return j(res, 201, { messageId: 'x' }); }
+  if (u.pathname === '/vigia-lista') return j(res, 200, [{ id: 'leis', n: 'Leis de mentira', u: `http://127.0.0.1:${FALSO}/pag/leis` }, { id: 'fixa', n: 'Página que não muda', u: `http://127.0.0.1:${FALSO}/pag/fixa` }, { id: 'caida', n: 'Página fora do ar', u: `http://127.0.0.1:${FALSO}/pag/caida` }, { id: 'pasta', n: 'Pasta do Drive', u: 'https://drive.google.com/x', manual: true }]);
+  if (u.pathname === '/__lei-nova') { leiNova = true; return j(res, 200, {}); }
+  if (u.pathname === '/pag/caida') return j(res, 500, {});
+  if (u.pathname.startsWith('/pag/')) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end(`<html><head><script>var t=${Date.now()}</script></head><body><h1>Leis</h1><p>Legislação municipal publicada</p><ul><li><a href="/1">Lei 100/2025 - Plano diretor</a></li><li>Lei 101/2025 - Uso do solo</li>${leiNova && u.pathname === '/pag/leis' ? '<li>Lei 102/2026 - Zoneamento ambiental novo</li>' : ''}</ul></body></html>`); }
   if (u.pathname.startsWith('/rest/v1/')) return j(res, 404, { message: 'tabela não existe' });
   if (req.headers.authorization !== `Bearer ${CHAVE}` || req.headers.apikey !== CHAVE) return j(res, 401, { error: 'sem chave' });
   let m;
@@ -40,11 +45,12 @@ http.createServer(async (req, res) => {
 
 /* ---- site e funções ---- */
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '../../public');
-const conta = (await import('../../api/conta.js')).default, raiox = (await import('../../api/raiox.js')).default;
+const conta = (await import('../../api/conta.js')).default, raiox = (await import('../../api/raiox.js')).default, vigia = (await import('../../api/vigia.js')).default;
 const TIPO = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.avif': 'image/avif', '.jpg': 'image/jpeg', '.bin': 'application/octet-stream', '.pdf': 'application/pdf' };
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
   if (u.pathname === '/__emails') return j(res, 200, emails);
+  if (u.pathname === '/__lei-nova') { leiNova = true; return j(res, 200, {}); }
   if (u.pathname === '/__cofre') return j(res, 200, Object.fromEntries([...(baldes.get('raiox-contas') || new Map())].map(([k, v]) => [k, JSON.parse(v)])));
   if (u.pathname === '/api/conta' || (u.pathname === '/api/raiox' && req.method === 'POST')) {
     const b = await corpo(req); let d = {}; try { d = JSON.parse(b); } catch {}
@@ -52,6 +58,7 @@ http.createServer(async (req, res) => {
     req.body = d; req.query = Object.fromEntries(u.searchParams);
     return (u.pathname === '/api/conta' ? conta : raiox)(req, r);
   }
+  if (u.pathname === '/api/vigia') { const r = { status(s) { res.statusCode = s; return r; }, setHeader: (k, v) => res.setHeader(k, v), json(x) { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(x)); return r; } }; req.query = Object.fromEntries(u.searchParams); return vigia(req, r); }
   if (u.pathname === '/api/raiox') return j(res, 200, u.searchParams.get('a') === 'mapa' ? { erro: 'sem_coordenada' } : { car: [], emb: [] });
   let c = normalize(decodeURIComponent(u.pathname)); if (c.endsWith('/')) c += 'index.html';
   try { const f = await readFile(join(RAIZ, c)); res.writeHead(200, { 'Content-Type': TIPO[extname(c)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); res.end(f); }

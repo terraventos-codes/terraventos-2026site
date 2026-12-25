@@ -79,6 +79,15 @@ Quem não é da equipe entra com conta própria. Arquivos: `public/app/conta.js`
 - **Teste.** `python3 tools/raio-x/teste_conta.py` sobe o `servidor_teste.mjs` (funções de verdade, Supabase e Brevo de mentira, só em 127.0.0.1) e confere servidor e telas. Para conferir o cofre no ar sem criar conta: `curl -X POST https://www.terraventos.com/api/conta -H 'Content-Type: application/json' -d '{"a":"saude"}'`.
 - Mudou o texto de `/app/termos/`? Mude a versão ali e a constante `TV` no `porta.js`: todos aceitam de novo.
 
+## Vigia das fontes
+`api/vigia.js` relê, nos dias 1 e 15 de cada mês (cron no `vercel.json`, 9h UTC), as páginas oficiais listadas em `public/app/dados/vigia.json` e compara com a leitura anterior, guardada no cofre em `g/`.
+- **O que ele compara.** O texto que uma pessoa leria na página (sem scripts nem marcação). Em arquivo que não é texto, o tamanho e a data informados pelo servidor. Lei nova numa lista de leis aparece no aviso como "texto novo".
+- **O que ele faz.** Manda um e-mail aos administradores a cada rodada (o que mudou, o que não conseguiu ler) e mostra tudo no painel `/app/admin/`. **Não altera dado do app**: a atualização continua sendo feita por uma pessoa, que depois marca a fonte como revisada.
+- **O que ele não faz.** Não lê pasta do Google Drive (itens com `"manual": true`) e não procura fonte nova sozinho: isso é pesquisa, feita à parte.
+- **No app.** "Sobre os dados" mostra a data da última conferência (`GET /api/vigia?a=estado`).
+- **Rodar fora de hora.** `GET /api/vigia` (no máximo uma vez a cada 20 horas). Com a variável `CRON_SECRET` no Vercel, só o cron dispara.
+- Página que muda sozinha a cada visita (contador, data do dia) gera alerta falso: tire do `vigia.json` ou troque por um endereço mais estável.
+
 ## Onde mexer no `app.js`
 - `analisa(t)`: cruza o terreno com as camadas e cria cada item com `add(situação, título, resumo, detalhe, fonte, grupo)`.
 - `munic(T, m, mar)`: regras de cada prefeitura (zona, lote, ocupação, altura). Mudou uma lei, é aqui, e também em `M` no `consulta/consulta.js`.

@@ -1,0 +1,18 @@
+[
+  {"id": "cruz-leis", "n": "Leis de Cruz (prefeitura)", "u": "https://prefeitura.cruz.ce.gov.br/leis/"},
+  {"id": "cruz-zoneamento", "n": "Zoneamento ambiental de Cruz (Lei 782/2022, anexos)", "u": "https://prefeitura.cruz.ce.gov.br/leis/lei-782-2022-anexos/"},
+  {"id": "acarau-leis", "n": "Leis de Acaraú (prefeitura)", "u": "https://www.acarau.ce.gov.br/leis.php"},
+  {"id": "camocim-ama", "n": "Camocim: Autarquia de Meio Ambiente", "u": "https://camocim.ce.gov.br/secretarias/ama/"},
+  {"id": "camocim-camara", "n": "Leis de Camocim (Câmara)", "u": "https://www.camaracamocim.ce.gov.br/leis"},
+  {"id": "jijoca-leis", "n": "Leis de Jijoca de Jericoacoara (prefeitura)", "u": "https://www.jijocadejericoacoara.ce.gov.br/leis.php"},
+  {"id": "jijoca-camara", "n": "Leis de Jijoca de Jericoacoara (Câmara)", "u": "https://www.cmjijocadejericoacoara.ce.gov.br/leis"},
+  {"id": "itarema-leis", "n": "Leis de Itarema (prefeitura)", "u": "https://www.itarema.ce.gov.br/leis.php"},
+  {"id": "amontada-camara", "n": "Leis de Amontada (Câmara)", "u": "https://camaraamontada.ce.gov.br/leis"},
+  {"id": "spu-camadas", "n": "SPU: camadas publicadas (linha de 1831, marinha, praia, imóveis da União)", "u": "https://geoservicos.inde.gov.br/geoserver/SPU/ows?service=WFS&version=2.0.0&request=GetCapabilities"},
+  {"id": "dnit-camadas", "n": "DNIT: camadas de rodovias", "u": "https://geoservicos.inde.gov.br/geoserver/DNIT/ows?service=WFS&version=2.0.0&request=GetCapabilities"},
+  {"id": "aneel-siga", "n": "ANEEL: cadastro de usinas (parques eólicos)", "u": "https://dadosabertos.aneel.gov.br/api/3/action/package_show?id=siga-sistema-de-informacoes-de-geracao-da-aneel"},
+  {"id": "ibama-embargos", "n": "Ibama: serviços de embargos", "u": "https://pamgia.ibama.gov.br/server/rest/services?f=json"},
+  {"id": "cnuc", "n": "Cadastro Nacional de Unidades de Conservação", "u": "https://cnuc.mma.gov.br/"},
+  {"id": "zeec-sema", "n": "ZEEC do Ceará (pasta da Sema no Drive)", "u": "https://drive.google.com/drive/folders/1qcQ1_eJ0DYaKsUL5wO0rBq6Mdz-5MFjI", "manual": true},
+  {"id": "barroquinha-plano", "n": "Plano diretor novo de Barroquinha (pasta oficial no Drive)", "u": "https://drive.google.com/drive/folders/1Vx5eLYpxifvbroDxW_PvZ4HoVj-5xcjn", "manual": true}
+]

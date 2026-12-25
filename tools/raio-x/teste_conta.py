@@ -63,6 +63,14 @@ st,r=api('adm_muda',t=ta,id=jid,o='apagar');ok(r.get('apagado')==jid and api('eu
 aid=[x['id'] for x in api('adm_lista',t=ta)[1]['usuarios'] if x['admin']][0]
 ok(api('adm_muda',t=ta,id=aid,o='apagar')[0]==403 and api('adm_muda',t=ta,id=aid,o='bloquear')[0]==403,'administrador não é apagado nem bloqueado')
 r=[api('cadastro',ip='9.9.9.9',**{**C,'email':f'x{i}@exemplo.com'})[0] for i in range(10)];ok(r.count(200)==8 and r.count(429)==2,'limite de 8 cadastros por dia no mesmo endereço')
+# vigia das fontes: relê as páginas oficiais, compara com a leitura anterior e avisa
+v=get('/api/vigia');ok(v.get('rodou') and v['lidas']==2 and v['mudou']==[] and len(v['fora_do_ar'])==1 and any(m['subject'].startswith('Vigia das fontes ligado: 2') for m in get('/__emails')),'vigia: primeira leitura guarda a referência e avisa que ligou')
+v=get('/api/vigia');ok(v['mudou']==[] and get('/api/vigia?a=estado')['mudaram']==0,'vigia: página igual não vira alerta, mesmo com script diferente a cada carga')
+get('/__lei-nova');v=get('/api/vigia');e=[m for m in get('/__emails') if m['subject'].startswith('Vigia das fontes: 1 mudou')]
+ok(v['mudou']==['Leis de mentira'] and len(e)==1 and 'Lei 102/2026' in e[0]['htmlContent'] and 'Página fora do ar' in e[0]['htmlContent'],'vigia: lei nova na página vira alerta por e-mail, com o texto novo')
+vg=api('adm_lista',t=ta)[1]['vigia'];p=[x for x in vg['itens'] if x['pendente']]
+ok(len(p)==1 and p[0]['novo']==['Lei 102/2026 - Zoneamento ambiental novo'] and get('/api/vigia?a=estado')=={'ultima':vg['ultima'],'fontes':3,'mudaram':1,'fora':1},'vigia: painel e resumo público mostram a fonte que mudou')
+ok(api('adm_vigia',t=tj,id='leis')[0]!=200 and api('adm_vigia',t=ta,id='leis')[1]=={'ok':True} and get('/api/vigia?a=estado')['mudaram']==0,'vigia: só o administrador marca a fonte como revisada')
 # pedido de laudo ao advogado recomendado
 L=dict(nome='Carla Mendes',email='carla@exemplo.com',fone='(85) 99999-0000 <x>',obs='Só tem posse. Dá para regularizar?',aceite=True,terreno=dict(nome='lote <b>',mun='Cruz',area=1250.4,tit='Atenção',lat=-2.8196,lon=-40.40605))
 ok(api('laudo',**{**L,'aceite':False})[1].get('erro')=='aceite' and api('laudo',**{**L,'nome':'C'})[1].get('erro')=='nome' and api('laudo',**{**L,'email':'x'})[1].get('erro')=='email_invalido','laudo: valida nome, e-mail e autorização')

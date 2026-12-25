@@ -31,6 +31,10 @@ async function carrega(){if(!T)return some('Entre no <a href="/app/">Raio-X</a> 
   US=r.usuarios;$('#corpo').hidden=false;
   $('#sub').textContent=`${US.filter(u=>u.status==='aprovado').length} com acesso · ${US.filter(u=>u.status==='pendente').length} aguardando`;
   $('#equipe').innerHTML=r.equipe.length?'<table><tr><th>E-mail informado</th><th>Visitas</th><th>Última</th></tr>'+r.equipe.sort((a,b)=>String(b.ultimo).localeCompare(String(a.ultimo))).map(e=>`<tr><td>${esc(e.email)}</td><td>${e.visitas}</td><td>${dia(e.ultimo)}</td></tr>`).join('')+'</table>':'<p>Nenhuma visita registrada ainda.</p>';
+  const V=r.vigia,pend=V?V.itens.filter(x=>x.pendente):[];$('#sVigia').textContent=V&&V.ultima?`Vigia das fontes (${pend.length} para revisar · conferido em ${dia(V.ultima)})`:'Vigia das fontes (ainda não rodou)';$('#dVigia').open=pend.length>0;
+  $('#vigia').innerHTML=V&&V.ultima?'<p>A cada 15 dias o vigia relê as páginas oficiais e avisa por e-mail o que mudou. Ele não altera o app: depois de conferir e atualizar o dado, marque a fonte como revisada.</p>'+V.itens.sort((a,b)=>b.pendente-a.pendente||a.n.localeCompare(b.n)).map(x=>`<div class="cd" data-v="${esc(x.id)}"><h2>${esc(x.n)} <span class="st ${x.pendente?'pendente':x.manual?'':x.falhas>=2?'recusado':'aprovado'}">${x.pendente?'Mudou na origem':x.manual?'Conferir à mão':x.falhas>=2?'Fora do ar':'Sem mudança'}</span></h2>
+    <p><a href="${esc(/^https:\/\//.test(x.u)?x.u:'#')}" target="_blank" rel="noopener noreferrer">${esc(x.u.replace(/^https:\/\/(www\.)?/,'').slice(0,70))}</a></p>${x.novo.length?`<p>Texto novo: ${x.novo.map(esc).join(' · ')}</p>`:''}
+    <p class="dt">${x.manual?'Pasta do Google Drive: o vigia não consegue ler.':x.visto?'Lida em '+dia(x.visto):'Ainda não lida'}${x.mudou?' · mudou em '+dia(x.mudou):''}${x.erro?' · '+esc(x.erro):''}</p>${x.pendente?'<div class="pn-ac"><button type="button" class="ok" data-rev="1">Marcar como revisada</button></div>':''}</div>`).join(''):'<p>O vigia roda sozinho nos dias 1 e 15 de cada mês.</p>';
   const L=r.laudos||[];$('#sLaudos').textContent=`Pedidos de laudo (${L.length})`;$('#dLaudos').open=L.length>0;
   $('#laudos').innerHTML=L.length?L.map(p=>{const t=p.terreno||{},f=String(p.fone||'').replace(/\D/g,''),m=/^https:\/\/www\.google\.com\/maps\//.test(p.mapa||'')?p.mapa:'';
     return `<div class="cd"><h2>${esc(p.nome)}</h2><p><a href="mailto:${esc(p.email)}">${esc(p.email)}</a>${f.length>=10?` · <a href="https://wa.me/${f.length<=11?'55'+f:f}" target="_blank" rel="noopener noreferrer">${esc(p.fone)}</a>`:p.fone?' · '+esc(p.fone):''}</p>
@@ -38,6 +42,7 @@ async function carrega(){if(!T)return some('Entre no <a href="/app/">Raio-X</a> 
   pinta()}
 $('#filtros').onclick=e=>{const b=e.target.closest('[data-f]');if(b){filtro=b.dataset.f;pinta()}};
 $('#busca').oninput=pinta;
+$('#vigia').onclick=async e=>{const b=e.target.closest('[data-rev]');if(!b)return;b.disabled=true;const r=await api('adm_vigia',{id:b.closest('.cd').dataset.v});if(r.ok)carrega();else b.disabled=false};
 $('#lista').onclick=async e=>{const b=e.target.closest('[data-o]');if(!b)return;const li=b.closest('.cd'),u=US.find(x=>x.id===li.dataset.id),o=b.dataset.o;
   const PERG={apagar:`Apagar o cadastro de ${u.nome}? Não dá para desfazer.`,recusar:`Recusar o pedido de ${u.nome}?`,bloquear:`Bloquear o acesso de ${u.nome}?`};
   if(PERG[o]&&!confirm(PERG[o]))return;
