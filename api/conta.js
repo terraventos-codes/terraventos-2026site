@@ -28,7 +28,21 @@ function rede(s) {   // aceita @perfil do Instagram ou link do Instagram ou do L
 }
 
 /* ---- e-mail ---- */
-export const carta = (titulo, corpo, botao) => `<!doctype html><html lang="pt-BR"><body style="margin:0;background:#f5f0e7;font-family:Arial,Helvetica,sans-serif;color:#1c2a33">
+// Os e-mails para a pessoa (código e liberação) saem no idioma em que ela usa o app. Os da equipe, sempre em português.
+const LG = ['pt', 'en', 'es', 'fr', 'it'], lng = (x) => (LG.includes(x) ? x : 'pt');
+const EM = {
+  pt: { rodape: 'O Raio-X é uma triagem com dados públicos. Não é laudo, parecer jurídico nem certidão.', cod_a: '{cod} é o seu código do Raio-X', cod_t: 'Seu código de entrada', cod_1: 'Use este código para entrar no Raio-X do litoral. Ele vale por 15 minutos.', cod_2: 'Se você não pediu este código, ignore este e-mail.',
+    apr_a: 'Seu acesso ao Raio-X do litoral está liberado', apr_t: 'Seu acesso está liberado', apr_1: 'Olá, {nome}. A luz está acesa: você já pode usar o Raio-X do litoral para ver além da vista antes de comprar.', apr_2: 'Para entrar, informe este e-mail e digite o código que enviamos na hora. Não há senha.', apr_3: 'Quer convidar alguém? Seu link:', apr_4: '', apr_b: 'Abrir o Raio-X' },
+  en: { rodape: 'Raio-X is a screening tool built on public data. It is not a report, a legal opinion or a certificate.', cod_a: '{cod} is your Raio-X code', cod_t: 'Your sign-in code', cod_1: 'Use this code to sign in to Raio-X do litoral. It is valid for 15 minutes.', cod_2: "If you didn't ask for this code, ignore this email.",
+    apr_a: 'Your access to Raio-X do litoral is ready', apr_t: "You're in", apr_1: 'Hi {nome}. The light is on: you can now use Raio-X do litoral to see beyond the view before you buy.', apr_2: 'To sign in, enter this email and type the code we send you on the spot. No password.', apr_3: 'Want to invite someone? Your link:', apr_4: 'The analysis and the laws are in Portuguese for now.', apr_b: 'Open Raio-X' },
+  es: { rodape: 'Raio-X es un filtro hecho con datos públicos. No es un informe, un dictamen jurídico ni un certificado.', cod_a: '{cod} es tu código de Raio-X', cod_t: 'Tu código de entrada', cod_1: 'Usa este código para entrar en Raio-X do litoral. Vale por 15 minutos.', cod_2: 'Si no pediste este código, ignora este correo.',
+    apr_a: 'Tu acceso a Raio-X do litoral está listo', apr_t: 'Ya tienes acceso', apr_1: 'Hola, {nome}. La luz está encendida: ya puedes usar Raio-X do litoral para mirar más allá de la vista antes de comprar.', apr_2: 'Para entrar, escribe este correo y el código que te enviamos al instante. Sin contraseña.', apr_3: '¿Quieres invitar a alguien? Tu enlace:', apr_4: 'El análisis y las leyes están en portugués por ahora.', apr_b: 'Abrir Raio-X' },
+  fr: { rodape: "Raio-X est un outil de premier tri fondé sur des données publiques. Ce n'est ni un rapport, ni un avis juridique, ni un certificat.", cod_a: '{cod} est votre code Raio-X', cod_t: 'Votre code de connexion', cod_1: 'Utilisez ce code pour vous connecter à Raio-X do litoral. Il est valable 15 minutes.', cod_2: "Si vous n'avez pas demandé ce code, ignorez cet e-mail.",
+    apr_a: 'Votre accès à Raio-X do litoral est ouvert', apr_t: 'Votre accès est ouvert', apr_1: "Bonjour {nome}. La lumière est allumée : vous pouvez maintenant utiliser Raio-X do litoral pour voir au-delà de la vue avant d'acheter.", apr_2: 'Pour vous connecter, indiquez cet e-mail puis le code que nous vous envoyons aussitôt. Pas de mot de passe.', apr_3: "Envie d'inviter quelqu'un ? Votre lien :", apr_4: "L'analyse et les lois sont en portugais pour le moment.", apr_b: 'Ouvrir Raio-X' },
+  it: { rodape: 'Raio-X è uno strumento di prima verifica basato su dati pubblici. Non è una perizia, un parere legale né un certificato.', cod_a: '{cod} è il tuo codice Raio-X', cod_t: 'Il tuo codice di accesso', cod_1: 'Usa questo codice per entrare in Raio-X do litoral. Vale 15 minuti.', cod_2: 'Se non hai chiesto questo codice, ignora questa e-mail.',
+    apr_a: 'Il tuo accesso a Raio-X do litoral è attivo', apr_t: 'Il tuo accesso è attivo', apr_1: 'Ciao {nome}. La luce è accesa: ora puoi usare Raio-X do litoral per guardare oltre la vista prima di comprare.', apr_2: 'Per entrare, inserisci questa e-mail e il codice che ti inviamo subito. Nessuna password.', apr_3: 'Vuoi invitare qualcuno? Il tuo link:', apr_4: "L'analisi e le leggi sono per ora in portoghese.", apr_b: 'Apri Raio-X' },
+};
+export const carta = (titulo, corpo, botao, lang = 'pt') => `<!doctype html><html lang="${lng(lang)}"><body style="margin:0;background:#f5f0e7;font-family:Arial,Helvetica,sans-serif;color:#1c2a33">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f0e7"><tr><td align="center" style="padding:28px 14px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:14px"><tr><td style="padding:30px 28px">
 <img src="${SITE}/app/img/logo-email.png" width="150" alt="Terra Ventos" style="display:block;border:0;margin:0 0 22px -10px">
@@ -36,7 +50,7 @@ export const carta = (titulo, corpo, botao) => `<!doctype html><html lang="pt-BR
 <div style="font-size:16px;line-height:1.55">${corpo}</div>
 ${botao ? `<p style="margin:24px 0 0"><a href="${botao[1]}" style="display:inline-block;background:#15242f;color:#ffffff;text-decoration:none;font-weight:bold;border-radius:10px;padding:13px 22px">${botao[0]}</a></p>` : ''}
 </td></tr></table>
-<p style="max-width:520px;margin:16px auto 0;font-size:12px;line-height:1.5;color:#5f6a6c">Terra Ventos · CRECI/CE 31013 · terraventos.com<br>O Raio-X é uma triagem com dados públicos. Não é laudo, parecer jurídico nem certidão.</p>
+<p style="max-width:520px;margin:16px auto 0;font-size:12px;line-height:1.5;color:#5f6a6c">Terra Ventos · CRECI/CE 31013 · terraventos.com<br>${EM[lng(lang)].rodape}</p>
 </td></tr></table></body></html>`;
 async function email(para, assunto, html, texto, responder) {
   const k = process.env.BREVO_API_KEY;
@@ -61,7 +75,7 @@ async function novoCodigo(id) {   // código de indicação: 6 letras e números
 const admin = (u) => ADMINS().includes(u.email);
 const publico = (u) => ({ nome: u.nome, email: u.email, perfil: u.perfil, status: u.status, cod: u.cod, ind: u.ind || { cad: 0, apr: 0 }, admin: admin(u) });
 const paraPainel = (u) => ({ id: u.id, nome: u.nome, email: u.email, rede: u.rede, perfil: PERFIS[u.perfil] || u.perfil, status: u.status, cod: u.cod, ref: u.ref || '', ind: u.ind || { cad: 0, apr: 0 },
-  criado: u.criado, confirmado: u.confirmado || null, aprovado: u.aprovado || null, ultimo: u.ultimo || null, visitas: u.visitas || 0, admin: admin(u) });
+  lang: u.lang || 'pt', criado: u.criado, confirmado: u.confirmado || null, aprovado: u.aprovado || null, ultimo: u.ultimo || null, visitas: u.visitas || 0, admin: admin(u) });
 async function somaIndicacao(ref, campo) {
   if (!ref) return;
   const r = await le(`r/${ref}.json`).catch(() => null), d = r && r.id ? await le(`u/${r.id}.json`).catch(() => null) : null;
@@ -77,9 +91,10 @@ async function mandaCodigo(u) {   // no máximo 1 por minuto e 6 por hora para o
   if (u.login) apaga([0, 1, 2, 3, 4].map((k) => `t/${u.id}-${u.login.n}-${k}.json`));   // limpa as vagas do código anterior
   u.login = { h: marca(`cod|${u.id}|${n}|${cod}`), n, ate: t + 15 * 6e4 }; u.envios = [...env, t];
   await grava(`u/${u.id}.json`, u);
-  const ok = await email(u.email, `${cod} é o seu código do Raio-X`, carta('Seu código de entrada',
-    `<p style="margin:0 0 16px">Use este código para entrar no Raio-X do litoral. Ele vale por 15 minutos.</p><p style="margin:0 0 16px;font-size:34px;font-weight:bold;letter-spacing:6px;color:#15242f">${cod}</p><p style="margin:0;font-size:14px;color:#5f6a6c">Se você não pediu este código, ignore este e-mail.</p>`),
-    `Seu código para entrar no Raio-X do litoral: ${cod}\nEle vale por 15 minutos.\nSe você não pediu este código, ignore este e-mail.`);
+  const m = EM[lng(u.lang)];
+  const ok = await email(u.email, m.cod_a.replace('{cod}', cod), carta(m.cod_t,
+    `<p style="margin:0 0 16px">${m.cod_1}</p><p style="margin:0 0 16px;font-size:34px;font-weight:bold;letter-spacing:6px;color:#15242f">${cod}</p><p style="margin:0;font-size:14px;color:#5f6a6c">${m.cod_2}</p>`, null, u.lang),
+    `${m.cod_1}\n${cod}\n${m.cod_2}`);
   return ok ? null : 'email';
 }
 
@@ -114,7 +129,7 @@ export default async function handler(req, res) {
         if (!/^[A-Z0-9]{6}$/.test(ref) || !(await le(`r/${ref}.json`).catch(() => null))) ref = '';
         u = { id, email: mail, status: 'novo', cod: await novoCodigo(id), ref, ind: { cad: 0, apr: 0 }, criado: agora() };
       }
-      Object.assign(u, { nome, rede: red, perfil: c.perfil, aceite: `cadastro|${agora()}` });
+      Object.assign(u, { nome, rede: red, perfil: c.perfil, lang: lng(c.lang), aceite: `cadastro|${agora()}` });
       const e = await mandaCodigo(u);
       return e ? sai({ erro: e }) : sai({ ok: true });
     }
@@ -125,6 +140,7 @@ export default async function handler(req, res) {
       let u = await le(`u/${id}.json`);
       if (!u && ADMINS().includes(mail)) u = { id, email: mail, nome: 'Equipe Terra Ventos', rede: '', perfil: 'equipe', status: 'novo', cod: await novoCodigo(id), ref: '', ind: { cad: 0, apr: 0 }, criado: agora() };
       if (!u) { await espera(400); return sai({ erro: 'sem_cadastro' }); }
+      if (LG.includes(c.lang)) u.lang = c.lang;   // o e-mail segue o idioma em que a pessoa está usando o app
       const e = await mandaCodigo(u);
       return e ? sai({ erro: e }) : sai({ ok: true });
     }
@@ -201,9 +217,10 @@ export default async function handler(req, res) {
         await grava(`u/${alvo.id}.json`, alvo);
         if (!antes) {
           await somaIndicacao(alvo.ref, 'apr');
-          await email(alvo.email, 'Seu acesso ao Raio-X do litoral está liberado', carta('Seu acesso está liberado',
-            `<p style="margin:0 0 12px">Olá, ${esc(alvo.nome.split(' ')[0])}. Você já pode usar o Raio-X do litoral para conferir terrenos antes de comprar.</p><p style="margin:0 0 12px">Para entrar, informe este e-mail e digite o código que enviamos na hora. Não há senha.</p><p style="margin:0">Quer convidar alguém? Seu link: <a href="${SITE}/app/?ref=${alvo.cod}" style="color:#15242f">${SITE}/app/?ref=${alvo.cod}</a></p>`,
-            ['Abrir o Raio-X', `${SITE}/app/`]), `Seu acesso ao Raio-X do litoral está liberado.\nEntre em ${SITE}/app/ com este e-mail. Enviamos um código na hora, sem senha.\nSeu link para convidar: ${SITE}/app/?ref=${alvo.cod}`);
+          const m = EM[lng(alvo.lang)], l1 = m.apr_1.replace('{nome}', esc(alvo.nome.split(' ')[0])), lk = `${SITE}/app/?ref=${alvo.cod}`;
+          await email(alvo.email, m.apr_a, carta(m.apr_t,
+            `<p style="margin:0 0 12px">${l1}</p><p style="margin:0 0 12px">${m.apr_2}</p>${m.apr_4 ? `<p style="margin:0 0 12px">${m.apr_4}</p>` : ''}<p style="margin:0">${m.apr_3} <a href="${lk}" style="color:#15242f">${lk}</a></p>`,
+            [m.apr_b, `${SITE}/app/`], alvo.lang), `${m.apr_1.replace('{nome}', alvo.nome.split(' ')[0])}\n${m.apr_2}\n${SITE}/app/\n${m.apr_3} ${lk}`);
         }
       } else if (c.o === 'recusar' || c.o === 'bloquear') {
         if (admin(alvo)) return sai({ erro: 'sem_permissao' }, 403);

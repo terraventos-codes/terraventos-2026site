@@ -33,16 +33,13 @@ const TV='3',GA='tv-raiox-aceite';
 function aceite(raw){let ok=null;try{ok=localStorage.getItem(GA)}catch(e){}
   if(ok&&ok.split('|')[0]===TV)return Promise.resolve();
   return new Promise(segue=>{const d=document.createElement('dialog');d.id='termo';d.setAttribute('aria-labelledby','teT');
-    d.innerHTML=`<h2 id="teT">Antes de continuar</h2>
-<p class="te-l">O Raio-X é uma triagem feita com dados públicos, que podem estar errados, incompletos ou desatualizados.</p>
-<ul><li>Não é laudo, parecer jurídico, certidão nem avaliação.</li>
-<li>Não aparecer alerta não quer dizer que o terreno esteja regular.</li>
-<li>Nenhuma compra, venda, pagamento ou obra deve ser decidida só com ele. Confirme com advogado, topógrafo, cartório, prefeitura e SPU.</li>
-<li>A Terra Ventos não responde por decisões tomadas com base nestas informações. O uso é por sua conta e risco.</li>
-<li>O acesso é pessoal: não compartilhe a senha, o código de entrada nem os dados internos.</li></ul>
-<p><a href="/app/termos/" target="_blank" rel="noopener">Ler o aviso legal completo</a></p>
-<button type="button" class="te-ok">Aceitar</button><button type="button" class="te-nao">Não aceito, sair</button>
-<p class="te-p">Ao aceitar, você declara que leu e concorda com o aviso legal, versão ${TV}, de 25/12/2026. Seu e-mail e a data das visitas ficam registrados.</p>`;
+    const t=(k,v)=>window.Idi?window.Idi.t(k,v):k,lin=window.Idi&&window.Idi.lang!=='pt'?`<p class="te-l">${t('te.lingua')}</p>`:'';   // textos em cinco idiomas: ver i18n.js
+    d.innerHTML=`<h2 id="teT">${t('te.h')}</h2>
+<p class="te-l">${t('te.l')}</p>
+<ul>${[1,2,3,4,5].map(n=>`<li>${t('te.'+n)}</li>`).join('')}</ul>${lin}
+<p><a href="/app/termos/" target="_blank" rel="noopener">${t('te.ler')}</a></p>
+<button type="button" class="te-ok">${t('te.ok')}</button><button type="button" class="te-nao">${t('te.nao')}</button>
+<p class="te-p">${t('te.p',{v:TV})}</p>`;
     document.body.appendChild(d);d.addEventListener('cancel',e=>e.preventDefault());   // Esc não fecha: é preciso escolher
     d.querySelector('.te-ok').onclick=()=>{try{localStorage.setItem(GA,TV+'|'+new Date().toISOString())}catch(e){}registra(raw,'aceite do aviso v'+TV);d.close();d.remove();segue()};
     d.querySelector('.te-nao').onclick=()=>{try{localStorage.removeItem(G)}catch(e){}location.reload()};

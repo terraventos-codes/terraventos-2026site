@@ -79,6 +79,13 @@ Quem não é da equipe entra com conta própria. Arquivos: `public/app/conta.js`
 - **Teste.** `python3 tools/raio-x/teste_conta.py` sobe o `servidor_teste.mjs` (funções de verdade, Supabase e Brevo de mentira, só em 127.0.0.1) e confere servidor e telas. Para conferir o cofre no ar sem criar conta: `curl -X POST https://www.terraventos.com/api/conta -H 'Content-Type: application/json' -d '{"a":"saude"}'`.
 - Mudou o texto de `/app/termos/`? Mude a versão ali e a constante `TV` no `porta.js`: todos aceitam de novo.
 
+## Idiomas
+`public/app/i18n.js` guarda os textos da entrada, do cadastro, da conta, do aviso resumido e do pedido de laudo em português, inglês, espanhol, francês e italiano. Uso no código: `Idi.t('chave', {variavel: valor})`; chave sem tradução cai no português.
+- **Qual idioma abre.** `?lang=en` (ou `es`, `fr`, `it`, `pt`) no endereço; senão, a escolha guardada no aparelho; senão, o idioma do navegador. O seletor fica na entrada e em "Minha conta".
+- **E-mails.** O código de entrada e o aviso de liberação saem no idioma da pessoa (tabela `EM` no `api/conta.js`). Os e-mails para a equipe são sempre em português.
+- **O que não foi traduzido.** A análise do terreno, as leis, a consulta por município, o painel e o aviso legal completo. Tradução de conclusão jurídica pede revisão de quem conhece os termos em cada língua.
+- As traduções foram escritas sem revisão de nativo. Antes de campanha em outro idioma, vale uma leitura de quem fala a língua.
+
 ## Vigia das fontes
 `api/vigia.js` relê, nos dias 1 e 15 de cada mês (cron no `vercel.json`, 9h UTC), as páginas oficiais listadas em `public/app/dados/vigia.json` e compara com a leitura anterior, guardada no cofre em `g/`.
 - **O que ele compara.** O texto que uma pessoa leria na página (sem scripts nem marcação). Em arquivo que não é texto, o tamanho e a data informados pelo servidor. Lei nova numa lista de leis aparece no aviso como "texto novo".

@@ -87,8 +87,8 @@ sv.kill();sv.wait()
 sv=sobe();er=[];S=os.environ.get('RAIOX_PORTA');FOTO=os.environ.get('RAIOX_FOTOS')
 with sync_playwright() as p:
     b=p.chromium.launch()
-    def nova(w,h,toque=False):
-        c=b.new_context(viewport={'width':w,'height':h},has_touch=toque,is_mobile=toque,permissions=['clipboard-read','clipboard-write']);pg=c.new_page();pg.on('pageerror',lambda e:er.append(str(e)))
+    def nova(w,h,toque=False,lingua='pt-BR'):
+        c=b.new_context(viewport={'width':w,'height':h},has_touch=toque,is_mobile=toque,locale=lingua,permissions=['clipboard-read','clipboard-write']);pg=c.new_page();pg.on('pageerror',lambda e:er.append(str(e)))
         pg.on('dialog',lambda d:d.accept());pg.route('**nominatim**',lambda r:r.fulfill(json=[]));return pg
     foto=lambda pg,n:FOTO and pg.screenshot(path=f'{FOTO}/{n}.png')
     def entra(pg,email):
@@ -153,6 +153,14 @@ with sync_playwright() as p:
         a.reload();a.wait_for_selector('#filtros');ok('teste@terraventos.com' in a.inner_html('#equipe'),'painel mostra as visitas da equipe')
         e.reload();dentro(e);ok(True,'equipe volta sem digitar a senha de novo')
     else:print('     (sem RAIOX_PORTA: entrada da equipe com senha não conferida)')
+    # idiomas: o navegador decide, o seletor troca, o endereço ?lang= também; o e-mail do código acompanha
+    g=nova(390,780,True,'en-US');g.goto(B+'/app/');g.wait_for_selector('#ctE');foto(g,'12_entrada_en_cel')
+    ok(g.inner_text('.porta-frase')=='See beyond the view.' and 'No password to forget' in g.inner_text('#ctEntrar') and g.evaluate('document.documentElement.lang')=='en' and larg(g)<=390,'navegador em inglês abre a entrada em inglês')
+    g.click('[data-idi=fr]');g.wait_for_selector('#ctE');ok(g.inner_text('.porta-frase')=='Voyez au-delà de la vue.' and 'Recevoir le code' in g.inner_text('#ctEntrar'),'o seletor troca para francês e o aparelho lembra')
+    g.click('[data-vai=ctPedir]');g.fill('#ctN','Giulia Rossi');g.fill('#ctM','giulia@exemplo.com');g.fill('#ctR','@giulia.rossi');g.select_option('#ctQ','comprador');g.check('#ctA');foto(g,'13_pedir_fr_cel');g.click('#ctPedir button:not(.ct-lk)');g.wait_for_selector('#ctC')
+    ok(any(x['to'][0]['email']=='giulia@exemplo.com' and 'est votre code Raio-X' in x['subject'] and 'valable 15 minutes' in x['htmlContent'] for x in get('/__emails')),'o e-mail do código sai em francês')
+    for lg,frase in [('it','Guarda oltre la vista.'),('es','Mira más allá de la vista.'),('pt','Veja além da vista.')]:
+        g.goto(B+'/app/?lang='+lg);g.wait_for_selector('#ctE');ok(g.inner_text('.porta-frase')==frase and larg(g)<=390,f'?lang={lg} abre em {lg}')
     e2=nova(1280,800);e2.goto(B+'/app/?equipe');e2.wait_for_selector('#senha');ok(e2.locator('#ctE').is_hidden(),'/app/?equipe abre direto na senha')
 sv.kill()
 print('falhas:',falhas);print(er)
