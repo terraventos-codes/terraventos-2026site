@@ -168,7 +168,7 @@ $('#btDesenhar').addEventListener('click',()=>{fechaSel();noMapa()});
 
 /* ---------- camadas: marcar tudo, limpar, contar ---------- */
 const PC=$('#painelCamadas'),bc=$('#btCamadas');
-PC.insertAdjacentHTML('afterbegin','<div class="cam-top"><b>Camadas do mapa</b><button type="button" data-cam="x" aria-label="Fechar as camadas">Fechar</button></div><div class="cam-ac"><button type="button" data-cam="1">Marcar tudo</button><button type="button" data-cam="0">Limpar</button></div>');
+PC.insertAdjacentHTML('afterbegin','<div class="cam-top"><b>Camadas do mapa</b><button type="button" data-cam="x" aria-label="Fechar as camadas">Fechar</button></div><div class="cam-ac"><button type="button" data-cam="1">Marcar tudo</button><button type="button" data-cam="0">Limpar</button></div><p class="cam-dica">Cada camada desenha no mapa uma regra ou um risco. Marque as que quiser ver.</p>');
 const contaCam=()=>{const n=PC.querySelectorAll('input:checked').length;bc.querySelector('span').textContent=n?`Camadas (${n})`:'Camadas';bc.classList.toggle('tem',n>0)};
 PC.addEventListener('click',e=>{const b=e.target.closest('[data-cam]');if(!b)return;if(b.dataset.cam==='x'){bc.click();return}
   const on=b.dataset.cam==='1';for(const i of PC.querySelectorAll('input'))if(i.checked!==on)R.liga(i.value,on);setTimeout(contaCam,60);aviso(on?'Todas as camadas ligadas. Aproxime o mapa para ver o zoneamento.':'Camadas desligadas.')});

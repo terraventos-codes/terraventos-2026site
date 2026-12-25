@@ -409,3 +409,15 @@ main{display:flex;flex-direction:column}
   .porta form h1{font-size:34px}
 }
 @media(max-width:560px){.porta .porta-sub{display:none}}
+
+/* camadas: cada uma com uma frase que explica o que é; o painel fica por cima da legenda */
+.camadas{z-index:1001}
+#painelCamadas{width:min(340px,calc(100vw - 20px));max-height:min(70vh,580px)}
+#painelCamadas .cam-dica{margin:0;padding:0 14px 10px;font-size:13px;line-height:1.4;color:var(--mut)}
+#painelCamadas label{align-items:flex-start}
+#painelCamadas label input,#painelCamadas label i{margin-top:2px}
+#painelCamadas label span{display:flex;flex-direction:column;gap:2px;line-height:1.25}
+#painelCamadas label small{font-size:12.5px;line-height:1.35;font-weight:400;color:var(--mut)}
+#leg{max-width:min(250px,calc(100vw - 90px));line-height:1.3}
+#leg b{font-weight:700}
+#leg span{display:block;padding-left:19px;text-indent:-19px}

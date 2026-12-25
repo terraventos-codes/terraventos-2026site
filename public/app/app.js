@@ -21,6 +21,22 @@ function dado(n){return cache[n]??=fetch(`/app/dados/${n}.json`).then(r=>{if(!r.
 function bbox(g){let a=1e9,b=1e9,c=-1e9,d=-1e9;(function r(x){if(typeof x[0]==='number'){a=Math.min(a,x[0]);b=Math.min(b,x[1]);c=Math.max(c,x[0]);d=Math.max(d,x[1])}else x.forEach(r)})(g.coordinates);return[a,b,c,d]}
 
 const CAM=[['zeec','Zoneamento costeiro (ZEEC)','#e2574c'],['mz','Zoneamento municipal','#b06fd8'],['uc','Unidades de conservação','#5fc28a'],['ti','Terras indígenas','#e2793f'],['geo','Dunas e áreas alagáveis','#f3d489'],['sigef','Imóveis certificados (SIGEF)','#6fc7ea'],['car','Cadastro ambiental (CAR)','#ffffff'],['marinha','Terreno de marinha (SPU)','#3f8cff'],['praia','Praia federal demarcada (SPU)','#ffe08a'],['emb','Embargos ambientais','#ff5a45'],['atencao','Áreas com disputa de terra','#ff9a3c'],['infra','Rodovias, aeroportos e parques eólicos','#8fd0ff'],['anm','Processos de mineração','#c9b6a0'],['mata','Área da Lei da Mata Atlântica','#2f9e6b'],['arq','Sítios arqueológicos','#d3a4ff']];
+/* o que cada camada quer dizer, em uma frase, para quem não é da área (aparece embaixo do nome no painel) */
+const CAMQ={zeec:'Regra do Estado para o litoral. Mostra onde é preservação, uso restrito ou uso sustentável.',
+mz:'Zonas da prefeitura. Definem o que se pode construir, a altura e o tamanho mínimo do lote.',
+uc:'Parques e áreas protegidas. Dentro delas, construir é proibido ou depende de autorização.',
+ti:'Áreas de povos indígenas. Não podem ser compradas nem vendidas.',
+geo:'Terreno frágil. Duna, mangue e área que alaga costumam ser protegidos por lei.',
+sigef:'Imóveis rurais com medição aprovada pelo Incra. É um bom sinal para a documentação.',
+car:'Imóveis rurais declarados pelo próprio ocupante. Não prova propriedade, mas mostra quem declara a área.',
+marinha:'Faixa de 33 metros junto ao mar que pertence à União. Para usar, é preciso regularizar na SPU.',
+praia:'A praia é de todos. Não pode ser cercada nem receber construção.',
+emb:'Áreas interditadas por órgão ambiental. A obrigação de recuperar acompanha o imóvel.',
+atencao:'Lugares com conflito conhecido de matrícula ou de posse. Peça atenção redobrada ao advogado.',
+infra:'Estradas, aeroportos e parques eólicos por perto. Ao lado deles há faixas onde não se constrói.',
+anm:'Pedidos de pesquisa ou de extração mineral registrados na ANM sobre a área.',
+mata:'Onde vale a Lei da Mata Atlântica. Cortar vegetação nativa exige autorização.',
+arq:'Sítios registrados no Iphan. Obra por perto pode exigir estudo e autorização.'};
 const lay={};
 /* ZEEC: 21 blocos de 0,1 grau. k = sigla da subzona na lei estadual 19.294/2025 */
 const ZE={SZPAfp:['p','faixa de praia'],SZPAria:['p','restingas e ilhas arenosas'],SZPAdm:['p','dunas móveis'],SZPAdf:['p','dunas fixas'],SZPAfd:['p','dunas fixas por diagênese (cascudos)'],SZPApfm:['p','manguezal'],SZPAmd:['p','manguezal degradado'],SZPApfl:['p','margens de rios e lagoas'],SZPAfbt:['p','falésias e bordas de tabuleiro'],SZURas:['r','apicum ou salgado'],SZURsda:['r','deflação ativa, areia ainda em movimento'],SZURpfl:['r','planície de rio ou lagoa'],SZUsde:['s','deflação estabilizada'],SZUSt:['s','tabuleiros'],SZUSou:['s','ocupação urbana'],SUSttd:['s','transição entre tabuleiro e dunas'],SZUSais:['s','inundação sazonal']};
@@ -34,7 +50,7 @@ async function blocos(k){const v=map.getBounds(),b=[v.getWest(),0,v.getEast(),0]
   for(const id of k==='zeec'?blocoIds(b):Object.values(MZ)){if(postos[k].has(id))continue;postos[k].add(id);
     try{const d=await dado(id);L.geoJSON(d,{renderer:canvas,interactive:false,style:f=>{const c=k==='zeec'?ZCOR[zc(f.properties.k)]:mzCor(f.properties);return{color:c,weight:k==='mz'&&!/amb|sub/.test(f.properties.k)?2:.8,fillColor:c,fillOpacity:k==='mz'&&!/amb|sub/.test(f.properties.k)?(f.properties.k==='zona'?.1:.04):.26}}}).addTo(lay[k])}catch(e){postos[k].delete(id);throw e}}}
 map.on('moveend',()=>{const i=$('#painelCamadas input[value=zeec]');if(i?.checked&&map.getZoom()>=11)blocos('zeec').catch(()=>{})});
-$('#painelCamadas').innerHTML=CAM.map(c=>`<label><input type="checkbox" value="${c[0]}"><i style="background:${c[2]};box-shadow:0 0 0 1px #0003"></i>${c[1]}</label>`).join('');
+$('#painelCamadas').innerHTML=CAM.map(c=>`<label><input type="checkbox" value="${c[0]}"><i style="background:${c[2]};box-shadow:0 0 0 1px #0003"></i><span>${c[1]}<small>${CAMQ[c[0]]||''}</small></span></label>`).join('');
 $('#btCamadas').onclick=()=>{const p=$('#painelCamadas');p.hidden=!p.hidden;$('#btCamadas').setAttribute('aria-expanded',!p.hidden)};
 const canvas=L.canvas({padding:.3});
 async function liga(k,on){const c=CAM.find(x=>x[0]===k);$(`#painelCamadas input[value=${k}]`).checked=on;
