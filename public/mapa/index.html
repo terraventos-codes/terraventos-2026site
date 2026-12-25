@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#15242f">
+<title>Imóveis à venda no mapa · Terra Ventos</title>
+<meta name="description" content="Terrenos e casas à venda no litoral oeste do Ceará, no mapa: Preá, Tatajuba, Barrinha, Jericoacoara, Guriú e Ilha do Guajiru.">
+<link rel="canonical" href="https://www.terraventos.com/mapa/">
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app/lib/leaflet.css">
+<link rel="stylesheet" href="/mapa/mapa.css">
+</head>
+<body>
+<!-- Mapa público dos imóveis à venda. Só lê /app/dados/venda.json (anúncios visíveis no site). Sem senha, sem análise, sem dados internos. -->
+<header class="topo">
+  <a href="/" id="lkSite" aria-label="Terra Ventos"><img src="/logo.avif" alt="Terra Ventos" width="124" height="40"></a>
+  <a href="/propriedades" id="lkLista" class="tx"></a>
+</header>
+<main>
+  <section class="painel" aria-label="Busca">
+    <h1 id="tit"></h1>
+    <form id="busca" role="search" onsubmit="return false">
+      <label for="q" id="lq"></label>
+      <input id="q" type="search" autocomplete="off">
+      <div class="chips" id="tipos" role="group"></div>
+      <div class="dupla">
+        <label><span id="lp"></span><select id="praia"></select></label>
+        <label><span id="lv"></span><select id="preco"></select></label>
+      </div>
+    </form>
+    <p class="conta"><span id="conta" aria-live="polite"></span><button type="button" id="limpa" hidden></button></p>
+    <ol id="lista"></ol>
+    <p class="nota" id="nota"></p>
+  </section>
+  <section class="mapa" aria-label="Mapa"><div id="map"></div></section>
+</main>
+<script src="/app/lib/leaflet.js"></script>
+<script src="/mapa/mapa.js"></script>
+</body>
+</html>

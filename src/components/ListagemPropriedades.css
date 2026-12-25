@@ -430,3 +430,24 @@
   transform: scale(1.15);
   background: #c4b096;
 }
+
+/* link para o mapa público dos imóveis (/mapa/) */
+.listing-map-link {
+  display: inline-block;
+  margin-top: 18px;
+  padding: 12px 22px;
+  border: 1px solid #c4b096;
+  border-radius: 999px;
+  color: inherit;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+}
+.listing-map-link:hover,
+.listing-map-link:focus-visible {
+  background: #c4b096;
+  color: #111827;
+}

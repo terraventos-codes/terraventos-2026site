@@ -18,7 +18,11 @@ interface ListagemPropriedadesProps {
 }
 
 const ListagemPropriedades: React.FC<ListagemPropriedadesProps> = ({ items, onSelect }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // link para o mapa público dos imóveis (página estática em /mapa/, fora do roteador)
+  const mapLang = i18n.language?.startsWith('en') ? 'en' : i18n.language?.startsWith('es') ? 'es' : 'pt';
+  const mapHref = `/mapa/${mapLang === 'pt' ? '' : `?lang=${mapLang}`}`;
+  const mapLabel = { pt: 'Ver imóveis à venda no mapa', en: 'See properties for sale on the map', es: 'Ver propiedades en venta en el mapa' }[mapLang];
   const transitionNavigate = useTransitionNavigate();
   const initialParams = useRef(readSearchParams());
   const [searchTerm, setSearchTerm] = useState(() => initialParams.current.get('q') || '');
@@ -118,6 +122,7 @@ const ListagemPropriedades: React.FC<ListagemPropriedadesProps> = ({ items, onSe
             : t('menuImoveis.titulo')}
         </h1>
         <p className="listing-subtitle">{t('menuImoveis.subtitulo')}</p>
+        <a className="listing-map-link" href={mapHref}>{mapLabel}</a>
       </div>
 
       <div className="listing-controls">
