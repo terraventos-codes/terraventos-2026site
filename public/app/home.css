@@ -362,3 +362,16 @@ main{display:flex;flex-direction:column}
 @media(min-width:960px){#home #busca{width:auto;left:auto;top:auto}#home{max-width:520px}}
 /* consulta: sete municípios não cabem numa linha no celular */
 .seg.mun{flex-wrap:wrap}.seg.mun button{flex:1 1 28%;white-space:nowrap}
+/* aviso legal com Aceitar, depois da senha */
+#termo{border:0;border-radius:16px;padding:24px 22px 18px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;color:var(--ink);background:var(--sand);box-shadow:0 20px 70px rgba(0,0,0,.55)}
+#termo::backdrop{background:rgba(21,36,47,.82)}
+#termo h2{margin:0 0 10px;font-size:32px;line-height:1.05}
+#termo p{margin:0 0 12px;font-size:16px;line-height:1.45}
+#termo ul{margin:0 0 14px;padding-left:20px}
+#termo li{margin-bottom:8px;font-size:15px;line-height:1.45}
+#termo a{font-weight:700;text-underline-offset:3px;color:var(--navy)}
+#termo button{display:block;width:100%;border-radius:10px;padding:15px;font-size:17px;font-weight:700;cursor:pointer}
+#termo .te-ok{border:0;background:var(--navy);color:#fff;margin-top:6px}
+#termo .te-nao{border:0;background:none;color:var(--ink);font-weight:600;font-size:15px;padding:12px;text-decoration:underline;text-underline-offset:3px}
+#termo .te-p{margin:6px 0 0;font-size:13px;color:var(--mut);text-align:center}
+#termo button:focus-visible,#termo a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}

@@ -14,6 +14,7 @@ HTML, CSS e JavaScript puros, com Leaflet. Não tem build: editar em `public/app
 |---|---|
 | `public/app/index.html`, `app.css`, `home.css` | Home: mapa, busca, filtros, envio de arquivo e fontes |
 | `public/app/porta.js` | Porta de entrada: a senha vira a chave que abre `dados/privado.bin`; depois pede a lista interna ao servidor |
+| `public/app/termos/index.html` | Aviso legal e termos de uso completos. Página aberta. O resumo com o botão Aceitar está no `porta.js` (versão na constante `TV`) |
 | `public/app/home.js` | Pinos (à venda, em análise, informativo), cartões, filtros, busca e lista de fontes |
 | `public/app/app.js` | Camadas, análise e resultado |
 | `public/app/leitor.js` | Lê KML, PDF, Word e foto no aparelho da pessoa |

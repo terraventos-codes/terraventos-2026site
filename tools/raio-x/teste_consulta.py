@@ -10,7 +10,7 @@ def entra(pg):
     pg.wait_for_function("document.querySelector('#senha')===document.activeElement||!document.documentElement.classList.contains('trancado')",timeout=20000)
     if pg.evaluate("document.documentElement.classList.contains('trancado')"):
         s=os.environ.get('RAIOX_PORTA') or sys.exit('Defina RAIOX_PORTA com a senha da equipe para rodar o teste.')
-        pg.fill('#senha',s);pg.press('#senha','Enter');pg.wait_for_function("!document.documentElement.classList.contains('trancado')",timeout=30000)
+        pg.fill('#senha',s);pg.press('#senha','Enter');pg.click('#termo .te-ok');pg.wait_for_function("!document.documentElement.classList.contains('trancado')",timeout=30000)
 CAR='CE-2304251-'+'A'*32
 calls=[]
 def api(r):
