@@ -1,6 +1,5 @@
 /* Contas do Raio-X. Quem não é da equipe entra com e-mail e um código enviado por e-mail, sem senha.
    Cadastro novo fica aguardando aprovação (painel em /app/admin/). Cada pessoa tem um link de indicação (/app/?ref=CÓDIGO).
-   O plano profissional é pedido em "Minha conta" e confirmado à mão no painel; preço e link de pagamento ficam em dados/planos.json.
    Servidor: /api/conta. A entrada da equipe, com senha, continua no porta.js ("Sou da equipe"; link direto: /app/?equipe). */
 (function(){
 const GS='tv-raiox-sessao',GR='tv-raiox-ref',GA='tv-raiox-aceite',$=s=>document.querySelector(s),P=$('#porta'),F=$('#portaF');
@@ -82,35 +81,26 @@ $('#ctEspera').onsubmit=async e=>{e.preventDefault();const f=e.target;er(f);ocup
   if(!r.eu)return sair();if(r.eu.status==='pendente')er(f,'Ainda em conferência. Avisamos por e-mail assim que liberar.');decide(r.eu)};
 $('#ctSai').onclick=sair;
 
-/* ---------- dentro do app: Minha conta, convite e plano ---------- */
-let EU=null,PL=null;
+/* ---------- dentro do app: Minha conta e convite ---------- */
+let EU=null;
 function noApp(eu){EU=eu;const s=$('#btSair');if(!s||$('#ctMenu'))return;
   s.insertAdjacentHTML('beforebegin','<a href="#" id="ctMenu" data-faz="conta">Minha conta e convites</a>'+(eu.admin?'<a href="/app/admin/">Painel de acessos</a>':''))}
 const convite=()=>location.origin+'/app/?ref='+EU.cod;
-function plano(){const p=(PL&&PL.pro)||{},nome=esc(p.nome||'Plano profissional');
-  if(EU.plano==='pro')return `<p class="cd-ok">${nome} ativo${EU.pago?' desde '+new Date(EU.pago).toLocaleDateString('pt-BR'):''}.</p>`;
-  let u=p.link||'';if(/^https:\/\/buy\.stripe\.com\//.test(u))u+=(u.includes('?')?'&':'?')+'prefilled_email='+encodeURIComponent(EU.email)+'&client_reference_id='+EU.cod;
-  const paga=/^https:\/\//.test(u)?`<a class="cd-bt" id="cdPaga" href="${esc(u)}" target="_blank" rel="noopener">${EU.pedido?'Abrir a página de pagamento':'Assinar o plano profissional'}</a>`:'';
-  if(EU.pedido)return `<p class="cd-ok">Recebemos seu pedido do plano profissional. ${paga?'Depois do pagamento, confirmamos por e-mail.':'A Terra Ventos vai falar com você por e-mail.'}</p>${paga}`;
-  return `<p>Seu plano hoje: gratuito.</p><div class="cd-pl"><b>${nome}</b>${p.preco?`<span>${esc(p.preco)}</span>`:''}<p>${esc(p.resumo||'')}${p.preco?'':' Preço e condições em definição.'}</p></div>
-    ${paga||'<button type="button" class="cd-bt" id="cdQuero">Tenho interesse no plano profissional</button>'}`}
 function pinta(){const d=$('#contaD'),n=EU.ind||{cad:0,apr:0};
   d.querySelector('.cd-c').innerHTML=`<p class="cd-q"><b>${esc(EU.nome)}</b><br>${esc(EU.email)}</p>
   <h3>Convide alguém</h3><p>Quem pedir acesso pelo seu link fica registrado como convite seu.</p>
   <div class="cd-l"><input id="cdLink" readonly value="${esc(convite())}" aria-label="Seu link de convite"><button type="button" id="cdCopia">Copiar</button></div>
   ${navigator.share?'<button type="button" class="cd-bt cd-2" id="cdManda">Enviar convite</button>':''}
   <p class="cd-n" id="cdN">${n.cad===0?'Ninguém pediu acesso pelo seu link ainda.':`${n.cad} ${n.cad===1?'pessoa pediu':'pessoas pediram'} acesso pelo seu link. ${n.apr} ${n.apr===1?'aprovada':'aprovadas'}.`}</p>
-  <h3>Plano</h3><div id="cdPl">${plano()}</div><p class="cd-e" role="status"></p>`}
+  <p class="cd-e" role="status"></p>`}
 async function abreConta(){let d=$('#contaD');
   if(!d){d=document.createElement('dialog');d.id='contaD';d.setAttribute('aria-labelledby','cdT');
     d.innerHTML='<form method="dialog"><button class="sel-x" aria-label="Fechar a minha conta">Fechar</button></form><h2 id="cdT">Minha conta</h2><div class="cd-c"></div>';document.body.appendChild(d);
     d.addEventListener('click',async e=>{const st=d.querySelector('.cd-e');if(e.target===d){d.close();return}
       if(e.target.id==='cdCopia'){try{await navigator.clipboard.writeText(convite());st.textContent='Link copiado.'}catch(x){$('#cdLink').select();st.textContent='Selecione e copie o link.'}}
-      if(e.target.id==='cdManda')navigator.share({title:'Raio-X do litoral',text:'Uso o Raio-X do litoral, da Terra Ventos, para conferir terrenos no litoral do Ceará antes de comprar. Peça acesso por este link:',url:convite()}).catch(()=>{});
-      if(e.target.id==='cdQuero'){e.target.disabled=true;const r=await api('plano',{t:le(GS)});if(r.eu){EU=r.eu;pinta();d.querySelector('.cd-e').textContent='Pedido registrado.'}else{e.target.disabled=false;st.textContent=msg(r.erro)}}
-      if(e.target.id==='cdPaga'&&!EU.pedido)api('plano',{t:le(GS)}).then(r=>{if(r.eu){EU=r.eu;pinta()}})})}
+      if(e.target.id==='cdManda')navigator.share({title:'Raio-X do litoral',text:'Uso o Raio-X do litoral, da Terra Ventos, para conferir terrenos no litoral do Ceará antes de comprar. Peça acesso por este link:',url:convite()}).catch(()=>{})})}
   pinta();d.showModal?d.showModal():d.setAttribute('open','');
-  const [r,p]=await Promise.all([api('eu',{t:le(GS)}),PL?PL:fetch('/app/dados/planos.json').then(x=>x.json()).catch(()=>({}))]);PL=p;if(r.eu)EU=r.eu;pinta()}
+  const r=await api('eu',{t:le(GS)});if(r.eu){EU=r.eu;pinta()}}
 document.addEventListener('click',e=>{if(e.target.id==='btSair'||e.target.closest('#termo .te-nao'))poe(GS,'');   // sair e "não aceito" também encerram a conta
   if(e.target.closest('[data-faz=conta]')){e.preventDefault();abreConta()}},true);
 

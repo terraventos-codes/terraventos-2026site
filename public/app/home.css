@@ -460,7 +460,7 @@ main{display:flex;flex-direction:column}
 .porta form .porta-lead b{color:var(--ink);overflow-wrap:anywhere}
 /* no celular a entrada vira blocos empilhados: com a grade, um formulário alto espremia a faixa de cima e ficava por baixo dela */
 @media(max-width:860px){.trancado .porta{display:block}#conta{width:auto;padding:26px 20px 40px;box-sizing:border-box}}
-/* minha conta: convite e plano */
+/* minha conta: convite */
 #contaD{border:0;border-radius:16px;padding:22px 22px 18px;width:min(480px,calc(100vw - 24px));max-height:min(88vh,720px);color:var(--ink);background:var(--sand);box-shadow:0 20px 70px rgba(0,0,0,.5)}
 #contaD::backdrop{background:rgba(21,36,47,.6)}
 #contaD h2{margin:0 70px 12px 0;font-size:30px}
@@ -475,8 +475,5 @@ main{display:flex;flex-direction:column}
 #contaD .cd-2{background:none;color:var(--navy);border:1.5px solid var(--navy)}
 #contaD .cd-bt:disabled{opacity:.6}
 #contaD .cd-n{margin-top:10px;color:var(--mut)}
-#contaD .cd-pl{background:#fff;border-radius:12px;padding:14px 16px}
-#contaD .cd-pl b{font-size:17px}#contaD .cd-pl span{float:right;font-weight:700}#contaD .cd-pl p{margin:6px 0 0;color:var(--mut)}
-#contaD .cd-ok{background:#fff;border-radius:12px;padding:12px 14px}
 #contaD .cd-e{min-height:1.4em;margin:10px 0 0;font-weight:600;color:var(--ok)}
 @media(max-width:860px) and (max-height:700px){.porta .porta-arte{height:84px}}

@@ -29,4 +29,4 @@ Trabalho grande, de mais de um dia: use uma branch (`leo/assunto` ou `bernardo/a
 - Site principal: `src/` (Vite + React), publicado com `npm run build`.
 - Raio-X do terreno e consulta por município: `public/app/`, sem build. Leia `tools/raio-x/README.md` antes de mexer.
 - Funções do servidor: `api/`.
-- Contas de convidado do Raio-X (entrada por código, aprovação, convite, plano): `public/app/conta.js`, `api/conta.js`, painel em `public/app/admin/`. Os cadastros ficam no Supabase Storage, nunca no repositório.
+- Contas de convidado do Raio-X (entrada por código, aprovação, convite): `public/app/conta.js`, `api/conta.js`, painel em `public/app/admin/`. Os cadastros ficam no Supabase Storage, nunca no repositório.

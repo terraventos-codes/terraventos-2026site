@@ -1,4 +1,4 @@
-"""Contas do Raio-X: cadastro, código por e-mail, aprovação, convite, plano e painel.
+"""Contas do Raio-X: cadastro, código por e-mail, aprovação, convite e painel.
 Sobe o tools/raio-x/servidor_teste.mjs (funções de verdade, Supabase e Brevo de mentira, tudo em 127.0.0.1) e confere
 primeiro o servidor e depois as telas, no celular e no computador. Nada sai para a internet.
 python3 tools/raio-x/teste_conta.py        A última linha precisa ser [].
@@ -47,7 +47,7 @@ ok(api('entrar',email='joao@exemplo.com',codigo=cod('joao@exemplo.com'))[1].get(
 ok(any(m['to'][0]['email']=='admin@teste.dev' and 'Novo pedido' in m['subject'] and '&lt;' not in m['subject'] for m in get('/__emails')),'administrador avisado por e-mail')
 ok(api('eu',t=tj[:-2]+'ab')[0]==401 and api('eu',t='x.y')[0]==401,'sessão adulterada recusada')
 ok(api('adm_lista',t=tj)[0]==403 and api('adm_muda',t=tj,id=u['id'],o='aprovar')[0]==403,'quem não é administrador não abre o painel')
-ok(api('plano',t=tj)[0]==401,'pendente não pede plano')
+ok(api('plano',t=tj)[0]==403 and api('adm_muda',t=tj,id=u['id'],o='pago')[0]==403,'as ações de plano e pagamento não existem mais')
 ok(api('codigo',ip='3.3.3.3',email='admin@teste.dev')[1]=={'ok':True},'administrador pede código sem cadastro prévio')
 st,r=api('entrar',email='admin@teste.dev',codigo=cod('admin@teste.dev'));ta=r['t'];ok(r['eu']['status']=='aprovado' and r['eu']['admin'],'administrador entra aprovado')
 st,r=api('adm_lista',t=ta);ok(len(r['usuarios'])==3 and all('login' not in x and 'envios' not in x for x in r['usuarios']),'painel lista 3 cadastros sem dados de login')
@@ -57,9 +57,8 @@ api('adm_muda',t=ta,id=jid,o='aprovar')
 ok(sum('liberado' in m['subject'] for m in get('/__emails'))==1,'e-mail de liberação sai uma vez só')
 ok(get('/__cofre')['u/'+u['id']+'.json']['ind']=={'cad':1,'apr':1},'convite contado para quem indicou')
 st,r=api('eu',t=tj,v=1,pg='/app/',aceite='3|2026');ok(r['eu']['status']=='aprovado' and get('/__cofre')['u/'+jid+'.json']['visitas']==1,'visita contada')
-st,r=api('plano',t=tj);ok(r['eu']['pedido'] and any('plano profissional' in m['subject'] for m in get('/__emails')),'pedido do plano registra e avisa')
-st,r=api('adm_muda',t=ta,id=jid,o='pago');ok(r['usuario']['plano']=='pro' and api('eu',t=tj)[1]['eu']['plano']=='pro','marcar pago')
-st,r=api('adm_muda',t=ta,id=jid,o='bloquear');ok(api('eu',t=tj)[1]['eu']['status']=='bloqueado' and api('plano',t=tj)[0]==401,'bloquear vale na hora')
+ok(api('adm_muda',t=ta,id=jid,o='pago')[0]==400 and 'plano' not in api('eu',t=tj)[1]['eu'] and not any('plano' in m['subject'].lower() for m in get('/__emails')),'nem o administrador marca pagamento; a conta não fala de plano')
+st,r=api('adm_muda',t=ta,id=jid,o='bloquear');ok(api('eu',t=tj)[1]['eu']['status']=='bloqueado','bloquear vale na hora')
 st,r=api('adm_muda',t=ta,id=jid,o='apagar');ok(r.get('apagado')==jid and api('eu',t=tj)[0]==401 and not any(k.startswith('u/'+jid) for k in get('/__cofre')),'apagar cadastro encerra a sessão')
 aid=[x['id'] for x in api('adm_lista',t=ta)[1]['usuarios'] if x['admin']][0]
 ok(api('adm_muda',t=ta,id=aid,o='apagar')[0]==403 and api('adm_muda',t=ta,id=aid,o='bloquear')[0]==403,'administrador não é apagado nem bloqueado')
@@ -102,13 +101,13 @@ with sync_playwright() as p:
     ok(a.locator('#lista .cd').count()==1 and 'Ana Beatriz Lima' in a.inner_text('#lista') and 'instagram.com/anabeatriz.adv' in a.inner_text('#lista') and 'convite de Equipe' in a.inner_text('#lista'),'painel mostra o pedido, o perfil e quem convidou')
     a.click('#lista [data-o=aprovar]');a.wait_for_function("/aprovado/.test(document.querySelector('#aviso').textContent)")
     ok(any(x['to'][0]['email']=='ana@exemplo.com' and 'liberado' in x['subject'] for x in get('/__emails')),'aprovar envia o e-mail de liberação')
-    # convidada entra, pede o plano; administrador marca pago
+    # convidada entra e vê a conta: convite, sem plano nem pagamento
     m.click('#ctEspera button:not(.ct-lk)');m.wait_for_selector('#termo .te-ok');foto(m,'6_aviso_cel');m.click('#termo .te-ok');dentro(m);m.wait_for_selector('#lista li',state='attached',timeout=30000)
     ok(m.evaluate("getComputedStyle(document.querySelector('#tipos button[data-g=a]')).display=='none'&&getComputedStyle(document.querySelector('#tipos button[data-g=v]')).display!='none'"),'convidada não vê o grupo "Em análise"')
-    m.click('#btMenu');ok(m.locator('#menu a[href="/app/admin/"]').count()==0,'convidada não vê o painel');m.click('#ctMenu');m.wait_for_selector('#cdQuero');m.wait_for_timeout(600);foto(m,'7_conta_cel')
-    ok(larg(m)<=390,'minha conta cabe na tela do celular');m.click('#cdQuero');m.wait_for_function("/Recebemos seu pedido/.test(document.querySelector('#cdPl').textContent)");ok(True,'interesse no plano profissional fica registrado')
-    a.reload();a.wait_for_selector('#filtros');a.click('#filtros [data-f=pro]');a.click('#lista [data-o=pago]');a.wait_for_function("/ativo/.test(document.querySelector('#aviso').textContent)")
-    m.reload();dentro(m);ok(m.locator('#termo').count()==0,'na volta, entra direto: sem código e sem aceitar de novo');m.wait_for_selector('#lista li',state='attached',timeout=30000);m.click('#btMenu');m.click('#ctMenu');m.wait_for_function("/profissional ativo/.test(document.querySelector('#cdPl').textContent)");ok(True,'plano pago aparece na conta')
+    m.click('#btMenu');ok(m.locator('#menu a[href="/app/admin/"]').count()==0,'convidada não vê o painel');m.click('#ctMenu');m.wait_for_selector('#cdLink');m.wait_for_timeout(600);foto(m,'7_conta_cel')
+    ok(larg(m)<=390,'minha conta cabe na tela do celular');ok(not re.search('plano|pagamento|assinar',m.inner_text('#contaD'),re.I),'minha conta não fala de plano nem de pagamento')
+    a.reload();a.wait_for_selector('#filtros');a.click('#filtros [data-f=aprovado]');ok(not re.search('plano|pago',a.inner_text('main'),re.I),'painel sem plano e sem pagamento')
+    m.reload();dentro(m);ok(m.locator('#termo').count()==0,'na volta, entra direto: sem código e sem aceitar de novo');m.wait_for_selector('#lista li',state='attached',timeout=30000)
     m.goto(B+'/app/admin/');m.wait_for_function("/só para administradores/.test(document.querySelector('#sub').textContent)");ok(m.locator('#corpo').is_hidden(),'convidada não abre o painel')
     m.goto(B+'/app/consulta/');dentro(m);m.click('#btMenu');ok(m.locator('#ctMenu').is_visible(),'a consulta por município abre com a mesma conta')
     a.goto(B+'/app/');dentro(a);a.wait_for_selector('#lista li',state='attached',timeout=30000);a.click('#btMenu');a.click('#ctMenu');a.wait_for_function("/1 pessoa pediu acesso pelo seu link. 1 aprovada/.test(document.querySelector('#cdN').textContent)");ok(True,'quem convidou vê a contagem')

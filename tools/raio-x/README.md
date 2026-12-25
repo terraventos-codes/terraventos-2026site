@@ -66,13 +66,13 @@ Não ponha nome de pessoa nem CPF em `n`. Arquivo grande no link pode não abrir
 - Para trocar a senha: apague `dados/porta.json`, rode o `7_mapa.py` com a senha nova e publique. Quem já entrou precisa entrar de novo.
 - Para incluir ou corrigir um terreno em análise: edite `terrenos.json` (baixado do Drive), rode o `7_mapa.py` e devolva o arquivo ao Drive.
 
-## Contas, convites e plano (MVP)
-Quem não é da equipe entra com conta própria. Arquivos: `public/app/conta.js` (telas), `api/conta.js` (servidor), `api/_cofre.js` (onde os dados ficam), `public/app/admin/` (painel), `public/app/dados/planos.json` (plano).
+## Contas e convites (MVP)
+Quem não é da equipe entra com conta própria. Arquivos: `public/app/conta.js` (telas), `api/conta.js` (servidor), `api/_cofre.js` (onde os dados ficam), `public/app/admin/` (painel).
 - **Entrada sem senha.** A pessoa informa o e-mail e recebe um código de 6 números, que vale 15 minutos e aceita 5 tentativas. A sessão dura 30 dias no aparelho. O e-mail sai pela Brevo (`BREVO_API_KEY`, remetente info@terraventos.com).
 - **Cadastro com aprovação.** "Pedir acesso" pede nome, e-mail, Instagram ou LinkedIn e perfil. Depois do código, o cadastro fica "aguardando" e os administradores recebem um e-mail. A aprovação é feita em `/app/admin/` e dispara o e-mail de liberação.
 - **Administradores.** E-mails da variável `RAIOX_ADMINS` do Vercel (separados por vírgula). Sem ela, vale `info@terraventos.com`. Administrador entra pelo mesmo caminho (e-mail e código) e já entra aprovado; o painel aparece no menu.
 - **Convite.** Cada conta tem um código de 6 caracteres e o link `/app/?ref=CÓDIGO`. O painel mostra quem convidou quem; a pessoa vê só a contagem em "Minha conta e convites". Ainda não há recompensa ligada ao convite.
-- **Plano profissional.** Em `dados/planos.json`: `preco` (texto) e `link` (link de pagamento do Stripe, Mercado Pago ou outro). Sem link, o botão registra o interesse e avisa a equipe. Com link, abre a página de pagamento. Em qualquer caso o pagamento é **confirmado à mão** no painel ("Marcar plano profissional como pago"). Hoje o plano não libera nenhuma função a mais: serve para testar interesse e cobrança.
+- **Sem plano pago.** O plano profissional e o botão de pagamento foram retirados em 25/12/2026, a pedido do Bernardo: por enquanto a ferramenta é gratuita e segue em teste. Cadastros antigos podem ter os campos `plano`, `pedido` e `pago` no cofre; nada mais os lê.
 - **Onde ficam os dados.** Em arquivos JSON no bucket privado `raiox-contas` do Supabase Storage, criado sozinho na primeira gravação, com as variáveis que o blog já usa. Não há tabela para criar. Só o servidor lê e grava. É solução de MVP: com acesso ao banco, passar para tabelas.
 - **Equipe.** A senha continua valendo em "Sou da equipe Terra Ventos" (link direto: `/app/?equipe`). Conta de convidado nunca recebe a lista interna e não vê o grupo "Em análise". Sem a tabela `raiox_visitas`, as visitas da equipe também vão para o cofre e aparecem no fim do painel.
 - **Teste.** `python3 tools/raio-x/teste_conta.py` sobe o `servidor_teste.mjs` (funções de verdade, Supabase e Brevo de mentira, só em 127.0.0.1) e confere servidor e telas. Para conferir o cofre no ar sem criar conta: `curl -X POST https://www.terraventos.com/api/conta -H 'Content-Type: application/json' -d '{"a":"saude"}'`.

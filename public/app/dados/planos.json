@@ -1,9 +1,0 @@
-{
-  "_como_usar": "Plano profissional do Raio-X. Preencha preco (texto que aparece, por exemplo R$ 49 por mês) e link (link de pagamento do Stripe, do Mercado Pago ou outro). Sem link, o botão só registra o interesse da pessoa e avisa a equipe. O pagamento é confirmado à mão no painel /app/admin/.",
-  "pro": {
-    "nome": "Plano profissional",
-    "resumo": "Para quem usa o Raio-X no trabalho: advogados, corretores, arquitetos e vendedores.",
-    "preco": "",
-    "link": ""
-  }
-}

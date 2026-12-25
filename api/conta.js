@@ -1,9 +1,9 @@
 // Contas do Raio-X (/app): cadastro com aprovação, entrada por código enviado por e-mail (sem senha),
-// indicação, pedido do plano profissional e painel de acessos (/app/admin/).
+// indicação e painel de acessos (/app/admin/).
 // Guarda tudo no cofre (api/_cofre.js). E-mails saem pela Brevo, com a BREVO_API_KEY que o site já usa.
 //   RAIOX_ADMINS  (opcional) e-mails que abrem o painel, separados por vírgula. Sem ela: info@terraventos.com
 // Quem tem e-mail de administrador entra aprovado. Os demais ficam pendentes até alguém aprovar no painel.
-// O pagamento do plano é conferido à mão no painel. Nenhuma chave ou dado de cliente fica neste repositório.
+// Não há plano pago nem cobrança: o acesso é gratuito nesta fase. Nenhuma chave ou dado de cliente fica neste repositório.
 import { randomInt } from 'node:crypto';
 import { temCofre, le, grava, vaga, apaga, lista, todos, marca, igual, idDe, ficha, leFicha, limite, anota } from './_cofre.js';
 
@@ -59,9 +59,9 @@ async function novoCodigo(id) {   // código de indicação: 6 letras e números
   throw Error('banco');
 }
 const admin = (u) => ADMINS().includes(u.email);
-const publico = (u) => ({ nome: u.nome, email: u.email, perfil: u.perfil, status: u.status, plano: u.plano || 'gratis', cod: u.cod, ind: u.ind || { cad: 0, apr: 0 }, pedido: !!u.pedido, pago: u.pago ? u.pago.em : null, admin: admin(u) });
-const paraPainel = (u) => ({ id: u.id, nome: u.nome, email: u.email, rede: u.rede, perfil: PERFIS[u.perfil] || u.perfil, status: u.status, plano: u.plano || 'gratis', cod: u.cod, ref: u.ref || '', ind: u.ind || { cad: 0, apr: 0 },
-  pedido: u.pedido ? u.pedido.em : null, pago: u.pago ? u.pago.em : null, criado: u.criado, confirmado: u.confirmado || null, aprovado: u.aprovado || null, ultimo: u.ultimo || null, visitas: u.visitas || 0, admin: admin(u) });
+const publico = (u) => ({ nome: u.nome, email: u.email, perfil: u.perfil, status: u.status, cod: u.cod, ind: u.ind || { cad: 0, apr: 0 }, admin: admin(u) });
+const paraPainel = (u) => ({ id: u.id, nome: u.nome, email: u.email, rede: u.rede, perfil: PERFIS[u.perfil] || u.perfil, status: u.status, cod: u.cod, ref: u.ref || '', ind: u.ind || { cad: 0, apr: 0 },
+  criado: u.criado, confirmado: u.confirmado || null, aprovado: u.aprovado || null, ultimo: u.ultimo || null, visitas: u.visitas || 0, admin: admin(u) });
 async function somaIndicacao(ref, campo) {
   if (!ref) return;
   const r = await le(`r/${ref}.json`).catch(() => null), d = r && r.id ? await le(`u/${r.id}.json`).catch(() => null) : null;
@@ -112,7 +112,7 @@ export default async function handler(req, res) {
       if (!u) {
         let ref = String(c.ref || '').toUpperCase();
         if (!/^[A-Z0-9]{6}$/.test(ref) || !(await le(`r/${ref}.json`).catch(() => null))) ref = '';
-        u = { id, email: mail, status: 'novo', plano: 'gratis', cod: await novoCodigo(id), ref, ind: { cad: 0, apr: 0 }, criado: agora() };
+        u = { id, email: mail, status: 'novo', cod: await novoCodigo(id), ref, ind: { cad: 0, apr: 0 }, criado: agora() };
       }
       Object.assign(u, { nome, rede: red, perfil: c.perfil, aceite: `cadastro|${agora()}` });
       const e = await mandaCodigo(u);
@@ -123,7 +123,7 @@ export default async function handler(req, res) {
       if (!EMAIL.test(mail)) return sai({ erro: 'email_invalido' }, 400);
       const id = idDe(mail);
       let u = await le(`u/${id}.json`);
-      if (!u && ADMINS().includes(mail)) u = { id, email: mail, nome: 'Equipe Terra Ventos', rede: '', perfil: 'equipe', status: 'novo', plano: 'gratis', cod: await novoCodigo(id), ref: '', ind: { cad: 0, apr: 0 }, criado: agora() };
+      if (!u && ADMINS().includes(mail)) u = { id, email: mail, nome: 'Equipe Terra Ventos', rede: '', perfil: 'equipe', status: 'novo', cod: await novoCodigo(id), ref: '', ind: { cad: 0, apr: 0 }, criado: agora() };
       if (!u) { await espera(400); return sai({ erro: 'sem_cadastro' }); }
       const e = await mandaCodigo(u);
       return e ? sai({ erro: e }) : sai({ ok: true });
@@ -159,15 +159,6 @@ export default async function handler(req, res) {
       if (c.v && u.status === 'aprovado') { anota(u, req, c.pg, c.ev); if (typeof c.aceite === 'string' && c.aceite) u.aceite = c.aceite.slice(0, 40); await grava(`u/${id}.json`, u); }
       return sai({ eu: publico(u) });
     }
-    if (c.a === 'plano') {   // a pessoa pediu o plano profissional: fica marcado e a equipe é avisada
-      if (u.status !== 'aprovado') return sai({ erro: 'sessao' }, 401);
-      if (!u.pedido && u.plano !== 'pro') {
-        u.pedido = { em: agora() }; await grava(`u/${id}.json`, u);
-        await avisaAdmins(`Pedido do plano profissional do Raio-X: ${u.nome}`, carta('Pedido do plano profissional', `<p style="margin:0 0 6px"><b>${esc(u.nome)}</b> (${esc(PERFIS[u.perfil])})</p><p style="margin:0 0 6px">${esc(u.email)}</p><p style="margin:14px 0 0">Depois de conferir o pagamento, marque o plano como pago no painel.</p>`,
-          ['Abrir o painel de acessos', `${SITE}/app/admin/`]), `Pedido do plano profissional do Raio-X\n${u.nome}\n${u.email}\nPainel: ${SITE}/app/admin/`, u.email);
-      }
-      return sai({ eu: publico(u) });
-    }
 
     if (!admin(u) || u.status !== 'aprovado') return sai({ erro: 'sem_permissao' }, 403);
     if (c.a === 'adm_lista') {
@@ -194,12 +185,6 @@ export default async function handler(req, res) {
       } else if (c.o === 'recusar' || c.o === 'bloquear') {
         if (admin(alvo)) return sai({ erro: 'sem_permissao' }, 403);
         alvo.status = c.o === 'recusar' ? 'recusado' : 'bloqueado'; await grava(`u/${alvo.id}.json`, alvo);
-      } else if (c.o === 'pago') {
-        alvo.plano = 'pro'; alvo.pago = { em: agora(), por: u.email }; alvo.pedido = null; await grava(`u/${alvo.id}.json`, alvo);
-        await email(alvo.email, 'Seu plano profissional do Raio-X está ativo', carta('Plano profissional ativo', `<p style="margin:0">Olá, ${esc(alvo.nome.split(' ')[0])}. Confirmamos seu pagamento e o plano profissional já está ativo na sua conta.</p>`, ['Abrir o Raio-X', `${SITE}/app/`]),
-          `Confirmamos seu pagamento. O plano profissional do Raio-X já está ativo na sua conta.\n${SITE}/app/`);
-      } else if (c.o === 'gratis') {
-        alvo.plano = 'gratis'; alvo.pago = null; alvo.pedido = null; await grava(`u/${alvo.id}.json`, alvo);
       } else return sai({ erro: 'acao' }, 400);
       return sai({ ok: true, usuario: paraPainel(alvo) });
     }
