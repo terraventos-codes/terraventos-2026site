@@ -176,8 +176,6 @@ export default function HomePage() {
       <Oportunidades onSelect={handleSelectOpportunity} />
       <MapaImoveis />
 
-      <section className="beach-banner"></section>
-
       <ProjetosDestaque onSelect={handleSelectOpportunity} />
 
       <VillaCondudu onSelect={handleSelectOpportunity} />
