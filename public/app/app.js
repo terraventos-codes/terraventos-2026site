@@ -307,11 +307,12 @@ function checklist(R){const m=marcados(R);return `<ul class="chk">${docs(tipo,R)
 const curto=(h,n=230)=>{const x=String(h||'').replace(/<a\b[^>]*>[\s\S]*?<\/a>/g,' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();return x.length>n?x.slice(0,x.lastIndexOf(' ',n))+'…':x};
 function balanco(I){const ok=I.filter(i=>i.s==='ok'),at=I.filter(i=>i.s==='amb'),cr=I.filter(i=>i.s==='red'),
   li=a=>a.length?a.map(i=>`<li class="s-${i.s}"><button type="button" class="bal-b" data-k="${i.k}" aria-expanded="false" aria-controls="bd${i.k}">${i.t}</button><div class="bal-d" id="bd${i.k}"><b>${cap(i.r)}</b>${curto(i.d)?`<p>${curto(i.d)}</p>`:''}<button type="button" class="bal-v" data-k="${i.k}">Ver tudo e a fonte</button></div></li>`).join(''):'';
-  /* três listas: verde para o que está em ordem, amarelo para o que pede atenção (inclui o que fica "por perto" e o que vale para a região toda)
-     e vermelho só para o que é crítico: o terreno dentro de área embargada, de praia, de proteção integral, de território tradicional ou de assentamento. */
-  return `<div class="bal"><div class="b-ok"><h3>Em ordem <span>${ok.length}</span></h3><ul>${li(ok)||'<li class="s-na">Nada nesta lista.</li>'}</ul></div>
-    <div class="b-amb"><h3>Pontos de atenção <span>${at.length}</span></h3><ul>${li(at)||'<li class="s-na">Nada nesta lista.</li>'}</ul></div>
-    <div class="b-red${cr.length?'':' vz'}"><h3>Crítico <span>${cr.length}</span></h3><ul>${li(cr)||'<li class="s-na">Nenhum ponto crítico nas bases consultadas.</li>'}</ul></div></div>`}
+  /* três listas. Em cima, lado a lado: pontos positivos (verde) e crítico (vermelho só quando há algo crítico: o terreno dentro de área embargada,
+     de praia, de proteção integral, de território tradicional ou de assentamento). Embaixo, com menos destaque: pontos de atenção (amarelo),
+     que incluem o que fica "por perto" e o que vale para a região toda. */
+  return `<div class="bal"><div class="b-ok"><h3>Pontos positivos <span>${ok.length}</span></h3><ul>${li(ok)||'<li class="s-na">Nada nesta lista.</li>'}</ul></div>
+    <div class="b-red${cr.length?'':' vz'}"><h3>Crítico <span>${cr.length}</span></h3><ul>${li(cr)||'<li class="s-na">Nenhum ponto crítico nas bases consultadas.</li>'}</ul></div>
+    <div class="b-amb"><h3>Pontos de atenção <span>${at.length}</span></h3><ul>${li(at)||'<li class="s-na">Nada nesta lista.</li>'}</ul></div></div>`}
 /* "Por onde começar": passos de conferência tirados do resultado. São sugestões práticas (o que pedir e a quem), nunca conclusão sobre a compra:
    dizer se o negócio pode ou não ser feito é parecer jurídico, e parecer é do advogado. */
 function passos(R){const I=R.I,tem=(g,ss)=>I.some(i=>i.g===g&&ss.includes(i.s)),gr=I.filter(i=>i.s==='red'),P=[];
