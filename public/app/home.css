@@ -587,3 +587,38 @@ main{display:flex;flex-direction:column}
 .fatos dd small{display:block;margin-top:2px;font-size:13.5px;font-weight:400;color:var(--mut);overflow-wrap:anywhere}
 .fatos .fat-v{grid-column:1/-1}
 .fatos .fat-v a{margin-left:8px;font-size:14px;font-weight:500}
+/* próximo passo no resultado: comprar, vender ou só pesquisar. Só aparece para convidado (app.js: prox) */
+.prox{margin:18px 0 6px;padding:18px 18px 16px;border-radius:14px;background:var(--navy);color:#fff}
+.prox h3{margin:0 0 4px;padding:0;border:0;font:700 18px/1.3 var(--body);color:#fff}
+.prox p{margin:0 0 12px;font-size:15px;line-height:1.5;color:#dfe5e5}
+.prox-b{display:flex;flex-wrap:wrap;gap:8px}
+.prox button{border:1.5px solid rgba(255,255,255,.55);background:none;color:#fff;border-radius:10px;padding:12px 14px;font:700 15px var(--body);cursor:pointer}
+.prox button.pri{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.prox button[aria-pressed=true]{background:#fff;border-color:#fff;color:var(--navy)}
+.prox button:disabled{opacity:.6}
+.prox button:focus-visible,.prox a:focus-visible,.prox-ok:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.prox-f{margin-top:14px}
+.prox-f label{display:block;margin:12px 0 5px;font-size:14px;font-weight:600}
+.prox-f input,.prox-f select,.prox-f textarea{width:100%;box-sizing:border-box;padding:12px;border:0;border-radius:10px;background:#fff;color:var(--ink);font:400 16px var(--body)}
+.prox-f button{margin-top:14px;width:100%}
+.prox .prox-e{min-height:1.3em;margin:10px 0 0;font-weight:600;color:#ffd9cf}
+.prox .prox-ok{margin:12px 0 0;font-weight:600;color:#fff}.prox-ok:empty{display:none}
+.prox a{color:#fff;text-underline-offset:3px}
+@media print{.prox{display:none!important}}
+/* cadastro: perguntas do perfil (praias em botões de marcar) e aviso ao corretor */
+.porta form fieldset.ct-fs{border:0;padding:0;margin:16px 0 0;min-width:0}
+.porta form .ct-fs legend{padding:0;font-size:14px;font-weight:600;color:var(--ink)}
+.porta form .ct-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.porta form .ct-chips label{position:relative;margin:0;border:1.5px solid #bfae90;border-radius:999px;padding:9px 14px;background:#fff;font-size:15px;font-weight:600;cursor:pointer}
+.porta form .ct-chips input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
+.porta form .ct-chips label:has(input:checked){background:var(--navy);border-color:var(--navy);color:#fff}
+.porta form .ct-chips label:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
+.porta form .ct-nota{margin:16px 0 0;padding:12px 14px;border-radius:10px;background:#fff;color:var(--ink);font-size:14.5px;line-height:1.5}
+/* Minha conta: indicar cliente ou terreno */
+#contaD form#cdInd label{display:block;margin:14px 0 5px;font-size:14px;font-weight:600}
+#contaD form#cdInd input:not([type=checkbox]),#contaD form#cdInd select,#contaD form#cdInd textarea{width:100%;box-sizing:border-box;padding:12px;border:1.5px solid #bfae90;border-radius:10px;background:#fff;color:var(--ink);font:400 16px var(--body)}
+#contaD form#cdInd label.cd-ck{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14.5px;line-height:1.45;margin-top:16px}
+#contaD form#cdInd .cd-ck input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--navy)}
+#contaD form#cdInd h3{margin-top:0}
+#contaD .cd-er{color:#a3351f}
+#contaD .cd-r{margin:12px 0 0;font-size:13.5px;color:var(--mut)}

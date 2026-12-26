@@ -328,6 +328,33 @@ function balanco(I){const ok=I.filter(i=>i.s==='ok'),at=I.filter(i=>i.s==='amb')
     <div class="b-amb"><h3>Pontos de atenção <span>${at.length}</span></h3><ul>${li(at)||'<li class="s-na">Nada nesta lista.</li>'}</ul></div></div>`}
 /* "Por onde começar": passos de conferência tirados do resultado. São sugestões práticas (o que pedir e a quem), nunca conclusão sobre a compra:
    dizer se o negócio pode ou não ser feito é parecer jurídico, e parecer é do advogado. */
+/* próximo passo: o convidado diz se quer comprar, vender ou só pesquisar este terreno. O pedido chega à equipe com o terreno junto (conta.js: ContaSinal). A equipe não vê este cartão */
+function prox(){const eu=window.ContaEu&&window.ContaEu();if(!eu||eu.admin)return '';
+  const co=eu.perfil==='corretor',b=[['comprar',co?'Tenho cliente para este terreno':'Quero comprar este terreno'],['vender',co?'Represento o dono deste terreno':'O terreno é meu e quero vender']];
+  if(eu.perfil==='vendedor')b.reverse();
+  return `<section class="prox" id="prox" aria-labelledby="proxT"><h3 id="proxT">E agora?</h3><p>${co?'Parceria com corretor: comissão dividida em 50/50, no seu imóvel ou no seu cliente.':'Diga o que você quer fazer com este terreno. A Terra Ventos atua nesta região e responde pelo WhatsApp.'}</p>
+  <div class="prox-b">${b.map((x,i)=>`<button type="button" data-s="${x[0]}"${i?'':' class="pri"'}>${x[1]}</button>`).join('')}<button type="button" data-s="pesquisa">Só estou pesquisando</button></div>
+  <form class="prox-f" novalidate hidden></form><p class="prox-ok" role="status" tabindex="-1"></p></section>`}
+function ligaProx(R,T,tit,vl){const px=$('#prox');if(!px)return;
+  const ter={mun:R.mun,vila:vl,area:T.area,lat:T.c[1],lon:T.c[0],tit},eu=window.ContaEu(),f=px.querySelector('.prox-f'),okp=px.querySelector('.prox-ok'),bs=px.querySelector('.prox-b');
+  window.ContaSinal('analise',{terreno:ter});   // a equipe fica sabendo onde cada convidado está olhando
+  bs.onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=b.dataset.s,v=s==='vender';okp.textContent='';
+    bs.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    if(s==='pesquisa'){f.hidden=true;window.ContaSinal('pesquisa',{terreno:ter});okp.innerHTML='Tudo bem. Quando quiser avançar, é só voltar aqui. <a href="/mapa/">Ver imóveis à venda na região</a>';return}
+    f.innerHTML=`<p>${v?'A Terra Ventos anuncia imóveis com a documentação conferida. Com o Raio-X pronto, o comprador decide mais rápido.':'A Terra Ventos procura o vendedor, confere os documentos e acompanha a negociação com você.'}</p>
+    <label for="pxF">Seu WhatsApp</label><input id="pxF" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" value="${esc(eu.fone||'')}">${v?`
+    <label for="pxV">Valor pedido</label><select id="pxV"><option value="">Escolha</option><option value="ate500">Até R$ 500 mil</option><option value="de500a1">De R$ 500 mil a R$ 1 milhão</option><option value="de1a3">De R$ 1 a 3 milhões</option><option value="mais3">Acima de R$ 3 milhões</option><option value="nao_sei">Ainda não sei</option></select>
+    <label for="pxD">Documento do imóvel</label><select id="pxD"><option value="">Escolha</option><option value="matricula">Matrícula no cartório</option><option value="idace">Título do Idace</option><option value="posse">Posse, sem registro</option><option value="nao_sei">Não sei</option></select>`:''}
+    <label for="pxO">Quer contar mais? (opcional)</label><textarea id="pxO" rows="2" maxlength="600"></textarea>
+    <button class="pri">${v?'Quero vender com a Terra Ventos':'Pedir contato da Terra Ventos'}</button><p class="prox-e" role="alert"></p>`;
+    f.hidden=false;f.dataset.s=s;$('#pxF').focus({preventScroll:true})};
+  f.onsubmit=async e=>{e.preventDefault();const er=f.querySelector('.prox-e'),fone=$('#pxF').value.trim();er.textContent='';
+    if(fone.replace(/\D/g,'').length<8){er.textContent='Informe seu WhatsApp com DDD.';$('#pxF').focus();return}
+    const bt=f.querySelector('button');bt.disabled=true;
+    const r=await window.ContaSinal(f.dataset.s,{terreno:ter,fone,obs:$('#pxO').value,valor:($('#pxV')||{}).value,doc:($('#pxD')||{}).value});bt.disabled=false;
+    if(!r.ok){er.textContent=r.erro==='muitos'?'Muitos pedidos hoje. Fale com a gente pelo WhatsApp, no fim desta página.':'Não conseguimos enviar agora. Tente de novo ou fale pelo WhatsApp, no fim desta página.';return}
+    f.hidden=true;bs.hidden=true;
+    okp.innerHTML=`Pedido recebido. A Terra Ventos fala com você pelo WhatsApp. <a target="_blank" rel="noopener" href="${esc($('#wa').href)}">Chamar agora</a>`;okp.focus({preventScroll:true})}}
 function passos(R){const I=R.I,tem=(g,ss)=>I.some(i=>i.g===g&&ss.includes(i.s)),gr=I.filter(i=>i.s==='red'),P=[];
   if(R.T.doc?.cruzado)P.push(['Corrija as coordenadas do documento','Enquanto os pontos estiverem cruzados, o desenho do terreno não é confiável.']);
   if(gr.length)P.push(['Esclareça os alertas graves antes de pagar qualquer valor',gr.slice(0,3).map(i=>i.t).join('; ')+'.']);
@@ -350,6 +377,7 @@ function mostra(R){
   <dl class="fatos"><div><dt>Área</dt><dd>${T.area>=1e5?nf(T.area/1e4,2)+' ha':nf(T.area)+' m²'}${md?`<small>${md.cheio>=.85?'cerca de':'irregular, cabe em'} ${nf(r5(md.a))} × ${nf(r5(md.b))} m</small>`:''}</dd></div><div><dt>Perímetro</dt><dd>${nf(T.per)} m</dd></div><div><dt>Município</dt><dd>${esc(R.mun)||'Na divisa'}${vl?`<small>${esc(vl)}</small>`:''}</dd></div><div><dt>Até o mar</dt><dd>cerca de ${nf(R.mar<1000?Math.round(R.mar/10)*10:Math.round(R.mar/100)*100)} m</dd></div>${T.anun?`<div class="fat-v"><dt>Valor anunciado</dt><dd>${esc(T.anun.v)}${T.anun.u?` <a target="_blank" rel="noopener" href="${esc(T.anun.u)}">Ver o anúncio</a>`:''}</dd></div>`:''}</dl>
   ${T.doc?leitura(T.doc):''}
   ${balanco(I)}
+  ${prox()}
   ${quadro(R)}
   ${passos(R)}
   <h3>Urbanístico</h3><p class="sub">Plano diretor e uso do solo${R.mun?' de '+esc(R.mun):''}, lidos das leis publicadas.</p>${bl('mun')}
@@ -382,6 +410,7 @@ function mostra(R){
   if(window.Advogados)Advogados.liga({mun:R.mun,area:T.area,lat:T.c[1],lon:T.c[0]});   // lista neutra de advogados da região, com contato direto (advogados.js)
   $('#wa').href=`https://wa.me/${WA}?text=${encodeURIComponent(`Olá! Fiz o Raio-X de um terreno${R.mun?' em '+R.mun:''} (${nf(T.area)} m²). Resultado: ${tit.toLowerCase()}. Localização: https://www.google.com/maps/search/?api=1&query=${T.c[1].toFixed(6)},${T.c[0].toFixed(6)}. Quero ajuda para verificar a documentação.`)}`;
   ligaPago(R);
+  ligaProx(R,T,tit,vl);
   const vai=k=>{const d=$('#it'+k);if(!d)return;d.open=true;d.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});d.querySelector('summary').focus({preventScroll:true})};
   /* o X fecha o resumo. Com mouse, ele fica fechado até o ponteiro sair da linha e voltar; sair de cima também fecha, como antes. Esc faz o mesmo. */
   const fecha=(li,e)=>{if(!li)return;li.querySelector('.bal-b').setAttribute('aria-expanded','false');li.querySelector('.bal-d').classList.remove('ab');li.classList.add('fx');if(li.contains(document.activeElement))document.activeElement.blur();

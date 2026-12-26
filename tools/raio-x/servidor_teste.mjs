@@ -7,17 +7,25 @@ import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const PORTA = +(process.argv[2] || 8140), FALSO = PORTA + 1, CHAVE = 'chave-de-teste';
-Object.assign(process.env, { VITE_SUPABASE_URL: `http://127.0.0.1:${FALSO}`, SUPABASE_SERVICE_ROLE_KEY: CHAVE, BREVO_API_KEY: 'brevo-de-teste', RAIOX_BREVO_URL: `http://127.0.0.1:${FALSO}/brevo`, RAIOX_ADMINS: 'admin@teste.dev', RAIOX_VIGIA_LISTA: `http://127.0.0.1:${FALSO}/vigia-lista`, RAIOX_VIGIA_HORAS: '0' });
+Object.assign(process.env, { VITE_SUPABASE_URL: `http://127.0.0.1:${FALSO}`, SUPABASE_SERVICE_ROLE_KEY: CHAVE, BREVO_API_KEY: 'brevo-de-teste', RAIOX_BREVO_URL: `http://127.0.0.1:${FALSO}/brevo`, RAIOX_BREVO_API: `http://127.0.0.1:${FALSO}/brevo-api`, RAIOX_ADMINS: 'admin@teste.dev', RAIOX_VIGIA_LISTA: `http://127.0.0.1:${FALSO}/vigia-lista`, RAIOX_VIGIA_HORAS: '0' });
 for (const k of ['RAIOX_INTERNO', 'RAIOX_INTERNO_V', 'RAIOX_SENHA']) delete process.env[k];
 const corpo = (req) => new Promise((ok) => { let b = ''; req.on('data', (x) => (b += x)); req.on('end', () => ok(b)); });
 const j = (res, st, d) => { res.writeHead(st, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(d)); };
 
 /* ---- Supabase Storage e Brevo de mentira ---- */
-const baldes = new Map(), emails = [];
+const baldes = new Map(), emails = [], crm = new Map();   // crm: contatos gravados na Brevo de mentira, por e-mail
 let leiNova = false;   // GET /__lei-nova faz a página de leis de mentira ganhar uma lei, para testar o vigia das fontes
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x'), b = await corpo(req);
   if (u.pathname === '/brevo') { if (req.headers['api-key'] !== 'brevo-de-teste') return j(res, 401, {}); emails.push(JSON.parse(b)); return j(res, 201, { messageId: 'x' }); }
+  if (u.pathname.startsWith('/brevo-api/')) {   // contatos da Brevo: cria ou atualiza juntando listas e campos, apaga e confere a lista
+    if (req.headers['api-key'] !== 'brevo-de-teste') return j(res, 401, {});
+    const c = decodeURIComponent(u.pathname.slice(11));
+    if (c === 'contacts' && req.method === 'POST') { const d = JSON.parse(b), a = crm.get(d.email) || { email: d.email, listIds: [], attributes: {} }; a.listIds = [...new Set([...a.listIds, ...d.listIds])]; Object.assign(a.attributes, d.attributes); crm.set(d.email, a); return j(res, 201, { id: 1 }); }
+    if (c.startsWith('contacts/lists/')) return j(res, 200, { id: +c.slice(15) });
+    if (c.startsWith('contacts/') && req.method === 'DELETE') { crm.delete(c.slice(9)); res.writeHead(204); return res.end(); }
+    return j(res, 404, {});
+  }
   if (u.pathname === '/vigia-lista') return j(res, 200, [{ id: 'leis', n: 'Leis de mentira', u: `http://127.0.0.1:${FALSO}/pag/leis` }, { id: 'fixa', n: 'Página que não muda', u: `http://127.0.0.1:${FALSO}/pag/fixa` }, { id: 'api', n: 'Base em JSON', u: `http://127.0.0.1:${FALSO}/pag/api.json` }, { id: 'caida', n: 'Página fora do ar', u: `http://127.0.0.1:${FALSO}/pag/caida` }, { id: 'pasta', n: 'Pasta do Drive', u: 'https://drive.google.com/x', manual: true }]);
   if (u.pathname === '/__lei-nova') { leiNova = true; return j(res, 200, {}); }
   if (u.pathname === '/pag/caida') return j(res, 500, {});
@@ -51,6 +59,7 @@ const TIPO = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
   if (u.pathname === '/__emails') return j(res, 200, emails);
+  if (u.pathname === '/__crm') return j(res, 200, Object.fromEntries(crm));
   if (u.pathname === '/__lei-nova') { leiNova = true; return j(res, 200, {}); }
   if (u.pathname === '/__cofre') return j(res, 200, Object.fromEntries([...(baldes.get('raiox-contas') || new Map())].map(([k, v]) => [k, JSON.parse(v)])));
   if (u.pathname === '/api/conta' || (u.pathname === '/api/raiox' && req.method === 'POST')) {

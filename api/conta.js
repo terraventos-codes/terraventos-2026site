@@ -1,11 +1,13 @@
 // Contas do Raio-X (/app): cadastro com aprovação, entrada por código enviado por e-mail (sem senha),
-// indicação, pedido de laudo ao advogado recomendado e painel de acessos (/app/admin/).
+// indicação, painel de acessos (/app/admin/) e a captura de contatos: perguntas do perfil no cadastro, terrenos analisados,
+// pedido de contato de comprador ou vendedor e indicação de cliente ou de terreno. Cada conta vai também para a seção Raio-X do CRM (api/_crm.js).
 // Guarda tudo no cofre (api/_cofre.js). E-mails saem pela Brevo, com a BREVO_API_KEY que o site já usa.
 //   RAIOX_ADMINS  (opcional) e-mails que abrem o painel, separados por vírgula. Sem ela: info@terraventos.com
 // Quem tem e-mail de administrador entra aprovado. Os demais ficam pendentes até alguém aprovar no painel.
 // Não há plano pago nem cobrança: o acesso é gratuito nesta fase. Nenhuma chave ou dado de cliente fica neste repositório.
 import { randomInt } from 'node:crypto';
 import { temCofre, le, grava, vaga, apaga, lista, todos, marca, igual, idDe, ficha, leFicha, limite, anota } from './_cofre.js';
+import { crm, crmApaga, crmOk, qualifica, busca, fone as limpaFone, PRAIAS, FAIXAS, DOCS } from './_crm.js';
 
 const SITE = 'https://www.terraventos.com';
 const ADMINS = () => (process.env.RAIOX_ADMINS || 'info@terraventos.com').toLowerCase().split(/[,\s]+/).filter(Boolean);
@@ -73,9 +75,19 @@ async function novoCodigo(id) {   // código de indicação: 6 letras e números
   throw Error('banco');
 }
 const admin = (u) => ADMINS().includes(u.email);
-const publico = (u) => ({ nome: u.nome, email: u.email, perfil: u.perfil, status: u.status, cod: u.cod, ind: u.ind || { cad: 0, apr: 0 }, admin: admin(u) });
-const paraPainel = (u) => ({ id: u.id, nome: u.nome, email: u.email, rede: u.rede, perfil: PERFIS[u.perfil] || u.perfil, status: u.status, cod: u.cod, ref: u.ref || '', ind: u.ind || { cad: 0, apr: 0 },
+const publico = (u) => ({ nome: u.nome, email: u.email, fone: u.fone || '', perfil: u.perfil, status: u.status, cod: u.cod, ind: u.ind || { cad: 0, apr: 0 }, admin: admin(u) });
+const paraPainel = (u) => ({ id: u.id, nome: u.nome, email: u.email, fone: u.fone || '', busca: busca(u), sinais: (u.ev || []).slice(-5).reverse(), rede: u.rede, perfil: PERFIS[u.perfil] || u.perfil, status: u.status, cod: u.cod, ref: u.ref || '', ind: u.ind || { cad: 0, apr: 0 },
   lang: u.lang || 'pt', criado: u.criado, confirmado: u.confirmado || null, aprovado: u.aprovado || null, ultimo: u.ultimo || null, visitas: u.visitas || 0, admin: admin(u) });
+const zap = (f) => { const d = String(f || '').replace(/\D/g, ''); return d.length >= 10 ? `https://wa.me/${d.length <= 11 ? '55' + d : d}` : ''; };
+const SINAIS = { analise: 'analisou um terreno', pesquisa: 'está só pesquisando', comprar: 'quer comprar', vender: 'quer vender', indica_cliente: 'indicou um cliente', indica_terreno: 'indicou um terreno' };
+function terrenoDe(x) {   // só município, vila, área, centro e o título do resultado; nada de nome de pessoa ou documento
+  x = x && typeof x === 'object' ? x : {};
+  const lat = +x.lat, lon = +x.lon;
+  if (!(lat > -6 && lat < 0 && lon > -43 && lon < -36)) return null;
+  return { mun: limpa(x.mun, 60), vila: limpa(x.vila, 60), area: Math.round(+x.area) || 0, lat: +lat.toFixed(6), lon: +lon.toFixed(6), tit: limpa(x.tit, 120) };
+}
+const mapaDe = (t) => `https://www.google.com/maps/search/?api=1&query=${t.lat},${t.lon}`;
+const ondeDe = (t) => t ? `${[t.vila, t.mun].filter(Boolean).join(', ') || 'local não identificado'}, ${t.area.toLocaleString('pt-BR')} m²` : '';
 async function somaIndicacao(ref, campo) {
   if (!ref) return;
   const r = await le(`r/${ref}.json`).catch(() => null), d = r && r.id ? await le(`u/${r.id}.json`).catch(() => null) : null;
@@ -108,7 +120,7 @@ export default async function handler(req, res) {
       let d = await le('saude.json');
       if (!d) { await grava('saude.json', { criado: agora() }); d = await le('saude.json'); }
       const t1 = await vaga('saude-trava.json'), t2 = await vaga('saude-trava.json');   // a trava das tentativas depende de o Storage recusar o segundo arquivo com o mesmo nome
-      return sai({ cofre: !!d, lista: (await lista('')).includes('saude.json'), trava: !t2, primeira: t1, email: !!process.env.BREVO_API_KEY });
+      return sai({ cofre: !!d, lista: (await lista('')).includes('saude.json'), trava: !t2, primeira: t1, email: !!process.env.BREVO_API_KEY, crm: await crmOk() });
     }
     const mail = String(c.email || '').trim().toLowerCase().slice(0, 120);
 
@@ -119,6 +131,9 @@ export default async function handler(req, res) {
       if (!EMAIL.test(mail)) return sai({ erro: 'email_invalido' }, 400);
       if (!red) return sai({ erro: 'rede' }, 400);
       if (!PERFIS[c.perfil] || c.perfil === 'equipe') return sai({ erro: 'perfil' }, 400);
+      const tel = limpaFone(c.fone), ql = qualifica(c.perfil, c.q);
+      if (!tel) return sai({ erro: 'fone' }, 400);
+      if (ql.falta) return sai({ erro: 'perfil_q' }, 400);
       if (c.aceite !== true) return sai({ erro: 'aceite' }, 400);
       if (!(await limite(req, 'cad', 8))) return sai({ erro: 'muitos' }, 429);
       const id = idDe(mail);
@@ -129,7 +144,7 @@ export default async function handler(req, res) {
         if (!/^[A-Z0-9]{6}$/.test(ref) || !(await le(`r/${ref}.json`).catch(() => null))) ref = '';
         u = { id, email: mail, status: 'novo', cod: await novoCodigo(id), ref, ind: { cad: 0, apr: 0 }, criado: agora() };
       }
-      Object.assign(u, { nome, rede: red, perfil: c.perfil, lang: lng(c.lang), aceite: `cadastro|${agora()}` });
+      Object.assign(u, { nome, rede: red, fone: tel, q: ql.q, perfil: c.perfil, lang: lng(c.lang), aceite: `cadastro|${agora()}` });
       const e = await mandaCodigo(u);
       return e ? sai({ erro: e }) : sai({ ok: true });
     }
@@ -156,13 +171,14 @@ export default async function handler(req, res) {
       apaga([0, 1, 2, 3, 4].map((x) => `t/${id}-${u.login.n}-${x}.json`));
       const primeira = u.status === 'novo';
       delete u.login; u.ultimo = agora();
-      if (primeira) { u.status = admin(u) ? 'aprovado' : 'pendente'; u.confirmado = agora(); if (admin(u)) u.aprovado = agora(); }
+      if (primeira) { u.status = admin(u) ? 'aprovado' : 'pendente'; u.confirmado = agora(); if (admin(u)) u.aprovado = agora(); if (!admin(u)) u.ev = [{ em: agora(), t: 'cadastro' }]; }
       await grava(`u/${id}.json`, u);
+      if (primeira) await crm(u);
       if (primeira && u.status === 'pendente') {
         await somaIndicacao(u.ref, 'cad');
         await avisaAdmins(`Novo pedido de acesso ao Raio-X: ${u.nome}`, carta('Novo pedido de acesso',
-          `<p style="margin:0 0 6px"><b>${esc(u.nome)}</b> (${esc(PERFIS[u.perfil])})</p><p style="margin:0 0 6px">${esc(u.email)}</p><p style="margin:0 0 6px"><a href="${esc(u.rede)}" style="color:#15242f">${esc(u.rede)}</a></p>${u.ref ? `<p style="margin:0 0 6px">Veio pelo link de indicação ${esc(u.ref)}.</p>` : ''}<p style="margin:14px 0 0">Confira o perfil e aprove ou recuse no painel.</p>`,
-          ['Abrir o painel de acessos', `${SITE}/app/admin/`]), `Novo pedido de acesso ao Raio-X\n${u.nome} (${PERFIS[u.perfil]})\n${u.email}\n${u.rede}\n${u.ref ? 'Indicação: ' + u.ref + '\n' : ''}Painel: ${SITE}/app/admin/`, u.email);
+          `<p style="margin:0 0 6px"><b>${esc(u.nome)}</b> (${esc(PERFIS[u.perfil])})</p><p style="margin:0 0 6px">${esc(u.email)}${u.fone ? ' · ' + (zap(u.fone) ? `<a href="${zap(u.fone)}" style="color:#15242f">${esc(u.fone)}</a>` : esc(u.fone)) : ''}</p>${busca(u) ? `<p style="margin:0 0 6px">${esc(busca(u))}</p>` : ''}${u.perfil === 'corretor' ? '<p style="margin:0 0 6px"><b>Corretor:</b> aprove só como parceiro (comissão em 50/50).</p>' : ''}<p style="margin:0 0 6px"><a href="${esc(u.rede)}" style="color:#15242f">${esc(u.rede)}</a></p>${u.ref ? `<p style="margin:0 0 6px">Veio pelo link de indicação ${esc(u.ref)}.</p>` : ''}<p style="margin:14px 0 0">Confira o perfil e aprove ou recuse no painel.</p>`,
+          ['Abrir o painel de acessos', `${SITE}/app/admin/`]), `Novo pedido de acesso ao Raio-X\n${u.nome} (${PERFIS[u.perfil]})\n${u.email}${u.fone ? ' · ' + u.fone : ''}\n${busca(u) ? busca(u) + '\n' : ''}${u.rede}\n${u.ref ? 'Indicação: ' + u.ref + '\n' : ''}Painel: ${SITE}/app/admin/`, u.email);
       }
       return sai({ ok: true, t: ficha(id), eu: publico(u) });
     }
@@ -193,10 +209,52 @@ export default async function handler(req, res) {
       return sai({ eu: publico(u) });
     }
 
+    if (c.a === 'sinal') {   // o que a pessoa faz dentro do app: analisa um terreno, pede contato para comprar ou vender, indica cliente ou terreno
+      const tp = String(c.tipo || '');
+      if (u.status !== 'aprovado') return sai({ erro: 'sem_permissao' }, 403);
+      if (!SINAIS[tp]) return sai({ erro: 'acao' }, 400);
+      if (admin(u)) return sai({ ok: true });   // a equipe não vira contato
+      const tr = terrenoDe(c.terreno), em = agora(), obs = limpa(c.obs, 600), tel = limpaFone(c.fone), pedido = tp === 'comprar' || tp === 'vender', indica = tp.startsWith('indica_');
+      if (tp === 'analise' && !tr) return sai({ erro: 'terreno' }, 400);
+      const ult = (u.ev || [])[(u.ev || []).length - 1];
+      if ((tp === 'analise' || tp === 'pesquisa') && ult && ult.t === tp && tr && ult.lat === tr.lat && ult.lon === tr.lon) return sai({ ok: true });   // o mesmo terreno de novo
+      if (!(await limite(req, pedido || indica ? 'pedido' : 'sinal', pedido || indica ? 12 : 120))) return sai({ erro: 'muitos' }, 429);
+      const reg = { em, tipo: tp, de: { id, nome: u.nome, email: u.email, fone: tel || u.fone || '', perfil: u.perfil, cod: u.cod, ref: u.ref || '' }, terreno: tr, obs, status: 'novo' };
+      if (pedido) {
+        if (!reg.de.fone) return sai({ erro: 'fone' }, 400);
+        if (tel) u.fone = tel;
+        if (FAIXAS[c.valor]) reg.valor = c.valor;
+        if (DOCS[c.doc]) reg.doc = c.doc;
+        reg.parceria = u.perfil === 'corretor';
+      }
+      if (indica) {
+        const q = c.quem && typeof c.quem === 'object' ? c.quem : {};
+        reg.quem = { nome: limpa(q.nome, 80), fone: limpaFone(q.fone) };
+        reg.onde = PRAIAS[c.onde] ? PRAIAS[c.onde] : limpa(c.onde, 60);
+        if (tp === 'indica_cliente' && (reg.quem.nome.length < 3 || !reg.quem.fone)) return sai({ erro: reg.quem.nome.length < 3 ? 'in_nome' : 'in_fone' }, 400);
+        if (tp === 'indica_terreno' && !tr && obs.length < 10 && !reg.onde) return sai({ erro: 'in_obs' }, 400);
+        if (reg.quem.nome && c.autorizo !== true) return sai({ erro: 'in_aut' }, 400);
+      }
+      u.ev = [...(u.ev || []).slice(-19), { em, t: tp, ...(tr || {}), ...(indica && !tr ? { mun: reg.onde } : {}) }];
+      await grava(`u/${id}.json`, u);
+      let avisado = true;
+      if (pedido || indica) {
+        await grava(`${pedido ? 'ct' : 'in'}/${em.replace(/\D/g, '').slice(0, 14)}-${randomInt(1e6)}.json`, reg);
+        const w = zap(reg.de.fone), extra = [reg.valor ? FAIXAS[reg.valor] : '', reg.doc ? DOCS[reg.doc] : ''].filter(Boolean).join(' · ');
+        const titulo = pedido ? `${tp === 'comprar' ? 'Comprador' : 'Vendedor'} pediu contato` : tp === 'indica_cliente' ? 'Indicação de cliente' : 'Indicação de terreno';
+        avisado = (await avisaAdmins(`Raio-X: ${u.nome} ${SINAIS[tp]}${tr && tr.mun ? ' · ' + (tr.vila || tr.mun) : reg.onde ? ' · ' + reg.onde : ''}`, carta(titulo,
+          `<p style="margin:0 0 6px"><b>${esc(u.nome)}</b> (${esc(PERFIS[u.perfil])})${reg.parceria ? ' · parceria com corretor, 50/50' : ''}</p><p style="margin:0 0 6px">${esc(u.email)}${reg.de.fone ? ' · ' + (w ? `<a href="${w}" style="color:#15242f">${esc(reg.de.fone)}</a>` : esc(reg.de.fone)) : ''}</p>${busca(u) ? `<p style="margin:0 0 6px">${esc(busca(u))}</p>` : ''}${tr ? `<p style="margin:14px 0 6px"><b>Terreno:</b> ${esc(ondeDe(tr))}</p><p style="margin:0 0 6px"><b>Resultado do Raio-X:</b> ${esc(tr.tit) || 'sem título'}</p>` : ''}${extra ? `<p style="margin:0 0 6px">${esc(extra)}</p>` : ''}${indica ? `<p style="margin:14px 0 6px"><b>${tp === 'indica_cliente' ? 'Cliente indicado' : 'Dono ou contato do terreno'}:</b> ${esc(reg.quem.nome) || 'não informado'}${reg.quem.fone ? ' · ' + esc(reg.quem.fone) : ''}${reg.onde ? ' · ' + esc(reg.onde) : ''}</p>` : ''}${obs ? `<p style="margin:14px 0 0"><b>Recado:</b><br>${esc(obs)}</p>` : ''}${u.ref ? `<p style="margin:14px 0 0;font-size:14px;color:#5f6a6c">Esta conta veio pelo convite ${esc(u.ref)}.</p>` : ''}<p style="margin:14px 0 0;font-size:14px;color:#5f6a6c">Para responder por e-mail, basta responder a esta mensagem. O registro está no painel e na planilha de controle.</p>`,
+          tr ? ['Ver o terreno no mapa', mapaDe(tr)] : ['Abrir o painel', `${SITE}/app/admin/`]), `${titulo}\n${u.nome} (${PERFIS[u.perfil]})\n${u.email}${reg.de.fone ? ' · ' + reg.de.fone : ''}\n${tr ? 'Terreno: ' + ondeDe(tr) + '\nResultado: ' + tr.tit + '\nMapa: ' + mapaDe(tr) + '\n' : ''}${indica ? 'Indicado: ' + reg.quem.nome + ' ' + reg.quem.fone + ' ' + reg.onde + '\n' : ''}${obs ? 'Recado: ' + obs + '\n' : ''}`, u.email)).some(Boolean);
+      }
+      await crm(u);
+      return sai({ ok: true, avisado });
+    }
+
     if (!admin(u) || u.status !== 'aprovado') return sai({ erro: 'sem_permissao' }, 403);
     if (c.a === 'adm_lista') {
-      const [us, eq, pd, vg] = await Promise.all([todos('u'), todos('e'), todos('p'), le('g/estado.json').catch(() => null)]);
-      return sai({ vigia: vg ? { ultima: vg.ultima, itens: Object.entries(vg.itens).map(([id, x]) => ({ id, n: x.n, u: x.u, manual: !!x.manual, visto: x.visto || null, mudou: x.mudou || null, pendente: !!x.pendente, falhas: x.falhas || 0, erro: x.erro || '', novo: x.novo || [] })) } : null, laudos: pd.sort((a, b) => String(b.em).localeCompare(String(a.em))).slice(0, 200), usuarios: us.filter((x) => x.status !== 'novo' || Date.now() - Date.parse(x.criado) < 7 * 864e5).map(paraPainel), equipe: eq.map((x) => ({ email: x.email, visitas: x.visitas || 0, ultimo: x.ultimo || null })) });
+      const [us, eq, pd, ct, ins, vg] = await Promise.all([todos('u'), todos('e'), todos('p'), todos('ct'), todos('in'), le('g/estado.json').catch(() => null)]);
+      const rec = (a) => a.sort((x, y) => String(y.em).localeCompare(String(x.em))).slice(0, 300);
+      return sai({ vigia: vg ? { ultima: vg.ultima, itens: Object.entries(vg.itens).map(([id, x]) => ({ id, n: x.n, u: x.u, manual: !!x.manual, visto: x.visto || null, mudou: x.mudou || null, pendente: !!x.pendente, falhas: x.falhas || 0, erro: x.erro || '', novo: x.novo || [] })) } : null, laudos: pd.sort((a, b) => String(b.em).localeCompare(String(a.em))).slice(0, 200), contatos: rec(ct), indicacoes: rec(ins), usuarios: us.filter((x) => x.status !== 'novo' || Date.now() - Date.parse(x.criado) < 7 * 864e5).map(paraPainel), equipe: eq.map((x) => ({ email: x.email, visitas: x.visitas || 0, ultimo: x.ultimo || null })) });
     }
     if (c.a === 'adm_vigia') {   // marca uma fonte como revisada depois que alguém conferiu a mudança
       const vg = await le('g/estado.json'), it = vg && vg.itens[String(c.id || '')];
@@ -210,11 +268,13 @@ export default async function handler(req, res) {
       if (c.o === 'apagar') {
         if (admin(alvo)) return sai({ erro: 'sem_permissao' }, 403);
         await apaga([`u/${alvo.id}.json`, `r/${alvo.cod}.json`]);
+        await crmApaga(alvo.email);
         return sai({ ok: true, apagado: alvo.id });
       }
       if (c.o === 'aprovar') {
         const antes = alvo.aprovado; alvo.status = 'aprovado'; alvo.aprovado = alvo.aprovado || agora();
         await grava(`u/${alvo.id}.json`, alvo);
+        await crm(alvo);
         if (!antes) {
           await somaIndicacao(alvo.ref, 'apr');
           const m = EM[lng(alvo.lang)], l1 = m.apr_1.replace('{nome}', esc(alvo.nome.split(' ')[0])), lk = `${SITE}/app/?ref=${alvo.cod}`;
@@ -224,7 +284,7 @@ export default async function handler(req, res) {
         }
       } else if (c.o === 'recusar' || c.o === 'bloquear') {
         if (admin(alvo)) return sai({ erro: 'sem_permissao' }, 403);
-        alvo.status = c.o === 'recusar' ? 'recusado' : 'bloqueado'; await grava(`u/${alvo.id}.json`, alvo);
+        alvo.status = c.o === 'recusar' ? 'recusado' : 'bloqueado'; await grava(`u/${alvo.id}.json`, alvo); await crm(alvo);
       } else return sai({ erro: 'acao' }, 400);
       return sai({ ok: true, usuario: paraPainel(alvo) });
     }

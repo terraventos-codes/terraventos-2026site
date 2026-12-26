@@ -1,4 +1,5 @@
-/* Painel de acessos do Raio-X: aprova ou recusa cadastros, bloqueia e apaga cadastro; mostra os pedidos de laudo a pedido da pessoa.
+/* Painel de acessos do Raio-X: aprova ou recusa cadastros, bloqueia e apaga cadastro; mostra os pedidos de contato de compradores e vendedores,
+   as indicações de cliente e de terreno e os pedidos de laudo antigos.
    Usa a sessão criada na entrada do app (/app). Só responde para e-mail de administrador (RAIOX_ADMINS no servidor). */
 (function(){
 const $=s=>document.querySelector(s),T=(()=>{try{return localStorage.getItem('tv-raiox-sessao')||''}catch(e){return ''}})();
@@ -6,7 +7,20 @@ const api=(a,d={})=>fetch('/api/conta',{method:'POST',headers:{'Content-Type':'a
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const dia=v=>v?new Date(v).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'}):'';
 const ROT={pendente:'Aguardando aprovação',aprovado:'Aprovado',recusado:'Recusado',bloqueado:'Bloqueado',novo:'E-mail não confirmado'};
-let US=[],filtro='pendente';
+let US=[],CT=[],IN=[],filtro='pendente';
+const zap=f=>{const d=String(f||'').replace(/\D/g,'');return d.length>=10?`<a href="https://wa.me/${d.length<=11?'55'+d:d}" target="_blank" rel="noopener noreferrer">${esc(f)}</a>`:esc(f||'')};
+const PF={comprador:'Comprador',advogado:'Advogado',vendedor:'Vendedor ou proprietário',corretor:'Corretor',arquiteto:'Arquiteto ou incorporador',outro:'Outro'},FX={ate500:'até R$ 500 mil',de500a1:'R$ 500 mil a R$ 1 milhão',de1a3:'R$ 1 a 3 milhões',mais3:'acima de R$ 3 milhões',nao_sei:'valor a definir'},DC={matricula:'matrícula',idace:'título do Idace',posse:'posse sem registro',nao_sei:'documento a conferir'};
+const SN={cadastro:'pediu acesso',analise:'analisou',pesquisa:'só pesquisando',comprar:'quer comprar',vender:'quer vender',indica_cliente:'indicou cliente',indica_terreno:'indicou terreno'};
+const onde=t=>t?[t.vila,t.mun].filter(Boolean).join(', ')+(t.area?`, ${Number(t.area).toLocaleString('pt-BR')} m²`:''):'';
+const mapa=t=>t&&t.lat!=null?` · <a href="https://www.google.com/maps/search/?api=1&query=${Number(t.lat)},${Number(t.lon)}" target="_blank" rel="noopener noreferrer">ver no mapa</a>`:'';
+function contato(p){const d=p.de||{},t=p.terreno,x=[p.valor?FX[p.valor]:'',p.doc?DC[p.doc]:''].filter(Boolean).join(' · ');
+  return `<div class="cd"><h2>${esc(d.nome)} <span class="st pendente">${p.tipo==='comprar'?'Quer comprar':'Quer vender'}</span>${p.parceria?'<span class="st">Corretor · parceria 50/50</span>':''}</h2>
+  <p>${esc(PF[d.perfil]||d.perfil)} · <a href="mailto:${esc(d.email)}">${esc(d.email)}</a>${d.fone?' · '+zap(d.fone):''}</p>${t?`<p>Terreno: ${esc(onde(t))} · ${esc(t.tit)}${mapa(t)}</p>`:''}${x?`<p>${esc(x)}</p>`:''}${p.obs?`<p>${esc(p.obs)}</p>`:''}
+  <p class="dt">Pedido em ${dia(p.em)}${d.ref?' · veio pelo convite '+esc(d.ref):''}</p></div>`}
+function indicacao(p){const d=p.de||{},q=p.quem||{},t=p.terreno;
+  return `<div class="cd"><h2>${esc(q.nome||'Terreno')} <span class="st pendente">${p.tipo==='indica_cliente'?'Cliente indicado':'Terreno indicado'}</span></h2>
+  <p>${q.fone?zap(q.fone)+' · ':''}${esc(p.onde||'')}</p>${t?`<p>Terreno: ${esc(onde(t))}${mapa(t)}</p>`:''}${p.obs?`<p>${esc(p.obs)}</p>`:''}
+  <p class="dt">Indicado por ${esc(d.nome)} (${esc(PF[d.perfil]||d.perfil)}, convite ${esc(d.cod)}) em ${dia(p.em)} · <a href="mailto:${esc(d.email)}">${esc(d.email)}</a>${d.fone?' · '+zap(d.fone):''}</p></div>`}
 const some=m=>{$('#sub').innerHTML=m;$('#corpo').hidden=true};
 const rede=u=>/^https:\/\/([a-z0-9-]+\.)*(instagram|linkedin)\.com\//.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u.replace(/^https:\/\/(www\.)?/,''))}</a>`:esc(u||'');
 function cartao(u){const quem=u.ref?US.find(x=>x.cod===u.ref):null,ac=[];
@@ -15,7 +29,7 @@ function cartao(u){const quem=u.ref?US.find(x=>x.cod===u.ref):null,ac=[];
   if(u.status==='aprovado'&&!u.admin)ac.push(['bloquear','Bloquear','nao']);
   if(!u.admin)ac.push(['apagar','Apagar cadastro','ne']);
   return `<li class="cd" data-id="${esc(u.id)}"><h2>${esc(u.nome)} <span class="st ${esc(u.status)}">${ROT[u.status]||esc(u.status)}</span>${u.admin?'<span class="st">Administrador</span>':''}</h2>
-  <p>${esc(u.perfil)} · <a href="mailto:${esc(u.email)}">${esc(u.email)}</a>${u.rede?' · '+rede(u.rede):''}</p>
+  <p>${esc(u.perfil)} · <a href="mailto:${esc(u.email)}">${esc(u.email)}</a>${u.fone?' · '+zap(u.fone):''}${u.rede?' · '+rede(u.rede):''}</p>${u.busca?`<p>${esc(u.busca)}</p>`:''}${u.perfil==='Corretor'&&u.status==='pendente'?'<p><b>Corretor:</b> aprove só como parceiro, com comissão em 50/50.</p>':''}${(u.sinais||[]).some(e=>e.t!=='cadastro')?`<p class="dt">Últimos sinais: ${u.sinais.filter(e=>e.t!=='cadastro').map(e=>esc(`${dia(e.em)} ${SN[e.t]||e.t}${e.mun?' em '+(e.vila||e.mun):''}`)).join(' · ')}</p>`:''}
   <p class="dt">Cadastro em ${dia(u.criado)}${u.aprovado?' · aprovado em '+dia(u.aprovado):''}${u.ultimo?' · última visita em '+dia(u.ultimo):''} · ${u.visitas} ${u.visitas===1?'visita':'visitas'}</p>
   <p class="dt">Código de convite ${esc(u.cod)} · convidou ${u.ind.cad} (${u.ind.apr} ${u.ind.apr===1?'aprovada':'aprovadas'})${u.ref?' · veio pelo convite de '+esc(quem?quem.nome:u.ref):''}</p>
   <div class="pn-ac">${ac.map(a=>`<button type="button" class="${a[2]}" data-o="${a[0]}">${a[1]}</button>`).join('')}</div></li>`}
@@ -35,6 +49,9 @@ async function carrega(){if(!T)return some('Entre no <a href="/app/">Raio-X</a> 
   $('#vigia').innerHTML=V&&V.ultima?'<p>A cada 15 dias o vigia relê as páginas oficiais e avisa por e-mail o que mudou. Ele não altera o app: depois de conferir e atualizar o dado, marque a fonte como revisada.</p>'+V.itens.sort((a,b)=>b.pendente-a.pendente||a.n.localeCompare(b.n)).map(x=>`<div class="cd" data-v="${esc(x.id)}"><h2>${esc(x.n)} <span class="st ${x.pendente?'pendente':x.manual?'':x.falhas>=2?'recusado':'aprovado'}">${x.pendente?'Mudou na origem':x.manual?'Conferir à mão':x.falhas>=2?'Fora do ar':'Sem mudança'}</span></h2>
     <p><a href="${esc(/^https:\/\//.test(x.u)?x.u:'#')}" target="_blank" rel="noopener noreferrer">${esc(x.u.replace(/^https:\/\/(www\.)?/,'').slice(0,70))}</a></p>${x.novo.length?`<p>Texto novo: ${x.novo.map(esc).join(' · ')}</p>`:''}
     <p class="dt">${x.manual?'Pasta do Google Drive: o vigia não consegue ler.':x.visto?'Lida em '+dia(x.visto):'Ainda não lida'}${x.mudou?' · mudou em '+dia(x.mudou):''}${x.erro?' · '+esc(x.erro):''}</p>${x.pendente?'<div class="pn-ac"><button type="button" class="ok" data-rev="1">Marcar como revisada</button></div>':''}</div>`).join(''):'<p>O vigia roda sozinho nos dias 1 e 15 de cada mês.</p>';
+  CT=r.contatos||[];IN=r.indicacoes||[];const novo=a=>a.some(p=>Date.now()-Date.parse(p.em)<7*864e5);
+  $('#sCont').textContent=`Compradores e vendedores que pediram contato (${CT.length})`;$('#dCont').open=novo(CT);$('#cont').innerHTML=CT.length?CT.map(contato).join(''):'<p>Nenhum pedido de contato ainda.</p>';
+  $('#sInd').textContent=`Indicações de cliente e de terreno (${IN.length})`;$('#dInd').open=novo(IN);$('#ind').innerHTML=IN.length?IN.map(indicacao).join(''):'<p>Nenhuma indicação ainda.</p>';
   const L=r.laudos||[];$('#sLaudos').textContent=`Pedidos de laudo (${L.length})`;$('#dLaudos').open=L.length>0;
   $('#laudos').innerHTML=L.length?L.map(p=>{const t=p.terreno||{},f=String(p.fone||'').replace(/\D/g,''),m=/^https:\/\/www\.google\.com\/maps\//.test(p.mapa||'')?p.mapa:'';
     return `<div class="cd"><h2>${esc(p.nome)}</h2><p><a href="mailto:${esc(p.email)}">${esc(p.email)}</a>${f.length>=10?` · <a href="https://wa.me/${f.length<=11?'55'+f:f}" target="_blank" rel="noopener noreferrer">${esc(p.fone)}</a>`:p.fone?' · '+esc(p.fone):''}</p>
@@ -51,8 +68,11 @@ $('#lista').onclick=async e=>{const b=e.target.closest('[data-o]');if(!b)return;
   if(!r.ok){for(const x of li.querySelectorAll('button'))x.disabled=false;return diz('Não consegui gravar. Tente de novo.',true)}
   if(r.apagado)US=US.filter(x=>x.id!==r.apagado);else US[US.indexOf(u)]=r.usuario;
   diz({aprovar:`${u.nome} aprovado. Enviamos o e-mail de liberação.`,recusar:'Pedido recusado.',bloquear:'Acesso bloqueado.',apagar:'Cadastro apagado.'}[o]);pinta()};
-$('#btCsv').onclick=()=>{const c=['nome','email','rede','perfil','status','cod','ref','criado','aprovado','ultimo','visitas'],cel=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
-  const t='\ufeff'+[c.join(';'),...US.map(u=>c.map(k=>cel(u[k])).join(';'))].join('\r\n'),a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download='raio-x-cadastros.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+const cel=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+const baixa=(nome,linhas)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+linhas.map(l=>l.map(cel).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('#btCsv').onclick=()=>{const c=['nome','email','fone','rede','perfil','busca','status','cod','ref','criado','aprovado','ultimo','visitas'];baixa('raio-x-cadastros.csv',[c,...US.map(u=>c.map(k=>u[k]))])};
+$('#btCont').onclick=()=>baixa('raio-x-contatos-e-indicacoes.csv',[['data','tipo','nome','perfil','email','whatsapp','convite de origem','local','área m²','resultado','valor','documento','pessoa indicada','whatsapp da pessoa indicada','recado','mapa'],
+  ...[...CT,...IN].sort((a,b)=>String(b.em).localeCompare(String(a.em))).map(p=>{const d=p.de||{},t=p.terreno||{},q=p.quem||{};
+    return [dia(p.em),SN[p.tipo]||p.tipo,d.nome,PF[d.perfil]||d.perfil,d.email,d.fone,d.ref,[t.vila,t.mun].filter(Boolean).join(', ')||p.onde,t.area,t.tit,p.valor?FX[p.valor]:'',p.doc?DC[p.doc]:'',q.nome,q.fone,p.obs,t.lat!=null?`https://www.google.com/maps/search/?api=1&query=${t.lat},${t.lon}`:'']})]);
 carrega();
 })();

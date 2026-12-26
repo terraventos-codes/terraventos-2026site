@@ -13,6 +13,24 @@ const lg=window.Idi?window.Idi.lang:'pt',qs=new URLSearchParams(location.search)
 if(qs.has('ref')){if(/^[A-Z0-9]{6}$/.test(rf)&&!le(GS))poe(GR,rf);   // convite só vale para quem ainda não tem conta neste aparelho; depois sai do endereço
   try{const u=new URL(location.href);u.searchParams.delete('ref');history.replaceState(null,'',u)}catch(e){}}
 
+/* praias, faixas de valor e documentos das perguntas do cadastro e das indicações (as mesmas chaves do servidor: api/_crm.js) */
+const PR=[['prea','Preá'],['barrinha','Barrinha'],['tatajuba','Tatajuba'],['guriu','Guriú'],['guajiru','Ilha do Guajiru'],['icaraizinho','Icaraizinho'],['curimas','Curimãs'],['bitupita','Bitupitá']],FX=['ate500','de500a1','de1a3','mais3','nao_sei'],DC=['matricula','idace','posse','nao_sei'];
+const opc=(lista,pre,vazio)=>(vazio?`<option value="">${t('ped.escolha')}</option>`:'')+lista.map(k=>`<option value="${k}">${t(pre+k)}</option>`).join('');
+const digitos=v=>String(v||'').replace(/\D/g,'').length;
+function perguntas(pf){   // as perguntas mudam com o perfil: comprador e vendedor dizem onde, o quê e quanto; corretor informa o Creci
+  if(pf==='comprador'||pf==='vendedor'){const v=pf==='vendedor';
+    return `<fieldset class="ct-fs" id="ctOnde"><legend>${t(v?'q.onde_v':'q.onde_c')}</legend><div class="ct-chips">${PR.map(x=>`<label><input type="checkbox" value="${x[0]}"><span>${x[1]}</span></label>`).join('')}<label><input type="checkbox" value="outra"><span>${t('q.outra')}</span></label></div></fieldset>
+  <label for="ctT">${t(v?'q.tipo_v':'q.tipo_c')}</label><select id="ctT">${opc(['terreno','casa','ambos'],'q.',true)}</select>
+  <label for="ctV">${t(v?'q.valor_v':'q.valor_c')}</label><select id="ctV">${opc(FX,'f.',true)}</select>${v?`
+  <label for="ctD">${t('q.doc')}</label><select id="ctD">${opc(DC,'d.',true)}</select>`:''}`}
+  if(pf==='corretor')return `<p class="ct-nota">${t('q.corretor')}</p><label for="ctK">${t('q.creci')}</label><input id="ctK" maxlength="30" autocapitalize="characters" spellcheck="false"><label for="ctO">${t('q.atua')}</label><input id="ctO" maxlength="80">`;
+  if(pf==='advogado'||pf==='arquiteto')return `<label for="ctO">${t('q.atua')}</label><input id="ctO" maxlength="80">`;
+  return ''}
+function respostas(pf){const v=i=>($(i)||{}).value||'',q={};
+  if(pf==='comprador'||pf==='vendedor'){q.onde=[...document.querySelectorAll('#ctOnde input:checked')].map(x=>x.value);q.tipo=v('#ctT');q.valor=v('#ctV');if(pf==='vendedor')q.doc=v('#ctD')}
+  else{q.atua=v('#ctO').trim();if(pf==='corretor')q.creci=v('#ctK').trim()}
+  return q}
+
 /* ---------- telas da entrada ---------- */
 const C=document.createElement('div');C.id='conta';
 C.innerHTML=`${window.Idi?window.Idi.seletor():''}<form id="ctAbre" novalidate><h1>Raio-X do litoral</h1><p class="porta-lead">${t('abre')}</p></form>
@@ -28,8 +46,10 @@ C.innerHTML=`${window.Idi?window.Idi.seletor():''}<form id="ctAbre" novalidate><
   <p class="ct-ref" id="ctRef" hidden></p>
   <label for="ctN">${t('ped.nome')}</label><input id="ctN" autocomplete="name" maxlength="80">
   <label for="ctM">${t('ped.email')}</label><input id="ctM" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false">
+  <label for="ctF">${t('ped.fone')}</label><input id="ctF" type="tel" autocomplete="tel" inputmode="tel" maxlength="30" placeholder="${t('ped.fone_ph')}">
   <label for="ctR">${t('ped.rede')}</label><input id="ctR" autocapitalize="none" spellcheck="false" placeholder="${t('ped.rede_ph')}" aria-describedby="ctRd"><p class="porta-dica" id="ctRd">${t('ped.rede_dica')}</p>
-  <label for="ctQ">${t('ped.voce')}</label><select id="ctQ"><option value="">${t('ped.escolha')}</option>${['comprador','advogado','vendedor','corretor','arquiteto','outro'].map(x=>`<option value="${x}">${t('p.'+x)}</option>`).join('')}</select>
+  <label for="ctQ">${t('ped.voce')}</label><select id="ctQ"><option value="">${t('ped.escolha')}</option>${['comprador','vendedor','corretor','advogado','arquiteto','outro'].map(x=>`<option value="${x}">${t('p.'+x)}</option>`).join('')}</select>
+  <div id="ctX"></div>
   <input id="ctS" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" class="ct-mel">
   <label class="ct-ck"><input id="ctA" type="checkbox"><span>${t('ped.ac_a')}<a href="/app/termos/" target="_blank" rel="noopener">${t('ped.ac_l')}</a>${t('ped.ac_b')}</span></label>
   <button>${t('ped.h')}</button><p class="ct-erro" role="alert"></p>
@@ -67,13 +87,15 @@ $('#ctCod').onsubmit=async e=>{e.preventDefault();const f=e.target,c=$('#ctC').v
   if(!r.t){er(f,msg(r.erro));$('#ctC').select();return}
   poe(GS,r.t);poe(GR,'');decide(r.eu)};
 $('#ctC').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6)});
-$('#ctPedir').onsubmit=async e=>{e.preventDefault();const f=e.target,m=$('#ctM').value.trim().toLowerCase();er(f);
-  const falta=$('#ctN').value.trim().length<3?['nome','#ctN']:!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)?['email_invalido','#ctM']:!$('#ctR').value.trim()?['rede','#ctR']:!$('#ctQ').value?['perfil','#ctQ']:!$('#ctA').checked?['aceite','#ctA']:null;
+$('#ctQ').onchange=e=>{$('#ctX').innerHTML=perguntas(e.target.value)};
+$('#ctPedir').onsubmit=async e=>{e.preventDefault();const f=e.target,m=$('#ctM').value.trim().toLowerCase(),pf=$('#ctQ').value,q=respostas(pf);er(f);
+  const falta=$('#ctN').value.trim().length<3?['nome','#ctN']:!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)?['email_invalido','#ctM']:digitos($('#ctF').value)<8?['fone','#ctF']:!$('#ctR').value.trim()?['rede','#ctR']:!pf?['perfil','#ctQ']
+    :(pf==='comprador'||pf==='vendedor')&&!q.onde.length?['perfil_q','#ctOnde input']:(pf==='comprador'||pf==='vendedor')&&!q.tipo?['perfil_q','#ctT']:pf==='corretor'&&q.creci.length<3?['perfil_q','#ctK']:!$('#ctA').checked?['aceite','#ctA']:null;
   if(falta){er(f,MSG[falta[0]]);$(falta[1]).focus();return}
   mailAtual=m;ocupa(f,true,t('enviando'));
-  const r=await api('cadastro',{nome:$('#ctN').value,email:m,rede:$('#ctR').value,perfil:$('#ctQ').value,ref:le(GR),aceite:true,site:$('#ctS').value,lang:lg});ocupa(f,false);
+  const r=await api('cadastro',{nome:$('#ctN').value,email:m,fone:$('#ctF').value,rede:$('#ctR').value,perfil:pf,q,ref:le(GR),aceite:true,site:$('#ctS').value,lang:lg});ocupa(f,false);
   if(r.ok||r.erro==='espere'){$('#ctPara').textContent=m;$('#ctC').value='';mostra('ctCod');er($('#ctCod'),r.existe?t('cod.existe'):r.ok?'':MSG.espere)}
-  else{er(f,msg(r.erro));const c={rede:'#ctR',nome:'#ctN',email_invalido:'#ctM',perfil:'#ctQ'}[r.erro];c&&$(c).focus()}};
+  else{er(f,msg(r.erro));const c={rede:'#ctR',nome:'#ctN',email_invalido:'#ctM',perfil:'#ctQ',fone:'#ctF'}[r.erro];c&&$(c).focus()}};
 $('#ctEspera').onsubmit=async e=>{e.preventDefault();const f=e.target;er(f);ocupa(f,true,t('verificando'));const r=await api('eu',{t:le(GS)});ocupa(f,false);
   if(!r.eu)return sair();if(r.eu.status==='pendente')er(f,t('esp.ainda'));decide(r.eu)};
 $('#ctSai').onclick=sair;
@@ -81,6 +103,8 @@ $('#ctSai').onclick=sair;
 /* ---------- dentro do app: Minha conta e convite ---------- */
 let EU=null;
 window.ContaEu=()=>EU;   // quem está logado, para outras partes do app
+/* sinais para a equipe: terreno analisado, pedido de contato para comprar ou vender, indicação. Só para convidado aprovado; a equipe não gera sinal */
+window.ContaSinal=(tipo,d={})=>EU&&!EU.admin?api('sinal',{t:le(GS),tipo,...d}).then(r=>{if(r.ok&&d.fone)EU.fone=d.fone;return r}):Promise.resolve({erro:'sem_conta'});
 function noApp(eu){EU=eu;document.documentElement.classList.add('convidado');   // esconde o que é só da equipe (ver home.css)
   const s=$('#btSair');if(!s||$('#ctMenu'))return;
   s.insertAdjacentHTML('beforebegin','<a href="#" id="ctMenu" data-faz="conta">'+t('mc.menu')+'</a>'+(eu.admin?'<a href="/app/admin/">Painel de acessos</a>':''))}
@@ -91,13 +115,31 @@ function pinta(){const d=$('#contaD'),n=EU.ind||{cad:0,apr:0};
   <div class="cd-l"><input id="cdLink" readonly value="${esc(convite())}" aria-label="${t('mc.link')}"><button type="button" id="cdCopia">${t('mc.copiar')}</button></div>
   ${navigator.share?'<button type="button" class="cd-bt cd-2" id="cdManda">'+t('mc.manda')+'</button>':''}
   <p class="cd-n" id="cdN">${n.cad===0?t('mc.n0'):lg==='pt'?`${n.cad} ${n.cad===1?'pessoa pediu':'pessoas pediram'} acesso pelo seu link. ${n.apr} ${n.apr===1?'aprovada':'aprovadas'}.`:t('mc.n',n)}</p>
+  ${EU.admin?'':`<h3>${t('mc.ind_h')}</h3><p>${t('mc.ind_p')}</p><button type="button" class="cd-bt" data-ind="cliente">${t('mc.ind_c')}</button><button type="button" class="cd-bt cd-2" data-ind="terreno">${t('mc.ind_t')}</button>`}
   <p class="cd-e" role="status"></p>${window.Idi?window.Idi.seletor():''}`}
+function indica(tp){const c=tp==='cliente',d=$('#contaD');   // formulário de indicação, no lugar do conteúdo de Minha conta
+  d.querySelector('.cd-c').innerHTML=`<form id="cdInd" novalidate><h3>${t(c?'mc.ind_c':'mc.ind_t')}</h3>
+  <label for="inN">${t(c?'in.nome_c':'in.nome_t')}</label><input id="inN" maxlength="80" autocomplete="off">
+  <label for="inF">${t(c?'in.fone_c':'in.fone_t')}</label><input id="inF" type="tel" inputmode="tel" maxlength="30" autocomplete="off">
+  <label for="inO">${t('in.onde')}</label><select id="inO"><option value="">${t('ped.escolha')}</option>${PR.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}<option value="outra">${t('q.outra')}</option></select>
+  <label for="inB">${t(c?'in.obs_c':'in.obs_t')}</label><textarea id="inB" rows="3" maxlength="600"></textarea>
+  <label class="cd-ck"><input id="inA" type="checkbox"><span>${t('in.aut')}</span></label>
+  <button class="cd-bt">${t('in.bt')}</button><button type="button" class="cd-bt cd-2" id="inV">${t('in.volta')}</button>
+  <p class="cd-e cd-er" role="alert"></p><p class="cd-r">${t('in.regra')}</p></form>`;
+  const f=$('#cdInd'),e=f.querySelector('.cd-e');$('#inV').onclick=pinta;$('#inN').focus();
+  f.onsubmit=async ev=>{ev.preventDefault();const nome=$('#inN').value.trim(),fone=$('#inF').value.trim(),obs=$('#inB').value.trim(),onde=$('#inO').value;e.textContent='';
+    const falta=c&&nome.length<3?['in_nome','#inN']:c&&digitos(fone)<8?['in_fone','#inF']:!c&&!onde&&obs.length<10?['in_obs','#inB']:nome&&!$('#inA').checked?['in_aut','#inA']:null;
+    if(falta){e.textContent=MSG[falta[0]];$(falta[1]).focus();return}
+    const b=f.querySelector('button');b.disabled=true;const r=await window.ContaSinal(c?'indica_cliente':'indica_terreno',{quem:{nome,fone},onde,obs,autorizo:$('#inA').checked});b.disabled=false;
+    if(!r.ok){e.textContent=msg(r.erro);return}
+    pinta();d.querySelector('.cd-e').textContent=t('in.ok')}}
 async function abreConta(){let d=$('#contaD');
   if(!d){d=document.createElement('dialog');d.id='contaD';d.setAttribute('aria-labelledby','cdT');
     d.innerHTML='<form method="dialog"><button class="sel-x" aria-label="'+t('fechar')+'">'+t('fechar')+'</button></form><h2 id="cdT">'+t('mc.h')+'</h2><div class="cd-c"></div>';document.body.appendChild(d);
     d.addEventListener('click',async e=>{const st=d.querySelector('.cd-e');if(e.target===d){d.close();return}
       if(e.target.id==='cdCopia'){try{await navigator.clipboard.writeText(convite());st.textContent=t('mc.copiado')}catch(x){$('#cdLink').select();st.textContent=t('mc.selecione')}}
-      if(e.target.id==='cdManda')navigator.share({title:'Raio-X do litoral',text:t('mc.share'),url:convite()}).catch(()=>{})})}
+      if(e.target.id==='cdManda')navigator.share({title:'Raio-X do litoral',text:t('mc.share'),url:convite()}).catch(()=>{});
+      if(e.target.dataset.ind)indica(e.target.dataset.ind)})}
   pinta();d.showModal?d.showModal():d.setAttribute('open','');
   const r=await api('eu',{t:le(GS)});if(r.eu){EU=r.eu;pinta()}}
 document.addEventListener('click',e=>{if(e.target.id==='btSair'||e.target.closest('#termo .te-nao'))poe(GS,'');   // sair e "não aceito" também encerram a conta

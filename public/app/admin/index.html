@@ -23,7 +23,8 @@ body{background:var(--sand);color:var(--ink)}
 .pn-b{display:flex;gap:8px;margin:0 0 16px}
 .pn-b input{flex:1;min-width:0;padding:12px;border:1.5px solid #bfae90;border-radius:10px;background:#fff;font:400 16px var(--body)}
 .pn-b button,.pn-ac button{border:0;border-radius:10px;padding:10px 14px;font:700 14px var(--body);cursor:pointer}
-.pn-b button{background:none;border:1.5px solid var(--navy);color:var(--navy)}
+.pn-b button,.pn-x{background:none;border:1.5px solid var(--navy);color:var(--navy)}
+.pn-x{border-radius:10px;padding:10px 14px;font:700 14px var(--body);cursor:pointer}
 #lista{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .cd{background:#fff;border-radius:14px;padding:16px 18px}
 .cd h2{font:700 18px/1.3 var(--body);margin:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -56,6 +57,9 @@ details.eq .cd{margin:0 0 10px}details.eq .cd a{overflow-wrap:anywhere}
     <div class="pn-b"><input id="busca" type="search" placeholder="Buscar por nome, e-mail ou código" aria-label="Buscar cadastro"><button id="btCsv" type="button">Baixar lista</button></div>
     <p id="aviso" role="status"></p>
     <ul id="lista"></ul>
+    <details class="eq" id="dCont"><summary id="sCont">Compradores e vendedores que pediram contato</summary><div id="cont"></div></details>
+    <details class="eq" id="dInd"><summary id="sInd">Indicações de cliente e de terreno</summary><div id="ind"></div></details>
+    <p><button id="btCont" type="button" class="pn-x">Baixar contatos e indicações</button></p>
     <details class="eq" id="dVigia"><summary id="sVigia">Vigia das fontes</summary><div id="vigia"></div></details>
     <details class="eq" id="dLaudos"><summary id="sLaudos">Pedidos de laudo</summary><div id="laudos"></div></details>
     <details class="eq"><summary>Visitas de quem entra com a senha da equipe</summary><div id="equipe"></div></details>

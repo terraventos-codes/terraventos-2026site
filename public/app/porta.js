@@ -29,7 +29,7 @@ async function deriva(senha){const m=await crypto.subtle.importKey('raw',new Tex
 const guarda=raw=>{try{localStorage.setItem(G,btoa(String.fromCharCode(...raw)))}catch(e){}};
 /* Aviso legal: depois da senha, a pessoa precisa aceitar. O aceite vale para a versão abaixo; mudou o texto de /app/termos/, mude a versão.
    Fica guardado só no aparelho (não há login individual para registrar no servidor). */
-const TV='3',GA='tv-raiox-aceite';
+const TV='4',GA='tv-raiox-aceite';
 function aceite(raw){let ok=null;try{ok=localStorage.getItem(GA)}catch(e){}
   if(ok&&ok.split('|')[0]===TV)return Promise.resolve();
   return new Promise(segue=>{const d=document.createElement('dialog');d.id='termo';d.setAttribute('aria-labelledby','teT');
