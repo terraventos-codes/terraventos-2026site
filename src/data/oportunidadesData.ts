@@ -4162,6 +4162,47 @@ export const oportunidadesData: OportunidadeDetalhe[] = [
   category: "venda"
 },
 {
+  id: "terreno-500m2-vila-sao-francisco-tatajuba",
+  slug: "terreno-500m2-vila-sao-francisco-tatajuba",
+  title: "VENDA",
+  searchTitle: "Terreno de 500 m² na Vila São Francisco, a 100 m da Praia — Tatajuba, Camocim, CE",
+  image: "/imoveis/terreno-500m2-vila-sao-francisco-tatajuba-01-terreno-cercado-vista-para-o-mar.webp",
+  badge: "100 m da Praia",
+  propertyTitle: "TERRENO DE 500 m² NA VILA SÃO FRANCISCO, A 100 m DA PRAIA — TATAJUBA, CE",
+  location: "Vila São Francisco (Velha Tatajuba), Camocim - CE",
+  rating: 5,
+  exclusiveText: "500 m² | 10 x 50 m | 100 m da Praia | Energia e Internet | Poço no Terreno",
+  summaryDescription: "À venda: terreno de 500 m² (10 x 50 m) na Vila São Francisco, em Tatajuba, a 100 m da praia. Cercado, com energia e internet passando na frente e poço no terreno.",
+  about: [
+    "Terreno de 500 m² (10 x 50 m) na Vila São Francisco, a Velha Tatajuba, em Camocim-CE. Fica a cerca de 100 m da praia, com um terreno entre ele e o mar, e já se vê o mar de dentro do lote.",
+    "O terreno é cercado, tem portão de entrada e um poço. A energia elétrica e a internet passam na frente, pela rua de acesso.",
+    "O tamanho é bom para uma casa de praia com jardim ou um chalé para temporada, numa das partes mais tranquilas de Tatajuba, conhecida pelo vento constante para o kitesurf e pelos visitantes estrangeiros.",
+    "A documentação é de posse, com processo no IDACE. Fale com a Terra Ventos para receber os vídeos do terreno e mais informações."
+  ],
+  infra: [
+    "Área total: 500 m² (10 x 50 m)",
+    "Cerca de 100 m da praia (há um terreno entre ele e o mar)",
+    "Terreno cercado, com portão",
+    "Poço no terreno",
+    "Energia elétrica e internet passando na frente",
+    "Posse, com processo no IDACE",
+    "Vila São Francisco (Velha Tatajuba), Camocim - CE"
+  ],
+  facilities: ["500 m²", "10 x 50 m", "100 m da Praia", "Poço", "Energia e Internet"],
+  gallery: {
+    main: "/imoveis/terreno-500m2-vila-sao-francisco-tatajuba-01-terreno-cercado-vista-para-o-mar.webp",
+    sideTop: "/imoveis/terreno-500m2-vila-sao-francisco-tatajuba-02-terreno-e-mar-ao-fundo.webp",
+    sideBottom: "/imoveis/terreno-500m2-vila-sao-francisco-tatajuba-03-terreno-coqueiros-e-mar.webp",
+    extra: ["/imoveis/terreno-500m2-vila-sao-francisco-tatajuba-04-entrada-e-rua.webp", "/imoveis/terreno-500m2-vila-sao-francisco-tatajuba-05-portao-de-entrada.webp", "/imoveis/terreno-500m2-vila-sao-francisco-tatajuba-06-cerca-e-vizinhanca.webp"]
+  },
+  mapImage: "/mapa.avif",
+  mapUrl: "https://maps.google.com/maps?q=-2.84977,-40.68385&hl=pt-BR&z=15&output=embed",
+  priceTag: "Valor",
+  price: "R$ 300.000,00",
+  installments: "Consulte condições",
+  category: "venda"
+},
+{
   id: "lote-143-vila-carnauba-frente-lagoa-prea",
   slug: "lote-143-vila-carnauba-frente-lagoa-prea",
   title: "VENDA",

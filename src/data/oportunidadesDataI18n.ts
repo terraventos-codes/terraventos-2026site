@@ -4068,6 +4068,39 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
     category: "venda"
   },
   {
+    id: "terreno-500m2-vila-sao-francisco-tatajuba",
+    slug: "terreno-500m2-vila-sao-francisco-tatajuba",
+    title: "FOR SALE",
+    searchTitle: "500 sqm Lot in Vila São Francisco, 100 m from the Beach — Tatajuba, Camocim, CE",
+    image: "/imoveis/terreno-500m2-vila-sao-francisco-tatajuba-01-terreno-cercado-vista-para-o-mar.webp",
+    badge: "100 m from the Beach",
+    propertyTitle: "500 SQM LOT IN VILA SÃO FRANCISCO, 100 M FROM THE BEACH — TATAJUBA, CE",
+    location: "Vila São Francisco (Old Tatajuba), Camocim - CE",
+    rating: 5,
+    exclusiveText: "500 sqm | 10 x 50 m | 100 m from the Beach | Power and Internet | Well on Site",
+    summaryDescription: "For sale: 500 sqm lot (10 x 50 m) in Vila São Francisco, Tatajuba, 100 m from the beach. Fenced, with power and internet along the street and a well on the lot.",
+    about: [
+      "A 500 sqm lot (10 x 50 m) in Vila São Francisco, Old Tatajuba, in Camocim, Ceará. It is about 100 m from the beach, with one lot between it and the sea, and the sea is visible from inside the lot.",
+      "The lot is fenced, with an entrance gate and a well. Power and internet run along the access street in front.",
+      "Its size suits a beach house with a garden or a holiday chalet, in one of the quietest parts of Tatajuba, known for steady kitesurfing wind and international visitors.",
+      "The documentation is possession rights, with a process at IDACE. Contact Terra Ventos for videos of the lot and more information."
+    ],
+    infra: [
+      "Total area: 500 sqm (10 x 50 m)",
+      "About 100 m from the beach (one lot between it and the sea)",
+      "Fenced lot with gate",
+      "Well on the lot",
+      "Power and internet along the street",
+      "Possession rights, with a process at IDACE",
+      "Vila São Francisco (Old Tatajuba), Camocim - CE"
+    ],
+    facilities: ["500 sqm", "10 x 50 m", "100 m from the Beach", "Well", "Power and Internet"],
+    priceTag: "Price",
+    price: "R$ 300,000.00",
+    installments: "Contact us for terms",
+    category: "venda"
+  },
+  {
     id: "lote-143-vila-carnauba-frente-lagoa-prea",
     slug: "lote-143-vila-carnauba-frente-lagoa-prea",
     title: "FOR SALE",
@@ -6670,6 +6703,39 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
     priceTag: "Valor",
     price: "R$ 2.100.000,00",
     installments: "Negociable",
+    category: "venda"
+  },
+  {
+    id: "terreno-500m2-vila-sao-francisco-tatajuba",
+    slug: "terreno-500m2-vila-sao-francisco-tatajuba",
+    title: "EN VENTA",
+    searchTitle: "Terreno de 500 m² en Vila São Francisco, a 100 m de la Playa — Tatajuba, Camocim, CE",
+    image: "/imoveis/terreno-500m2-vila-sao-francisco-tatajuba-01-terreno-cercado-vista-para-o-mar.webp",
+    badge: "100 m de la Playa",
+    propertyTitle: "TERRENO DE 500 m² EN VILA SÃO FRANCISCO, A 100 m DE LA PLAYA — TATAJUBA, CE",
+    location: "Vila São Francisco (Vieja Tatajuba), Camocim - CE",
+    rating: 5,
+    exclusiveText: "500 m² | 10 x 50 m | 100 m de la Playa | Luz e Internet | Pozo en el Terreno",
+    summaryDescription: "En venta: terreno de 500 m² (10 x 50 m) en Vila São Francisco, Tatajuba, a 100 m de la playa. Cercado, con luz e internet que pasan por el frente y pozo en el terreno.",
+    about: [
+      "Terreno de 500 m² (10 x 50 m) en Vila São Francisco, la Vieja Tatajuba, en Camocim, Ceará. Está a unos 100 m de la playa, con un terreno entre él y el mar, y desde el lote ya se ve el mar.",
+      "El terreno está cercado, tiene portón de entrada y un pozo. La luz y la internet pasan por la calle de acceso, al frente.",
+      "Su tamaño es bueno para una casa de playa con jardín o un chalé de temporada, en una de las zonas más tranquilas de Tatajuba, conocida por el viento constante para el kitesurf y por los visitantes extranjeros.",
+      "La documentación es de posesión, con proceso en el IDACE. Hable con Terra Ventos para recibir los videos del terreno y más información."
+    ],
+    infra: [
+      "Superficie total: 500 m² (10 x 50 m)",
+      "A unos 100 m de la playa (hay un terreno entre él y el mar)",
+      "Terreno cercado, con portón",
+      "Pozo en el terreno",
+      "Luz e internet por el frente",
+      "Posesión, con proceso en el IDACE",
+      "Vila São Francisco (Vieja Tatajuba), Camocim - CE"
+    ],
+    facilities: ["500 m²", "10 x 50 m", "100 m de la Playa", "Pozo", "Luz e Internet"],
+    priceTag: "Precio",
+    price: "R$ 300.000,00",
+    installments: "Consulte condiciones",
     category: "venda"
   },
   {

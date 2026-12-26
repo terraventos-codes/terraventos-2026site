@@ -32,6 +32,7 @@ export const destaquesImovel: Record<string, DestaquesImovel> = {
   'casa-2-chales-serrote-jericoacoara-dolores': { areaTerreno: '311 m²', areaConstruida: '191 m²' },
   'vila-aysu-jericoacoara': { areaTerreno: '280 m²', areaConstruida: '260 m²' },
   'casa-mobiliada-velha-tatajuba-3-quartos': { quartos: '3', banheiros: '3', areaTerreno: '562,5 m²', areaConstruida: '110 m²' },
+  'terreno-500m2-vila-sao-francisco-tatajuba': { areaTerreno: '500 m²' },
   'chale-divino-tatajuba': { quartos: '1', banheiros: '1', areaTerreno: '431 m²', areaConstruida: '70 m²' },
 
   // Temporada
