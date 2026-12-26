@@ -322,7 +322,7 @@ function mostra(R){
   const tit=r?(r===1?'Um alerta grave para resolver antes':`${r} alertas graves para resolver antes`):a?(a===1?'Um ponto pede atenção':`${a} pontos pedem atenção`):'Nenhum alerta nas bases consultadas';
   const txt=T.doc?.cruzado?'Primeiro corrija as coordenadas lidas do documento.':r?'Não pague sinal antes de esclarecer os itens em vermelho com um advogado.':a?'Cada item em amarelo precisa de resposta antes de fechar negócio.':'É um bom começo, mas ainda faltam as verificações que nenhum mapa público responde.';
   const bl=g=>I.filter(i=>i.g===g).sort((x,y)=>o[x.s]-o[y.s]).map(item).join('');
-  $('#res').innerHTML=`<div class="verd"><p class="nome">${esc(T.nome)}</p><h2 tabindex="-1">${tit}</h2><p>${txt}${T.aprox?' <strong>A posição foi marcada à mão, então tudo aqui é aproximado.</strong>':''}</p></div>
+  $('#res').innerHTML=`<div class="verd"><p class="imp">Raio-X do litoral${R.mun?' · '+esc(R.mun):''} · centro ${T.c[1].toFixed(5)}, ${T.c[0].toFixed(5)} · gerado em ${new Date().toLocaleDateString('pt-BR')}</p><p class="nome">${esc(T.nome)}</p><h2 tabindex="-1">${tit}</h2><p>${txt}${T.aprox?' <strong>A posição foi marcada à mão, então tudo aqui é aproximado.</strong>':''}</p></div>
   <dl class="fatos"><div><dt>Área</dt><dd>${T.area>=1e5?nf(T.area/1e4,2)+' ha':nf(T.area)+' m²'}</dd></div><div><dt>Perímetro</dt><dd>${nf(T.per)} m</dd></div><div><dt>Município</dt><dd>${esc(R.mun)||'Na divisa'}</dd></div><div><dt>Até o mar</dt><dd>cerca de ${nf(R.mar<1000?Math.round(R.mar/10)*10:Math.round(R.mar/100)*100)} m</dd></div></dl>
   ${T.doc?leitura(T.doc):''}
   ${balanco(I)}
@@ -504,6 +504,13 @@ window.__raiox={analisa,roda,abre,zonasEm,map,dado,liga,limpa,PRAIAS,nf,esc,fech
 document.dispatchEvent(new Event('raiox-pronto'));
 /* link que abre o mapa num ponto, com camadas: /app?ver=lat,lon,zoom&camadas=zeec,mz */
 {const u=new URLSearchParams(location.search),v=(u.get('ver')||'').split(',').map(Number);if(v.length===3&&v.every(Number.isFinite)){map.setView([v[0],v[1]],v[2],{animate:false});(u.get('camadas')||'').split(',').filter(k=>CAM.some(c=>c[0]===k)).forEach(k=>liga(k,true).catch(()=>{}))}}
+/* nome do arquivo do PDF: o navegador sugere o título da página. Enquanto imprime, o título vira "Raio-X - terreno - município - área - data";
+   depois volta ao normal. Sem isso, todo PDF sai com o mesmo nome. */
+const TIT0=document.title;
+function tituloPDF(R){const T=R.T,n=(T.nome||'').replace(/\.(kmz|kml|pdf|docx?|jpe?g|png|heic|webp)$/i,'').replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim(),d=new Date(),p=x=>String(x).padStart(2,'0');
+  return ['Raio-X',n.length>2?n.slice(0,60):'',R.mun||'',T.area>=1e5?nf(T.area/1e4,2)+' ha':nf(T.area)+' m²',`${p(d.getDate())}-${p(d.getMonth()+1)}-${d.getFullYear()}`].filter(Boolean).join(' - ')}
+addEventListener('beforeprint',()=>{if(atual&&!atual.fora&&$('#res .verd'))document.title=tituloPDF(atual)});
+addEventListener('afterprint',()=>{document.title=TIT0});
 })();
 /* ao imprimir pelo menu do navegador (sem o botão Salvar em PDF), abre os grupos e os itens para nada ficar de fora do papel */
 addEventListener('beforeprint',()=>document.querySelectorAll('#res .it,#res .grp').forEach(d=>d.open=true));

@@ -546,3 +546,6 @@ main{display:flex;flex-direction:column}
 .grp>div:last-child{padding-bottom:10px}
 .grp h4{margin:16px 0 2px}
 @media print{.grp-b{display:none}.grp{background:none;break-inside:auto}.grp>summary{padding:10px 0 4px;border-bottom:1.5px solid #15242f}.grp>summary::after{display:none}.grp>:not(summary){margin-left:0;margin-right:0}.passos{background:none;border:1px solid #bfae90;break-inside:avoid}.passos li::before{background:none;color:#15242f;border:1.5px solid #15242f;line-height:24px}}
+/* linha que só sai no PDF: de que terreno é o relatório e quando foi gerado */
+.imp{display:none}
+@media print{.verd .imp{display:block;margin:0 0 6px;font-size:11px;color:#55636a}}
