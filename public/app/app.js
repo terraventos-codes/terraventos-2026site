@@ -304,6 +304,17 @@ function marcados(R){try{return JSON.parse(localStorage.getItem(chave(R))||'[]')
 function checklist(R){const m=marcados(R);return `<ul class="chk">${docs(tipo,R).map(d=>`<li><label><input type="checkbox" data-d="${d[0]}" ${m.includes(d[0])?'checked':''}><span>${d[0]}<small>${d[1]}</small></span></label></li>`).join('')}</ul>`}
 function balanco(I){const ok=I.filter(i=>i.s==='ok'),ru=I.filter(i=>i.s==='red'||i.s==='amb').sort((a,b)=>(a.s==='red'?0:1)-(b.s==='red'?0:1)),li=a=>a.length?a.map(i=>`<li class="s-${i.s}">${i.t}</li>`).join(''):'<li class="s-na">Nada nesta lista.</li>';
   return `<div class="bal"><div><h3>Em ordem <span>${ok.length}</span></h3><ul>${li(ok)}</ul></div><div><h3>Irregular ou pendente <span>${ru.length}</span></h3><ul>${li(ru)}</ul></div></div>`}
+/* "Por onde começar": passos de conferência tirados do resultado. São sugestões práticas (o que pedir e a quem), nunca conclusão sobre a compra:
+   dizer se o negócio pode ou não ser feito é parecer jurídico, e parecer é do advogado. */
+function passos(R){const I=R.I,tem=(g,ss)=>I.some(i=>i.g===g&&ss.includes(i.s)),gr=I.filter(i=>i.s==='red'),P=[];
+  if(R.T.doc?.cruzado)P.push(['Corrija as coordenadas do documento','Enquanto os pontos estiverem cruzados, o desenho do terreno não é confiável.']);
+  if(gr.length)P.push(['Esclareça os alertas graves antes de pagar qualquer valor',gr.slice(0,3).map(i=>i.t).join('; ')+'.']);
+  P.push(['Peça à prefeitura a declaração de uso e ocupação do solo','Por escrito e com as coordenadas do terreno. É o documento que diz a zona e o que se pode construir.']);
+  if(tem('amb',['red','amb']))P.push(['Peça a manifestação ambiental do município','Ela diz se o ponto é edificável e trata de duna, mangue e margem de lagoa.']);
+  P.push(R.marin||tem('spu',['red','amb'])?['Consulte a SPU sobre a área da União','Peça a declaração de domínio e, se houver RIP, as certidões e os débitos.']:['Peça à SPU a declaração de domínio',R.mc?'O mapa indica o terreno fora da faixa demarcada. A declaração confirma isso por escrito.':'Não encontramos a demarcação neste trecho. A declaração diz se há área da União.']);
+  P.push(['Confirme o que o vendedor tem: matrícula ou posse','Com matrícula, peça a certidão atualizada no cartório. Em posse, peça a cadeia de cessões e as certidões de quem vendeu antes.']);
+  P.push(['Leve este resultado a um advogado antes de assinar','O Raio-X mostra onde olhar. A conclusão sobre a compra é do advogado.']);
+  return `<section class="passos" aria-labelledby="passosT"><h3 id="passosT">Por onde começar</h3><ol>${P.map(p=>`<li><b>${p[0]}</b><span>${p[1]}</span></li>`).join('')}</ol><p class="sub">Sugestões gerais de conferência, feitas a partir de dados públicos. Não são parecer jurídico e não substituem o advogado.</p></section>`}
 function mostra(R){
   atual=R;const {T,I}=R;
   if(R.fora){$('#res').innerHTML=`<div class="verd"><p class="nome">${esc(T.nome)}</p><h2>Fora da área coberta</h2><p>Por enquanto o Raio-X cobre a faixa de até 9 km da costa, de Bitupitá a Icaraizinho. Este terreno está fora dela, ou só em parte dentro, então não há resultado confiável.</p></div>`;return}
@@ -316,21 +327,29 @@ function mostra(R){
   ${T.doc?leitura(T.doc):''}
   ${balanco(I)}
   ${quadro(R)}
+  ${passos(R)}
   <h3>Urbanístico</h3><p class="sub">Plano diretor e uso do solo${R.mun?' de '+esc(R.mun):''}, lidos das leis publicadas.</p>${bl('mun')}
   <h3>Ambiental</h3><p class="sub">O zoneamento do município vem primeiro. O do estado vale onde não há municipal.</p>${bl('amb')}
   ${I.some(i=>i.g==='viz')?`<h3>Rodovia, aeroporto e parques eólicos</h3><p class="sub">O que há por perto e pode limitar a obra ou o uso.</p>${bl('viz')}`:''}
   <h3>União e praia (SPU)</h3>${bl('spu')}
-  <div id="spuc">${lista(SPUC,marcados(R))}</div><button class="copia" data-q="spu">Copiar pedido para a SPU</button>
-  <h3>Prefeitura</h3><p class="sub">O mais seguro é uma declaração do município, por escrito e com as coordenadas do terreno.</p>
-  <div id="prf">${lista(PREF,marcados(R))}</div><button class="copia" data-q="pref">Copiar pedido para a prefeitura</button>
   <h3>Posse e propriedade</h3>${bl('posse')}
   <h3>O que falta verificar</h3><p class="sub">Nenhum mapa público responde a estes pontos. É onde entram cartório, órgão e advogado.</p>
   ${NA.map(x=>item({s:'na',t:x[0],r:x[1],d:x[2]?`<p><a target="_blank" rel="noopener" href="${x[2]}">${x[3]}</a></p>`:`<p>Procure a secretaria de urbanismo ou meio ambiente${R.mun?' de '+esc(R.mun):''}.</p>`})).join('')}
-  <h3>Documentos para pedir</h3><p class="sub">O que o vendedor diz ter?</p>
-  <div class="seg" id="seg">${[['posse','Só posse'],['matricula','Matrícula'],['nsei','Não sei']].map(x=>`<button data-t="${x[0]}" aria-pressed="${x[0]===tipo}">${x[1]}</button>`).join('')}</div>
-  <div id="chk">${checklist(R)}</div>
-  <h3>Certidões de quem vende</h3><p class="sub">Peça de cada vendedor e do cônjuge. Em posse, peça também de quem vendeu antes.</p>
-  <div id="crt">${certidoes(R)}</div>
+  <h3 id="pedirT">O que pedir, e a quem</h3><p class="sub">Abra cada grupo e marque o que já chegou. A lista fica guardada neste aparelho.</p>
+  <div class="grp-b"><button type="button" id="grpAbre">Abrir tudo</button><button type="button" id="grpFecha">Fechar tudo</button></div>
+  <details class="grp"><summary><b>Ao vendedor: documentos do terreno</b><span class="grp-n" data-n="chk"></span></summary>
+    <p class="sub">O que o vendedor diz ter?</p>
+    <div class="seg" id="seg">${[['posse','Só posse'],['matricula','Matrícula'],['nsei','Não sei']].map(x=>`<button data-t="${x[0]}" aria-pressed="${x[0]===tipo}">${x[1]}</button>`).join('')}</div>
+    <div id="chk">${checklist(R)}</div></details>
+  <details class="grp"><summary><b>Ao vendedor: certidões de quem vende</b><span class="grp-n" data-n="crt"></span></summary>
+    <p class="sub">Peça de cada vendedor e do cônjuge. Em posse, peça também de quem vendeu antes.</p>
+    <div id="crt">${certidoes(R)}</div></details>
+  <details class="grp"><summary><b>À prefeitura${R.mun?' de '+esc(R.mun):''}</b><span class="grp-n" data-n="prf"></span></summary>
+    <p class="sub">O mais seguro é uma declaração do município, por escrito e com as coordenadas do terreno.</p>
+    <div id="prf">${lista(PREF,marcados(R))}</div><button class="copia" data-q="pref">Copiar pedido para a prefeitura</button></details>
+  <details class="grp"><summary><b>À SPU, o patrimônio da União</b><span class="grp-n" data-n="spuc"></span></summary>
+    <p class="sub">Vale para terreno perto do mar, de rio ou de lagoa com maré.</p>
+    <div id="spuc">${lista(SPUC,marcados(R))}</div><button class="copia" data-q="spu">Copiar pedido para a SPU</button></details>
   ${painelPago(R)}
   ${window.Laudo?Laudo.cartao():''}
   <div class="acoes"><a class="pri" id="wa" target="_blank" rel="noopener">Falar com a Terra Ventos</a><button id="pdf">Salvar em PDF</button><button id="kml">Baixar KML</button><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${T.c[1].toFixed(6)},${T.c[0].toFixed(6)}">Abrir no Google Maps</a></div>`;
@@ -339,10 +358,12 @@ function mostra(R){
   if($('#btLaudo'))$('#btLaudo').onclick=()=>Laudo.abre({nome:T.nome,mun:R.mun,area:T.area,tit,lat:T.c[1],lon:T.c[0]});   // pedido de laudo ao advogado recomendado (laudo.js)
   $('#wa').href=`https://wa.me/${WA}?text=${encodeURIComponent(`Olá! Fiz o Raio-X de um terreno${R.mun?' em '+R.mun:''} (${nf(T.area)} m²). Resultado: ${tit.toLowerCase()}. Localização: https://www.google.com/maps/search/?api=1&query=${T.c[1].toFixed(6)},${T.c[0].toFixed(6)}. Quero ajuda para verificar a documentação.`)}`;
   ligaPago(R);
-  $('#pdf').onclick=()=>{document.querySelectorAll('.it').forEach(d=>d.open=true);map.invalidateSize();if(contorno)map.fitBounds(contorno.getBounds(),{padding:[30,30],maxZoom:18,animate:false});setTimeout(()=>print(),900)};
-  $('#seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;tipo=b.dataset.t;[...$('#seg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));$('#chk').innerHTML=checklist(R)};
+  const conta=()=>$('#res').querySelectorAll('.grp-n').forEach(n=>{const c=$('#'+n.dataset.n).querySelectorAll('input[type=checkbox]'),f=[...c].filter(x=>x.checked).length;n.textContent=`${f} de ${c.length}`;n.classList.toggle('ok',c.length>0&&f===c.length)});conta();
+  $('#grpAbre').onclick=()=>$('#res').querySelectorAll('.grp').forEach(d=>d.open=true);$('#grpFecha').onclick=()=>$('#res').querySelectorAll('.grp').forEach(d=>d.open=false);
+  $('#pdf').onclick=()=>{document.querySelectorAll('.it,.grp').forEach(d=>d.open=true);map.invalidateSize();if(contorno)map.fitBounds(contorno.getBounds(),{padding:[30,30],maxZoom:18,animate:false});setTimeout(()=>print(),900)};
+  $('#seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;tipo=b.dataset.t;[...$('#seg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));$('#chk').innerHTML=checklist(R);conta()};
   $('#res').querySelectorAll('.copia').forEach(b=>b.onclick=async()=>{const t=pedido(R,b.dataset.q),o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Pedido copiado';setTimeout(()=>b.textContent=o,2500)}catch(e){let x=b.nextElementSibling;if(x?.tagName!=='TEXTAREA'){x=document.createElement('textarea');x.rows=12;x.readOnly=true;x.className='ped';x.setAttribute('aria-label','Texto do pedido');b.after(x)}x.value=t;x.focus();x.select()}});
-  $('#chk').onchange=$('#crt').onchange=$('#spuc').onchange=$('#prf').onchange=e=>{const s=new Set(marcados(R));e.target.checked?s.add(e.target.dataset.d):s.delete(e.target.dataset.d);R.mem=[...s];try{localStorage.setItem(chave(R),JSON.stringify(R.mem))}catch(x){}};
+  $('#chk').onchange=$('#crt').onchange=$('#spuc').onchange=$('#prf').onchange=e=>{const s=new Set(marcados(R));e.target.checked?s.add(e.target.dataset.d):s.delete(e.target.dataset.d);R.mem=[...s];try{localStorage.setItem(chave(R),JSON.stringify(R.mem))}catch(x){}conta()};
 }
 async function roda(t,rola){const id=++vez;erro('');$('#res').innerHTML='<p class="load">Cruzando com as bases oficiais…</p>';
   contorno&&map.removeLayer(contorno);const ll=t.anel.map(p=>[p[1],p[0]]);
@@ -484,3 +505,5 @@ document.dispatchEvent(new Event('raiox-pronto'));
 /* link que abre o mapa num ponto, com camadas: /app?ver=lat,lon,zoom&camadas=zeec,mz */
 {const u=new URLSearchParams(location.search),v=(u.get('ver')||'').split(',').map(Number);if(v.length===3&&v.every(Number.isFinite)){map.setView([v[0],v[1]],v[2],{animate:false});(u.get('camadas')||'').split(',').filter(k=>CAM.some(c=>c[0]===k)).forEach(k=>liga(k,true).catch(()=>{}))}}
 })();
+/* ao imprimir pelo menu do navegador (sem o botão Salvar em PDF), abre os grupos e os itens para nada ficar de fora do papel */
+addEventListener('beforeprint',()=>document.querySelectorAll('#res .it,#res .grp').forEach(d=>d.open=true));
