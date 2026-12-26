@@ -351,11 +351,11 @@ function mostra(R){
     <p class="sub">Vale para terreno perto do mar, de rio ou de lagoa com maré.</p>
     <div id="spuc">${lista(SPUC,marcados(R))}</div><button class="copia" data-q="spu">Copiar pedido para a SPU</button></details>
   ${painelPago(R)}
-  ${window.Laudo?Laudo.cartao():''}
+  ${window.Advogados?Advogados.cartao():''}
   <div class="acoes"><a class="pri" id="wa" target="_blank" rel="noopener">Falar com a Terra Ventos</a><button id="pdf">Salvar em PDF</button><button id="kml">Baixar KML</button><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${T.c[1].toFixed(6)},${T.c[0].toFixed(6)}">Abrir no Google Maps</a></div>`;
   if($('#corrir'))$('#corrir').onclick=()=>{const R2=Leitor.le($('#corr').value);if(!R2.anel){$('#corrmsg').textContent='Preciso de pelo menos 3 linhas com E e N.';return}usaDoc({...T.doc,...R2,areaDoc:T.doc.areaDoc,areas:T.doc.areas,tipo:T.doc.tipo,matricula:T.doc.matricula,ladosErr:null,lados:null,avisos:T.doc.avisos,confere:T.doc.areaDoc?Math.abs(T.doc.areaDoc-R2.areaCalc)/T.doc.areaDoc<.02:undefined},T.nome)};
   $('#kml').onclick=()=>baixaKML(T);
-  if($('#btLaudo'))$('#btLaudo').onclick=()=>Laudo.abre({nome:T.nome,mun:R.mun,area:T.area,tit,lat:T.c[1],lon:T.c[0]});   // pedido de laudo ao advogado recomendado (laudo.js)
+  if(window.Advogados)Advogados.liga({mun:R.mun,area:T.area,lat:T.c[1],lon:T.c[0]});   // lista neutra de advogados da região, com contato direto (advogados.js)
   $('#wa').href=`https://wa.me/${WA}?text=${encodeURIComponent(`Olá! Fiz o Raio-X de um terreno${R.mun?' em '+R.mun:''} (${nf(T.area)} m²). Resultado: ${tit.toLowerCase()}. Localização: https://www.google.com/maps/search/?api=1&query=${T.c[1].toFixed(6)},${T.c[0].toFixed(6)}. Quero ajuda para verificar a documentação.`)}`;
   ligaPago(R);
   const conta=()=>$('#res').querySelectorAll('.grp-n').forEach(n=>{const c=$('#'+n.dataset.n).querySelectorAll('input[type=checkbox]'),f=[...c].filter(x=>x.checked).length;n.textContent=`${f} de ${c.length}`;n.classList.toggle('ok',c.length>0&&f===c.length)});conta();

@@ -80,7 +80,7 @@ $('#ctSai').onclick=sair;
 
 /* ---------- dentro do app: Minha conta e convite ---------- */
 let EU=null;
-window.ContaEu=()=>EU;   // o laudo.js usa para preencher nome e e-mail
+window.ContaEu=()=>EU;   // quem está logado, para outras partes do app
 function noApp(eu){EU=eu;document.documentElement.classList.add('convidado');   // esconde o que é só da equipe (ver home.css)
   const s=$('#btSair');if(!s||$('#ctMenu'))return;
   s.insertAdjacentHTML('beforebegin','<a href="#" id="ctMenu" data-faz="conta">'+t('mc.menu')+'</a>'+(eu.admin?'<a href="/app/admin/">Painel de acessos</a>':''))}
