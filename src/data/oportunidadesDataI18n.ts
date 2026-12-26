@@ -4758,49 +4758,6 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
     category: "venda"
   },
   {
-    id: "sitio-espinho-camocim",
-    slug: "sitio-espinho-camocim",
-    title: "FOR SALE",
-    searchTitle: "Sítio Espinho — 549 ha — Camocim",
-    badge: "Exclusive Opportunity",
-    propertyTitle: "SÍTIO ESPINHO — 549 HA — CAMOCIM",
-    location: "Barrinha, Camocim - CE",
-    exclusiveText: "549 hectares | 2,746 m of Beachfront | Dunes, Lagoon and Preserved Coastline",
-    summaryDescription: "Sítio Espinho: 549.04 certified hectares (SIGEF) in Barrinha, Camocim, with 2,746.67 m of frontage on the Atlantic Ocean, an extensive field of moving dunes and lagoons, and a southern boundary along Lago das Cangalhas.",
-    about: [
-      "Sítio Espinho is a rare 549.04-hectare asset on the western coast of Camocim, SIGEF-certified with a perimeter of 11,248.10 m. The property has direct frontage on the Atlantic Ocean — 2,746.67 meters of coastline — and borders Lago das Cangalhas to the south.",
-      "The landscape is dominated by an extensive field of white moving dunes and seasonal interdunal lagoons, interspersed with patches of native vegetation and coconut groves. A locally recognized kitesurfing spot, the 'Cangalhas Secret Point', was identified within the property itself.",
-      "Located approximately 15 km west of downtown Camocim and 6 km from the village of Maceió, the property sits at the heart of the Rota das Emoções, one of the main tourism corridors in Brazil's Northeast. Camocim has a modernized regional airport and is served by the CE-085 structural highway.",
-      "A rare opportunity of scale on the Ceará coast — suited for those seeking a large-scale asset with a preserved dune and lagoon landscape and long-term potential in the wind-sports and tourism corridor."
-    ],
-    infra: [
-      "Total certified area (SIGEF): 549.0392 ha — perimeter of 11,248.10 m",
-      "2,746.67 m of frontage on the Atlantic Ocean",
-      "Southern boundary along Lago das Cangalhas",
-      "Extensive field of moving dunes and interdunal lagoons",
-      "Kitesurfing spot identified within the property (Cangalhas Secret Point)",
-      "~15 km west of Camocim and 6 km from the village of Maceió",
-      "Camocim: modernized regional airport and CE-085 structural highway"
-    ],
-    facilities: ["549 Hectares", "2.7 km Beachfront", "Kitesurfing", "Dunes & Lagoon"],
-    documents: [
-      {
-        label: "SIGEF Plan — INCRA",
-        url: "/documentos/sitio-espinho-planta-sigef.pdf",
-        legend: "SIGEF/INCRA certification plan of the property's boundary."
-      },
-      {
-        label: "Georeferenced Survey Plan",
-        url: "/documentos/sitio-espinho-planta-georreferenciada.pdf",
-        legend: "Full topographic survey plan with coordinate table, azimuths and distances."
-      }
-    ],
-    priceTag: "Price",
-    price: "R$ 15,000,000.00",
-    installments: "Consult conditions",
-    category: "venda"
-  },
-  {
     id: "terreno-icarai-amontada",
     slug: "terreno-icarai-amontada",
     title: "FOR SALE",
@@ -7396,49 +7353,6 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
     priceTag: "Desde",
     price: "R$ 2.650.000,00",
     installments: "Entrada del 30% + saldo en 5 o 6 cuotas",
-    category: "venda"
-  },
-  {
-    id: "sitio-espinho-camocim",
-    slug: "sitio-espinho-camocim",
-    title: "VENTA",
-    searchTitle: "Sítio Espinho — 549 ha — Camocim",
-    badge: "Oportunidad Exclusiva",
-    propertyTitle: "SÍTIO ESPINHO — 549 HA — CAMOCIM",
-    location: "Barrinha, Camocim - CE",
-    exclusiveText: "549 hectáreas | 2.746 m de Frente al Mar | Dunas, Laguna y Litoral Preservado",
-    summaryDescription: "Sítio Espinho: 549,04 hectáreas certificadas (SIGEF) en Barrinha, Camocim, con 2.746,67 m de frente al Océano Atlántico, un extenso campo de dunas móviles y lagunas, y confrontación sur con el Lago das Cangalhas.",
-    about: [
-      "Sítio Espinho es un raro activo de 549,04 hectáreas en el litoral oeste de Camocim, con área certificada por el SIGEF y perímetro de 11.248,10 m. La propiedad tiene frente directo al Océano Atlántico — 2.746,67 metros de costa — y confronta al sur con el Lago das Cangalhas.",
-      "El paisaje está dominado por un extenso campo de dunas móviles blancas y lagunas interdunares estacionales, entremezcladas con tramos de vegetación nativa y cocoteros. Dentro de la propia área se identificó un punto de kitesurf reconocido localmente, el 'Cangalhas Secret Point'.",
-      "Ubicado a aproximadamente 15 km al oeste de la sede de Camocim y a 6 km de la Vila de Maceió, el inmueble está en el corazón de la Rota das Emoções, uno de los principales corredores turísticos del Nordeste brasileño. Camocim cuenta con aeropuerto regional modernizado y es servido por la carretera estructural CE-085.",
-      "Una oportunidad de escala rara en el litoral cearense — indicada para quien busca un activo de gran extensión, con paisaje de dunas y laguna preservada y potencial de largo plazo en el corredor turístico-deportivo del viento."
-    ],
-    infra: [
-      "Área total certificada (SIGEF): 549,0392 ha — perímetro de 11.248,10 m",
-      "2.746,67 m de frente al Océano Atlántico",
-      "Confrontación sur con el Lago das Cangalhas",
-      "Extenso campo de dunas móviles y lagunas interdunares",
-      "Punto de kitesurf identificado dentro del área (Cangalhas Secret Point)",
-      "A ~15 km al oeste de Camocim y 6 km de la Vila de Maceió",
-      "Camocim: aeropuerto regional modernizado y carretera estructural CE-085"
-    ],
-    facilities: ["549 Hectáreas", "2,7 km Frente al Mar", "Kitesurf", "Dunas y Laguna"],
-    documents: [
-      {
-        label: "Plano SIGEF — INCRA",
-        url: "/documentos/sitio-espinho-planta-sigef.pdf",
-        legend: "Plano de certificación SIGEF/INCRA de la poligonal del inmueble."
-      },
-      {
-        label: "Plano Georreferenciado — Levantamiento Planialtimétrico",
-        url: "/documentos/sitio-espinho-planta-georreferenciada.pdf",
-        legend: "Plano con el levantamiento planialtimétrico completo, tabla de coordenadas, acimutes y distancias."
-      }
-    ],
-    priceTag: "Valor",
-    price: "R$ 15.000.000,00",
-    installments: "Consulte las condiciones",
     category: "venda"
   },
   {
