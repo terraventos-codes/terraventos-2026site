@@ -196,7 +196,7 @@ const projetos = [
   },
   {
     id: "terreno-barrinha-1278m-300m-praia",
-    image: "/imoveis/terreno-barrinha-1278m-300m-praia-01-satelite-lote-destacado.webp",
+    image: "/imoveis/terreno-barrinha-1278m-300m-praia-01-lote-1278m2-a-300m-da-praia.webp",
     tag: "VENDA",
     location: "Barrinha de Baixo, Acaraú - CE",
     title: "TERRENO DE 1.278 m² NA BARRINHA, A 300 m DA PRAIA",
