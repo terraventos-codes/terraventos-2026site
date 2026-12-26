@@ -4893,7 +4893,7 @@ export const oportunidadesData: OportunidadeDetalhe[] = [
     "Áreas comuns pensadas para a vida de praia: grande piscina com vista para o mar, bar na praia com deck, mirante e apoio às atividades no mar (ponto de kite exclusivo dos moradores), escola de kitesurf e wingfoil, restaurante com vista para o pôr do sol, quadra de tênis, área de churrasco e eventos, gerador e estacionamento para moradores e visitantes.",
     "Construção da RA Construtora, especializada em alto padrão no Nordeste, e gestão da KV ADM com serviços de hotel: check-in e check-out, limpeza diária, manutenção e, sob demanda, chef particular ou babá. O serviço de administração e locação é opcional (taxa de gestão de 32% sobre a receita de locação, separada da taxa condominial): quando você não estiver usando, a administração aluga a sua villa — hoje as villas do condomínio são alugadas por R$ 2.000 a R$ 2.500 a diária.",
     "Localização estratégica na Rota dos Ventos: a cerca de 40 minutos do aeroporto de Jericoacoara, perto do Preá, de Jericoacoara e de Icaraizinho, e a poucas horas de Fortaleza. Unidades limitadas: das 14 villas do condomínio, 6 já foram vendidas e 8 continuam disponíveis.",
-    "Valores e condições: R$ 2.500.000 por villa na segunda linha e R$ 2.700.000 por villa na primeira linha, de frente para o mar — valores por unidade, incluindo terreno, construção e piscina privativa. Pagamento com entrada de 30% e saldo em 5 ou 6 parcelas, conforme o andamento e as etapas da construção. Taxa condominial em torno de R$ 2.700 a R$ 2.800 por mês, sujeita a reajuste no próximo ano conforme o orçamento e as despesas do condomínio."
+    "Valores e condições: R$ 2.650.000 por villa na segunda linha e R$ 2.850.000 por villa na primeira linha, de frente para o mar — valores por unidade, incluindo terreno, construção e piscina privativa. Pagamento com entrada de 30% e saldo em 5 ou 6 parcelas, conforme o andamento e as etapas da construção. Taxa condominial em torno de R$ 2.700 a R$ 2.800 por mês, sujeita a reajuste no próximo ano conforme o orçamento e as despesas do condomínio."
   ],
   infra: [
     "Villa de 178 m²",
@@ -4988,7 +4988,7 @@ export const oportunidadesData: OportunidadeDetalhe[] = [
     }
   ],
   priceTag: "A partir de",
-  price: "R$ 2.500.000,00",
+  price: "R$ 2.650.000,00",
   installments: "Entrada de 30% + saldo em 5 ou 6 parcelas",
   category: "venda"
 },

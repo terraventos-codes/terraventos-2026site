@@ -4713,7 +4713,7 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
       "Common areas designed for beach life: a large pool with ocean views, a beach bar with deck, lookout and water-sports support (kite point exclusive to residents), a kitesurf and wingfoil school, a restaurant with sunset views, a tennis court, a barbecue and events area, a generator and parking for residents and visitors.",
       "Built by RA Construtora, specialized in high-end projects in Northeast Brazil, and managed by KV ADM with hotel-style services: check-in and check-out, daily cleaning, maintenance and, on demand, a private chef or babysitter. The management and rental service is optional (32% management fee on rental revenue, separate from the condo fee): when you're not using it, management rents out your villa — the community's villas currently rent for R$ 2,000 to R$ 2,500 per night.",
       "Strategic location on the Wind Route: about 40 minutes from Jericoacoara airport, close to Preá, Jericoacoara and Icaraizinho, and a few hours from Fortaleza. Limited units: of the community's 14 villas, 6 have already been sold and 8 are still available.",
-      "Prices and terms: R$ 2,500,000 per villa on the second row and R$ 2,700,000 per villa on the first row, facing the ocean — prices per unit, including land, construction and private pool. Payment with a 30% down payment and the balance in 5 or 6 installments, following the construction stages. Condo fee currently around R$ 2,700 to R$ 2,800 per month, subject to adjustment next year according to the community's budget and expenses."
+      "Prices and terms: R$ 2,650,000 per villa on the second row and R$ 2,850,000 per villa on the first row, facing the ocean — prices per unit, including land, construction and private pool. Payment with a 30% down payment and the balance in 5 or 6 installments, following the construction stages. Condo fee currently around R$ 2,700 to R$ 2,800 per month, subject to adjustment next year according to the community's budget and expenses."
     ],
     infra: [
       "178 sqm villa",
@@ -4753,7 +4753,7 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
       }
     ],
     priceTag: "Starting at",
-    price: "R$ 2,500,000.00",
+    price: "R$ 2,650,000.00",
     installments: "30% down + balance in 5 or 6 installments",
     category: "venda"
   },
@@ -7354,7 +7354,7 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
       "Áreas comunes pensadas para la vida de playa: gran piscina con vista al mar, bar en la playa con deck, mirador y apoyo a las actividades acuáticas (punto de kite exclusivo para residentes), escuela de kitesurf y wingfoil, restaurante con vista al atardecer, cancha de tenis, área de parrilla y eventos, generador y estacionamiento para residentes y visitantes.",
       "Construcción de RA Construtora, especializada en alto estándar en el Nordeste, y gestión de KV ADM con servicios de hotel: check-in y check-out, limpieza diaria, mantenimiento y, bajo demanda, chef privado o niñera. El servicio de administración y alquiler es opcional (tasa de gestión del 32% sobre los ingresos por alquiler, aparte de la cuota del condominio): cuando no la estés usando, la administración alquila tu villa — hoy las villas del condominio se alquilan por R$ 2.000 a R$ 2.500 la noche.",
       "Ubicación estratégica en la Ruta de los Vientos: a unos 40 minutos del aeropuerto de Jericoacoara, cerca de Preá, Jericoacoara e Icaraizinho, y a pocas horas de Fortaleza. Unidades limitadas: de las 14 villas del condominio, 6 ya se vendieron y 8 siguen disponibles.",
-      "Precios y condiciones: R$ 2.500.000 por villa en la segunda línea y R$ 2.700.000 por villa en la primera línea, frente al mar — precios por unidad, que incluyen terreno, construcción y piscina privada. Pago con una entrada del 30% y el saldo en 5 o 6 cuotas, según el avance y las etapas de la construcción. Cuota del condominio de aproximadamente R$ 2.700 a R$ 2.800 al mes, sujeta a ajuste el próximo año según el presupuesto y los gastos del condominio."
+      "Precios y condiciones: R$ 2.650.000 por villa en la segunda línea y R$ 2.850.000 por villa en la primera línea, frente al mar — precios por unidad, que incluyen terreno, construcción y piscina privada. Pago con una entrada del 30% y el saldo en 5 o 6 cuotas, según el avance y las etapas de la construcción. Cuota del condominio de aproximadamente R$ 2.700 a R$ 2.800 al mes, sujeta a ajuste el próximo año según el presupuesto y los gastos del condominio."
     ],
     infra: [
       "Villa de 178 m²",
@@ -7394,7 +7394,7 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
       }
     ],
     priceTag: "Desde",
-    price: "R$ 2.500.000,00",
+    price: "R$ 2.650.000,00",
     installments: "Entrada del 30% + saldo en 5 o 6 cuotas",
     category: "venda"
   },
