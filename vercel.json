@@ -22,6 +22,10 @@
     }
   },
   "redirects": [
+    { "source": "/taiba(/?)", "destination": "/propriedades", "permanent": false },
+    { "source": "/:lang(en|es)/taiba(/?)", "destination": "/:lang/propriedades", "permanent": false },
+    { "source": "/propriedade/:slug(imovel-duplex-vila-chapeu|imovel-centro-praia|imovel-nova-taiba|casa-praia-taiba|lotes-exclusivos-taiba|lote-109-taiba|lote-barramar-lagoa-taiba|casa-alto-padrao-taiba-vista-mar|terreno-nova-taiba-1920m2|casa-duplex-pe-na-areia-taiba|terreno-morro-do-chapeu-taiba-832m2|terreno-taiba-2560m2)(/?)", "destination": "/propriedades", "permanent": false },
+    { "source": "/:lang(en|es)/propriedade/:slug(imovel-duplex-vila-chapeu|imovel-centro-praia|imovel-nova-taiba|casa-praia-taiba|lotes-exclusivos-taiba|lote-109-taiba|lote-barramar-lagoa-taiba|casa-alto-padrao-taiba-vista-mar|terreno-nova-taiba-1920m2|casa-duplex-pe-na-areia-taiba|terreno-morro-do-chapeu-taiba-832m2|terreno-taiba-2560m2)(/?)", "destination": "/:lang/propriedades", "permanent": false },
     { "source": "/propriedade/casa-praia-do-prea-5-suites-vlad-2", "destination": "/propriedade/casa-praia-do-prea-5-suites-vlad", "permanent": true },
     { "source": "/:lang(en|es)/propriedade/casa-praia-do-prea-5-suites-vlad-2", "destination": "/:lang/propriedade/casa-praia-do-prea-5-suites-vlad", "permanent": true },
     {
