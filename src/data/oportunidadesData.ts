@@ -4003,6 +4003,47 @@ export const oportunidadesData: OportunidadeDetalhe[] = [
   category: "venda"
 },
 {
+  id: "terreno-barrinha-1278m-300m-praia",
+  slug: "terreno-barrinha-1278m-300m-praia",
+  title: "VENDA",
+  searchTitle: "Terreno de 1.278 m² na Barrinha, a 300 m da Praia — Acaraú, CE",
+  image: "/imoveis/terreno-barrinha-1278m-300m-praia-01-satelite-lote-destacado.webp",
+  badge: "300 m da Praia",
+  propertyTitle: "TERRENO DE 1.278 m² NA BARRINHA, A 300 m DA PRAIA — ACARAÚ, CE",
+  location: "Barrinha de Baixo, Aranaú, Acaraú - CE",
+  rating: 5,
+  exclusiveText: "1.278 m² | 300 m da Praia | Acesso Direto | Posse com Processo no IDACE",
+  summaryDescription: "À venda: terreno de 1.278 m² na Barrinha de Baixo (Aranaú, Acaraú), a 300 m da praia, com acesso direto. Arborizado, com casa simples no terreno, e posse com processo de titulação no IDACE.",
+  about: [
+    "Terreno de 1.278 m² na Barrinha de Baixo, em Aranaú (Acaraú-CE), a cerca de 300 m da Praia da Barrinha e com acesso direto.",
+    "O terreno é arborizado, com coqueiros, e tem uma casa simples construída. Fica numa área de casas e pousadas, e o tamanho permite uma casa de praia com jardim e piscina, chalés ou uma pequena pousada.",
+    "Ao lado há outro terreno, de 760 m², da mesma família, e os dois podem ser negociados juntos.",
+    "A Barrinha fica no litoral oeste do Ceará, vizinha ao Preá, com vento constante na maior parte do ano para o kitesurf. A documentação é de posse, com processo de titulação no IDACE. Fale com a Terra Ventos para receber a localização exata e mais informações."
+  ],
+  infra: [
+    "Área total: 1.278 m²",
+    "Cerca de 300 m da Praia da Barrinha",
+    "Acesso direto",
+    "Terreno arborizado, com casa simples construída",
+    "Pode ser negociado junto com o terreno vizinho, de 760 m²",
+    "Posse com processo de titulação no IDACE",
+    "Barrinha de Baixo, Aranaú, Acaraú - CE"
+  ],
+  facilities: ["1.278 m²", "300 m da Praia", "Acesso Direto", "Arborizado", "Processo no IDACE"],
+  gallery: {
+    main: "/imoveis/terreno-barrinha-1278m-300m-praia-01-satelite-lote-destacado.webp",
+    sideTop: "/imoveis/terreno-barrinha-1278m-300m-praia-02-satelite-lote-e-vizinhanca.webp",
+    sideBottom: "/imoveis/terreno-barrinha-1278m-300m-praia-03-satelite-praia-da-barrinha.webp",
+    extra: []
+  },
+  mapImage: "/mapa.avif",
+  mapUrl: "https://maps.google.com/maps?q=-2.81224,-40.35392&hl=pt-BR&z=16&output=embed",
+  priceTag: "Valor",
+  price: "R$ 1.750.000,00",
+  installments: "Consulte condições",
+  category: "venda"
+},
+{
   id: "terreno-50x50-matricula-prea",
   slug: "terreno-50x50-matricula-prea",
   unlisted: true, // fora do ar a pedido (24/11/2026) — não excluir
