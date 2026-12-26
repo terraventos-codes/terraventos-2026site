@@ -96,6 +96,19 @@ async function zona(T){const fs=[];for(const id of blocoIds([T.bb[0]-.0004,0,T.b
   return {l:Object.entries(m).map(([k,p])=>({k,p,c:zc(k),n:k[1]===':'?k.slice(2).toLowerCase():(ZE[k]||[0,'uso sustentável'])[1]})).sort((a,b)=>b.p-a.p),fp,tot:Object.values(m).reduce((a,b)=>a+b,0)}}
 function prepT(t){const c=t.anel.reduce((a,p)=>[a[0]+p[0]/t.anel.length,a[1]+p[1]/t.anel.length],[0,0]),pj=plano(c[0],c[1]),m=t.anel.map(pj);
   return {...t,c,pj,m,lim:areaMP(polygonClipping.union([m])),area:areaAnel(m),per:perim(m),bb:bbox({coordinates:t.anel})}}
+/* Medidas aproximadas: os dois lados do menor retângulo que contém o terreno (casco convexo e um retângulo por aresta do casco).
+   Não dá para saber qual lado é a frente, por isso sai "menor × maior". Terreno marcado por um ponto (quadrado de 30 m de enfeite) não tem medida. */
+function medidas(T){if(T.ponto||!T.m||T.m.length<3)return null;const S=[...T.m].sort((a,b)=>a[0]-b[0]||a[1]-b[1]),cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),H=[];
+  for(const p of S){while(H.length>=2&&cr(H[H.length-2],H[H.length-1],p)<=0)H.pop();H.push(p)}
+  const k=H.length+1;for(let i=S.length-2;i>=0;i--){const p=S[i];while(H.length>=k&&cr(H[H.length-2],H[H.length-1],p)<=0)H.pop();H.push(p)}H.pop();
+  let m=null;for(let i=0;i<H.length;i++){const a=H[i],b=H[(i+1)%H.length],d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<.01)continue;const ux=(b[0]-a[0])/d,uy=(b[1]-a[1])/d;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+    for(const q of H){const x=q[0]*ux+q[1]*uy,y=q[1]*ux-q[0]*uy;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+    if(!m||(x1-x0)*(y1-y0)<m[0]*m[1])m=[x1-x0,y1-y0]}
+  if(!m||m[0]<1||m[1]<1)return null;m.sort((a,b)=>a-b);return {a:m[0],b:m[1],cheio:T.area/(m[0]*m[1])}}
+/* Vila mais próxima do centro do terreno. São as praias do mapa, com Tatajuba separada em duas: os pontos de Nova e de Velha Tatajuba
+   são a média dos anúncios do próprio site em cada vila (dez/2026). É referência, não limite oficial: até 1,2 km diz o nome; até 3,5 km, "perto de". */
+const VILAS=[['Nova Tatajuba',-2.85465,-40.69618],['Velha Tatajuba (Vila São Francisco)',-2.84892,-40.68073],['Jericoacoara',-2.7955,-40.5125],...PRAIAS.filter(p=>p[0]!=='Tatajuba')];
+function vila(T){let b=null;for(const v of VILAS){const q=T.pj([v[2],v[1]]),d=Math.hypot(q[0],q[1]);if(!b||d<b[1])b=[v[0],d]}return b&&b[1]<=3500?(b[1]<=1200?b[0]:'perto de '+b[0]):''}
 /* para o toque no mapa: zona do estado e zonas do município num ponto, sem rodar a análise inteira */
 async function zonasEm(anel){const T=prepT({anel}),z=await zona(T).catch(()=>null),mun=(await cruza('mun',T).catch(()=>[]))[0]?.p?.n||'',o={mun,est:z&&z.l[0]?z.l[0]:null,loc:[]};
   const arq={'Cruz':'mz_cruz','Acaraú':'mz_acarau','Camocim':'mz_camocim','Barroquinha':'mz_barroquinha'}[mun];
@@ -331,9 +344,10 @@ function mostra(R){
   const tit=r?(r===1?'Um alerta grave para resolver antes':`${r} alertas graves para resolver antes`):a?(a===1?'Um ponto pede atenção':`${a} pontos pedem atenção`):'Nenhum alerta nas bases consultadas';
   const txt=T.doc?.cruzado?'Primeiro corrija as coordenadas lidas do documento.':r?'Não pague sinal antes de esclarecer os itens em vermelho com um advogado.':a?'Cada item em amarelo precisa de resposta antes de fechar negócio.':'É um bom começo, mas ainda faltam as verificações que nenhum mapa público responde.';
   I.forEach((x,k)=>x.k=k);   // número de cada ponto: liga a linha do balanço ao item completo
+  const md=medidas(T),vl=vila(T),r5=v=>v<100?Math.round(v):Math.round(v/5)*5;
   const bl=g=>I.filter(i=>i.g===g).sort((x,y)=>o[x.s]-o[y.s]).map(item).join('');
   $('#res').innerHTML=`<div class="verd"><p class="imp">Raio-X do litoral${R.mun?' · '+esc(R.mun):''} · centro ${T.c[1].toFixed(5)}, ${T.c[0].toFixed(5)} · gerado em ${new Date().toLocaleDateString('pt-BR')}</p><p class="nome">${esc(T.nome)}</p><h2 tabindex="-1">${tit}</h2><p>${txt}${T.aprox?' <strong>A posição foi marcada à mão, então tudo aqui é aproximado.</strong>':''}</p></div>
-  <dl class="fatos"><div><dt>Área</dt><dd>${T.area>=1e5?nf(T.area/1e4,2)+' ha':nf(T.area)+' m²'}</dd></div><div><dt>Perímetro</dt><dd>${nf(T.per)} m</dd></div><div><dt>Município</dt><dd>${esc(R.mun)||'Na divisa'}</dd></div><div><dt>Até o mar</dt><dd>cerca de ${nf(R.mar<1000?Math.round(R.mar/10)*10:Math.round(R.mar/100)*100)} m</dd></div></dl>
+  <dl class="fatos"><div><dt>Área</dt><dd>${T.area>=1e5?nf(T.area/1e4,2)+' ha':nf(T.area)+' m²'}${md?`<small>${md.cheio>=.85?'cerca de':'irregular, cabe em'} ${nf(r5(md.a))} × ${nf(r5(md.b))} m</small>`:''}</dd></div><div><dt>Perímetro</dt><dd>${nf(T.per)} m</dd></div><div><dt>Município</dt><dd>${esc(R.mun)||'Na divisa'}${vl?`<small>${esc(vl)}</small>`:''}</dd></div><div><dt>Até o mar</dt><dd>cerca de ${nf(R.mar<1000?Math.round(R.mar/10)*10:Math.round(R.mar/100)*100)} m</dd></div>${T.anun?`<div class="fat-v"><dt>Valor anunciado</dt><dd>${esc(T.anun.v)}${T.anun.u?` <a target="_blank" rel="noopener" href="${esc(T.anun.u)}">Ver o anúncio</a>`:''}</dd></div>`:''}</dl>
   ${T.doc?leitura(T.doc):''}
   ${balanco(I)}
   ${quadro(R)}
@@ -386,7 +400,7 @@ function mostra(R){
   $('#res').querySelectorAll('.copia').forEach(b=>b.onclick=async()=>{const t=pedido(R,b.dataset.q),o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Pedido copiado';setTimeout(()=>b.textContent=o,2500)}catch(e){let x=b.nextElementSibling;if(x?.tagName!=='TEXTAREA'){x=document.createElement('textarea');x.rows=12;x.readOnly=true;x.className='ped';x.setAttribute('aria-label','Texto do pedido');b.after(x)}x.value=t;x.focus();x.select()}});
   $('#chk').onchange=$('#crt').onchange=$('#spuc').onchange=$('#prf').onchange=e=>{const s=new Set(marcados(R));e.target.checked?s.add(e.target.dataset.d):s.delete(e.target.dataset.d);R.mem=[...s];try{localStorage.setItem(chave(R),JSON.stringify(R.mem))}catch(x){}conta()};
 }
-async function roda(t,rola){const id=++vez;erro('');$('#res').innerHTML='<p class="load">Cruzando com as bases oficiais…</p>';
+async function roda(t,rola){const id=++vez;erro('');if(!t.anun&&!t.ponto&&window.AnunDe)try{t.anun=window.AnunDe(t.anel)}catch(e){}$('#res').innerHTML='<p class="load">Cruzando com as bases oficiais…</p>';
   contorno&&map.removeLayer(contorno);const ll=t.anel.map(p=>[p[1],p[0]]);
   contorno=L.featureGroup([L.polygon(ll,{color:'#15242f',weight:7,opacity:.55,fill:false}),L.polygon(ll,{color:'#ffd58a',weight:3,fillColor:'#ffd58a',fillOpacity:.22})]).addTo(map);
   map.fitBounds(contorno.getBounds(),{padding:[60,60],maxZoom:18});

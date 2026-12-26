@@ -583,3 +583,7 @@ main{display:flex;flex-direction:column}
   .bal-x:hover{background:rgba(255,255,255,.14);color:#fff}
   .bal li.fx>.bal-d{display:none!important}
 }
+/* fatos do terreno: medidas sob a área, vila sob o município e valor anunciado, quando houver */
+.fatos dd small{display:block;margin-top:2px;font-size:13.5px;font-weight:400;color:var(--mut);overflow-wrap:anywhere}
+.fatos .fat-v{grid-column:1/-1}
+.fatos .fat-v a{margin-left:8px;font-size:14px;font-weight:500}

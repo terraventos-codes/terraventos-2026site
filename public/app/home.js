@@ -17,6 +17,10 @@ const DOC={mat:['Matrícula','ok'],tit:['Título do Idace','ok'],esc:['Escritura
 const GRU={v:'À venda',a:'Em análise'};
 const grana=v=>v>=1e6?'R$ '+nf(v/1e6,v%1e6?(v%1e5?2:1):0).replace(/,?0+$/,'')+' mi':v>=1e3?'R$ '+nf(Math.round(v/1e3))+' mil':'R$ '+nf(v);
 const tam=a=>a>=1e4?nf(a/1e4,a>=1e5?1:2)+' ha':nf(a)+' m²';
+/* valor anunciado de um anúncio público cujo pino exato cai dentro do contorno analisado (o app.js chama ao rodar um terreno vindo de link ou arquivo).
+   Anúncio oculto, terreno em análise e pino aproximado ficam de fora: o preço só aparece quando é público e é mesmo deste terreno. */
+window.AnunDe=anel=>{const den=(x,y)=>{let c=false;for(let i=0,j=anel.length-1;i<anel.length;j=i++){const a=anel[i],b=anel[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c},
+  x=IT.find(x=>x.g==='v'&&!x.oculto&&!x.aprox&&valor(x)&&den(x.lon,x.lat));return x?{v:valor(x),u:x.url}:null};
 const valor=x=>x.preco?(x.precoRot?x.precoRot+' ':'')+grana(x.preco)+(x.precoTipo==='pago'?' (pago)':''):x.precoTxt?x.precoTxt.charAt(0)+x.precoTxt.slice(1).toLowerCase():'';
 const semAc=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 
@@ -87,7 +91,7 @@ function escolhe(x,voa){
    <dl class="fatos">${[['Local',[x.praia,x.mun].filter(Boolean).join(', ')||x.loc],['Tamanho',x.area&&tam(x.area)],['Valor',valor(x)],['Por m²',x.pm2&&'R$ '+nf(x.pm2)],['Documentação',DOC[x.doc][0]],['Visto em',x.data]].filter(f=>f[1]).map(f=>`<div><dt>${f[0]}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl>
    ${x.docTxt?`<p>${esc(x.docTxt)}</p>`:''}${x.nota?`<p>${esc(x.nota)}</p>`:''}${x.aprox?'<p class="s-amb"><strong>Posição aproximada.</strong> O pino marca a localidade, não o terreno. Peça o KMZ antes de confiar no resultado.</p>':''}
 `);
-  $('#selRx').onclick=()=>{fechaSel();roda({nome:x.nome,anel:x.anel||quadrado(x.lat,x.lon),aprox:!x.anel},true)};
+  $('#selRx').onclick=()=>{fechaSel();roda({nome:x.nome,anel:x.anel||quadrado(x.lat,x.lon),aprox:!x.anel,ponto:!x.anel,anun:x.g==='v'&&!x.oculto&&valor(x)?{v:valor(x),u:x.url}:null},true)};
 }
 
 /* ---------- busca: itens, praias, coordenada, link do Google Maps e endereço ---------- */
@@ -114,7 +118,7 @@ function aqui(lat,lon,nome){const id=++vezAqui,p=[lon,lat];marca(lat,lon);
    ${A.map((a,i)=>`<li><i class="pin pin-i"></i><div><b>Área com disputa de terra</b><span>${esc(a.n)}</span><button class="lig" data-inf="a${i}">O que isso significa</button></div></li>`).join('')}
    ${S.map((a,i)=>`<li><i class="bol azul"></i><div><b>Imóvel com matrícula certificada</b><span>${a.m?'Matrícula '+esc(a.m):'Sem número informado'}, ${tam(a.a*1e4)} (contorno azul)</span><button class="lig" data-inf="s${i}">O que isso significa</button></div></li>`).join('')}</ul>
    <p class="fonte">${lat.toFixed(6)}, ${lon.toFixed(6)} · <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${lat.toFixed(6)},${lon.toFixed(6)}">abrir no Google Maps</a></p>`);
-  $('#selRx').onclick=()=>{fechaSel();roda({nome:nome||tit,anel:quadrado(lat,lon),aprox:true},true)};
+  $('#selRx').onclick=()=>{fechaSel();roda({nome:nome||tit,anel:quadrado(lat,lon),aprox:true,ponto:true},true)};
   for(const b of document.querySelectorAll('#sel [data-inf]'))b.onclick=()=>{const k=b.dataset.inf;info(k[0]==='a'?INFA(A[k.slice(1)]):INFS(S[k.slice(1)]),eu)};
   R.zonasEm(quadrado(lat,lon,20)).then(z=>{const li=$('#aquiZ');if(id!==vezAqui||!li)return;const c=z.est&&CLZ[z.est.c],L=[];
     if(z.loc.length)L.push(`${esc(z.mun)}: ${z.loc.map(y=>esc(y.t?y.n+' ('+y.t+')':y.n)).join('; ')}`);
@@ -214,7 +218,7 @@ function porLink(){const h=location.hash.slice(1);if(!/^(f|c|p)=/.test(h)&&!/&(f
   try{
     if(P.c){const anel=decodeURIComponent(P.c).split(';').map(x=>x.split(',').map(Number)).filter(p=>p.length>=2&&isFinite(p[0])&&isFinite(p[1])).map(p=>Math.abs(p[0])<=30&&Math.abs(p[1])>30?[p[1],p[0]]:[p[0],p[1]]);
       if(anel.length<3)throw 0;roda({nome,anel},true);return true}
-    if(P.p){const c=decodeURIComponent(P.p).split(',').map(Number);if(!isFinite(c[0])||!isFinite(c[1]))throw 0;const [lat,lon]=Math.abs(c[0])<=30?c:[c[1],c[0]];roda({nome,anel:quadrado(lat,lon),aprox:true},true);return true}
+    if(P.p){const c=decodeURIComponent(P.p).split(',').map(Number);if(!isFinite(c[0])||!isFinite(c[1]))throw 0;const [lat,lon]=Math.abs(c[0])<=30?c:[c[1],c[0]];roda({nome,anel:quadrado(lat,lon),aprox:true,ponto:true},true);return true}
     if(P.f){const b=atob(decodeURIComponent(P.f).replace(/\s/g,'').replace(/-/g,'+').replace(/_/g,'/')),u=Uint8Array.from(b,ch=>ch.charCodeAt(0)),ini=b.slice(0,400);
       let ext='txt',tipo='text/plain';
       if(ini.startsWith('%PDF')){ext='pdf';tipo='application/pdf'}
