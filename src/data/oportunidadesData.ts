@@ -4462,7 +4462,8 @@ export const oportunidadesData: OportunidadeDetalhe[] = [
     "Limpeza, jardinagem e manutenção pela fazenda",
     "Gestão de locação, concierge e transfer sob demanda",
     "Fazenda off-grid: energia solar, água tratada e reciclagem",
-    "Escola de kite, restaurante Orós e 9 km de praia"
+    "Escola de kite, restaurante Orós e 9 km de praia",
+    "Incorporação registrada no R/03 da Matrícula nº 1.298, 3º Ofício de Registro de Imóveis de Camocim. Incorporadora: Piraúna Empreendimentos Imobiliários Ltda. Intermediação: Terra Ventos, CRECI/CE nº 31013"
   ],
   facilities: [
     "Casas Prontas",
@@ -4533,7 +4534,8 @@ export const oportunidadesData: OportunidadeDetalhe[] = [
     "Paisagismo nativo (Rodrigo Oliveira) e iluminação de Airton Pimenta",
     "Lodge de convívio com piscina (em elaboração)",
     "Restaurante Orós, escola de kite e 9 km de praia",
-    "Escritura definitiva e matrícula individualizada (segundo a incorporadora)"
+    "Escritura definitiva e matrícula individualizada (segundo a incorporadora)",
+    "Incorporação registrada no R/03 da Matrícula nº 1.297, 3º Ofício de Registro de Imóveis de Camocim. Incorporadora: Piraúna Empreendimentos Imobiliários Ltda. Intermediação: Terra Ventos, CRECI/CE nº 31013"
   ],
   facilities: [
     "1.503–2.890 m²",
@@ -4611,7 +4613,8 @@ export const oportunidadesData: OportunidadeDetalhe[] = [
     "Vilarejo Barlavento: 12 casas prontas com 2 suítes",
     "Morada Barlavento: 27 lotes de 1.503 a 2.890 m²",
     "Estâncias do Vento: terrenos frente-mar a partir de 8.000 m²",
-    "10–15 min de Tatajuba e 1h15 do aeroporto de Jericoacoara"
+    "10–15 min de Tatajuba e 1h15 do aeroporto de Jericoacoara",
+    "Vilarejo Barlavento: incorporação no R/03 da Matrícula nº 1.298; Morada Barlavento: R/03 da Matrícula nº 1.297 (3º Ofício de Registro de Imóveis de Camocim). Incorporadora: Piraúna Empreendimentos Imobiliários Ltda. Estâncias: Fazenda Moréias Empreendimentos Imobiliários Ltda., Matrícula nº 232. Intermediação: Terra Ventos, CRECI/CE nº 31013"
   ],
   facilities: [
     "9 km de Praia",

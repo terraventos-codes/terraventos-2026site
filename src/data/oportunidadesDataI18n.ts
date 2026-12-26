@@ -4451,7 +4451,8 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
       "Cleaning, gardening and maintenance by the farm",
       "Rental management, concierge and transfers on demand",
       "Off-grid farm: solar power, treated water and recycling",
-      "Kite school, Orós restaurant and 9 km of beach"
+      "Kite school, Orós restaurant and 9 km of beach",
+      "Development registered under R/03 of Registry No. 1,298, 3rd Real Estate Registry Office of Camocim. Developer: Piraúna Empreendimentos Imobiliários Ltda. Broker: Terra Ventos, CRECI/CE No. 31013"
     ],
     facilities: [
       "Ready-Built Homes",
@@ -4497,7 +4498,8 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
       "Native landscaping (Rodrigo Oliveira) and lighting by Airton Pimenta",
       "Community lodge with pool (in design)",
       "Orós restaurant, kite school and 9 km of beach",
-      "Final deed and individual registration (according to the developer)"
+      "Final deed and individual registration (according to the developer)",
+      "Development registered under R/03 of Registry No. 1,297, 3rd Real Estate Registry Office of Camocim. Developer: Piraúna Empreendimentos Imobiliários Ltda. Broker: Terra Ventos, CRECI/CE No. 31013"
     ],
     facilities: [
       "1,503–2,890 sqm",
@@ -4544,7 +4546,8 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
       "Vilarejo Barlavento: 12 ready-built homes with 2 suites",
       "Morada Barlavento: 27 plots from 1,503 to 2,890 sqm",
       "Estâncias do Vento: beachfront land from 8,000 sqm",
-      "10–15 min from Tatajuba and 1h15 from Jericoacoara airport"
+      "10–15 min from Tatajuba and 1h15 from Jericoacoara airport",
+      "Vilarejo Barlavento: development registered under R/03 of Registry No. 1,298; Morada Barlavento: R/03 of Registry No. 1,297 (3rd Real Estate Registry Office of Camocim). Developer: Piraúna Empreendimentos Imobiliários Ltda. Estâncias: Fazenda Moréias Empreendimentos Imobiliários Ltda., Registry No. 232. Broker: Terra Ventos, CRECI/CE No. 31013"
     ],
     facilities: [
       "9 km of Beach",
@@ -7089,7 +7092,8 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
       "Limpieza, jardinería y mantenimiento a cargo de la hacienda",
       "Gestión de alquiler, concierge y traslados a pedido",
       "Hacienda off-grid: energía solar, agua tratada y reciclaje",
-      "Escuela de kite, restaurante Orós y 9 km de playa"
+      "Escuela de kite, restaurante Orós y 9 km de playa",
+      "Incorporación registrada en el R/03 de la Matrícula nº 1.298, 3º Registro de la Propiedad de Camocim. Promotora: Piraúna Empreendimentos Imobiliários Ltda. Intermediación: Terra Ventos, CRECI/CE nº 31013"
     ],
     facilities: [
       "Casas Listas",
@@ -7135,7 +7139,8 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
       "Paisajismo nativo (Rodrigo Oliveira) e iluminación de Airton Pimenta",
       "Lodge de convivencia con piscina (en elaboración)",
       "Restaurante Orós, escuela de kite y 9 km de playa",
-      "Escritura definitiva y matrícula individualizada (según la desarrolladora)"
+      "Escritura definitiva y matrícula individualizada (según la desarrolladora)",
+      "Incorporación registrada en el R/03 de la Matrícula nº 1.297, 3º Registro de la Propiedad de Camocim. Promotora: Piraúna Empreendimentos Imobiliários Ltda. Intermediación: Terra Ventos, CRECI/CE nº 31013"
     ],
     facilities: [
       "1.503–2.890 m²",
@@ -7182,7 +7187,8 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
       "Vilarejo Barlavento: 12 casas listas con 2 suites",
       "Morada Barlavento: 27 lotes de 1.503 a 2.890 m²",
       "Estâncias do Vento: terrenos frente al mar desde 8.000 m²",
-      "10–15 min de Tatajuba y 1h15 del aeropuerto de Jericoacoara"
+      "10–15 min de Tatajuba y 1h15 del aeropuerto de Jericoacoara",
+      "Vilarejo Barlavento: incorporación en el R/03 de la Matrícula nº 1.298; Morada Barlavento: R/03 de la Matrícula nº 1.297 (3º Registro de la Propiedad de Camocim). Promotora: Piraúna Empreendimentos Imobiliários Ltda. Estâncias: Fazenda Moréias Empreendimentos Imobiliários Ltda., Matrícula nº 232. Intermediación: Terra Ventos, CRECI/CE nº 31013"
     ],
     facilities: [
       "9 km de Playa",
