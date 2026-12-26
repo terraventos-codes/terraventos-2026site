@@ -306,7 +306,7 @@ function checklist(R){const m=marcados(R);return `<ul class="chk">${docs(tipo,R)
    no toque, o resumo abre embaixo da linha, com o botão "Ver tudo e a fonte". O item completo é o <details id="itN"> mais abaixo. */
 const curto=(h,n=230)=>{const x=String(h||'').replace(/<a\b[^>]*>[\s\S]*?<\/a>/g,' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();return x.length>n?x.slice(0,x.lastIndexOf(' ',n))+'…':x};
 function balanco(I){const ok=I.filter(i=>i.s==='ok'),at=I.filter(i=>i.s==='amb'),cr=I.filter(i=>i.s==='red'),
-  li=a=>a.length?a.map(i=>`<li class="s-${i.s}"><button type="button" class="bal-b" data-k="${i.k}" aria-expanded="false" aria-controls="bd${i.k}">${i.t}</button><div class="bal-d" id="bd${i.k}"><b>${cap(i.r)}</b>${curto(i.d)?`<p>${curto(i.d)}</p>`:''}<button type="button" class="bal-v" data-k="${i.k}">Ver tudo e a fonte</button></div></li>`).join(''):'';
+  li=a=>a.length?a.map(i=>`<li class="s-${i.s}"><button type="button" class="bal-b" data-k="${i.k}" aria-expanded="false" aria-controls="bd${i.k}">${i.t}</button><div class="bal-d" id="bd${i.k}"><button type="button" class="bal-x" aria-label="Fechar o resumo">×</button><b>${cap(i.r)}</b>${curto(i.d)?`<p>${curto(i.d)}</p>`:''}<button type="button" class="bal-v" data-k="${i.k}">Ver tudo e a fonte</button></div></li>`).join(''):'';
   /* três listas. Em cima, lado a lado: pontos positivos (verde) e crítico (vermelho só quando há algo crítico: o terreno dentro de área embargada,
      de praia, de proteção integral, de território tradicional ou de assentamento). Embaixo, com menos destaque: pontos de atenção (amarelo),
      que incluem o que fica "por perto" e o que vale para a região toda. */
@@ -369,7 +369,13 @@ function mostra(R){
   $('#wa').href=`https://wa.me/${WA}?text=${encodeURIComponent(`Olá! Fiz o Raio-X de um terreno${R.mun?' em '+R.mun:''} (${nf(T.area)} m²). Resultado: ${tit.toLowerCase()}. Localização: https://www.google.com/maps/search/?api=1&query=${T.c[1].toFixed(6)},${T.c[0].toFixed(6)}. Quero ajuda para verificar a documentação.`)}`;
   ligaPago(R);
   const vai=k=>{const d=$('#it'+k);if(!d)return;d.open=true;d.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});d.querySelector('summary').focus({preventScroll:true})};
-  $('#res').querySelector('.bal').onclick=e=>{const v=e.target.closest('.bal-v'),b=e.target.closest('.bal-b');if(v)return vai(v.dataset.k);if(!b)return;
+  /* o X fecha o resumo. Com mouse, ele fica fechado até o ponteiro sair da linha e voltar; sair de cima também fecha, como antes. Esc faz o mesmo. */
+  const fecha=(li,e)=>{if(!li)return;li.querySelector('.bal-b').setAttribute('aria-expanded','false');li.querySelector('.bal-d').classList.remove('ab');li.classList.add('fx');if(li.contains(document.activeElement))document.activeElement.blur();
+    /* o resumo cobria a linha de baixo: sem isto, ao fechar, o resumo dela abriria no lugar */
+    if(e&&e.clientX!=null)requestAnimationFrame(()=>document.elementFromPoint(e.clientX,e.clientY)?.closest('.bal li')?.classList.add('fx'))};
+  $('#res').querySelectorAll('.bal li').forEach(l=>l.onmouseleave=()=>l.classList.remove('fx'));
+  $('#res').querySelector('.bal').onkeydown=e=>{if(e.key==='Escape')fecha(e.target.closest('li'))};
+  $('#res').querySelector('.bal').onclick=e=>{const v=e.target.closest('.bal-v'),b=e.target.closest('.bal-b');if(e.target.closest('.bal-x'))return fecha(e.target.closest('li'),e);if(v)return vai(v.dataset.k);if(!b)return;b.closest('li').classList.remove('fx');
     if(matchMedia('(hover:hover)').matches)return vai(b.dataset.k);   // com mouse o resumo já apareceu ao passar por cima
     const a=b.getAttribute('aria-expanded')==='true';$('#res').querySelectorAll('.bal-b[aria-expanded=true]').forEach(x=>{x.setAttribute('aria-expanded','false');x.nextElementSibling.classList.remove('ab')});
     b.setAttribute('aria-expanded',String(!a));b.nextElementSibling.classList.toggle('ab',!a)};

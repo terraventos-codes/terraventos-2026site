@@ -572,3 +572,14 @@ main{display:flex;flex-direction:column}
 .bal>div.b-amb li:before{top:10px;width:6px;height:6px}
 .bal{grid-template-columns:repeat(auto-fit,minmax(max(230px,calc((100% - 10px)/2)),1fr))}
 @media(max-width:420px){.bal{grid-template-columns:1fr}}
+/* X para fechar o resumo de uma linha do balanço */
+.bal-d{position:relative}
+.bal-d b{padding-right:30px}
+.bal-x{position:absolute;top:-2px;right:-4px;width:32px;height:32px;border:0;background:none;border-radius:50%;font:400 22px/1 var(--body);color:var(--mut);cursor:pointer}
+.bal-x:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+@media(hover:hover){
+  .bal-d{position:absolute}
+  .bal-x{top:4px;right:4px;color:#d9cfbc}
+  .bal-x:hover{background:rgba(255,255,255,.14);color:#fff}
+  .bal li.fx>.bal-d{display:none!important}
+}
