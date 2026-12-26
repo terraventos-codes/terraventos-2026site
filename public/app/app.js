@@ -238,7 +238,7 @@ async function munic(T,m,mar){const I=[],add=(s,t,r,d,f)=>I.push({s,t,r,d,f,g:'m
 const IC={red:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z"/><path d="M12 7v6M12 16.6v.4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>',amb:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5 23 21.5H1z"/><path d="M12 9.5v5M12 18v.3" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>',ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.3 3 3 6-6.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',inf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7.2v.3" stroke-linecap="round"/></svg>',na:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" stroke-dasharray="3.4 3"/><path d="M8 12h8" stroke-linecap="round"/></svg>'};
 const ST={red:'Alerta',amb:'Atenção',ok:'Sem registro',inf:'Regra',na:'Falta verificar'};
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-const item=x=>`<details class="it"><summary><i class="s-${x.s}" role="img" aria-label="${ST[x.s]}">${IC[x.s]}</i><div><b>${x.t}</b><span>${cap(x.r)}</span></div></summary><div class="d">${x.d}${x.f?`<p class="fonte">Fonte: ${x.f}</p>`:''}</div></details>`;
+const item=x=>`<details class="it"${x.k!=null?` id="it${x.k}"`:''}><summary><i class="s-${x.s}" role="img" aria-label="${ST[x.s]}">${IC[x.s]}</i><div><b>${x.t}</b><span>${cap(x.r)}</span></div></summary><div class="d">${x.d}${x.f?`<p class="fonte">Fonte: ${x.f}</p>`:''}</div></details>`;
 
 function docs(tipo,R){const h=k=>R.I.some(i=>i.s!=='ok'&&k.test(i.t)),l=[];
   l.push(['Planta e memorial com ART ou TRT','Assinados por profissional, com coordenadas SIRGAS 2000.']);
@@ -302,8 +302,16 @@ function erro(m){$('#erro').textContent=m||''}
 function chave(R){return 'tv-raiox-'+R.T.c.map(x=>x.toFixed(5)).join('_')}
 function marcados(R){try{return JSON.parse(localStorage.getItem(chave(R))||'[]')}catch(e){return R.mem||[]}}
 function checklist(R){const m=marcados(R);return `<ul class="chk">${docs(tipo,R).map(d=>`<li><label><input type="checkbox" data-d="${d[0]}" ${m.includes(d[0])?'checked':''}><span>${d[0]}<small>${d[1]}</small></span></label></li>`).join('')}</ul>`}
-function balanco(I){const ok=I.filter(i=>i.s==='ok'),ru=I.filter(i=>i.s==='red'||i.s==='amb').sort((a,b)=>(a.s==='red'?0:1)-(b.s==='red'?0:1)),li=a=>a.length?a.map(i=>`<li class="s-${i.s}">${i.t}</li>`).join(''):'<li class="s-na">Nada nesta lista.</li>';
-  return `<div class="bal"><div><h3>Em ordem <span>${ok.length}</span></h3><ul>${li(ok)}</ul></div><div><h3>Irregular ou pendente <span>${ru.length}</span></h3><ul>${li(ru)}</ul></div></div>`}
+/* Balanço: cada linha abre um resumo do ponto. Com mouse, o resumo aparece ao passar por cima e o clique leva ao item completo;
+   no toque, o resumo abre embaixo da linha, com o botão "Ver tudo e a fonte". O item completo é o <details id="itN"> mais abaixo. */
+const curto=(h,n=230)=>{const x=String(h||'').replace(/<a\b[^>]*>[\s\S]*?<\/a>/g,' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();return x.length>n?x.slice(0,x.lastIndexOf(' ',n))+'…':x};
+function balanco(I){const ok=I.filter(i=>i.s==='ok'),at=I.filter(i=>i.s==='amb'),cr=I.filter(i=>i.s==='red'),
+  li=a=>a.length?a.map(i=>`<li class="s-${i.s}"><button type="button" class="bal-b" data-k="${i.k}" aria-expanded="false" aria-controls="bd${i.k}">${i.t}</button><div class="bal-d" id="bd${i.k}"><b>${cap(i.r)}</b>${curto(i.d)?`<p>${curto(i.d)}</p>`:''}<button type="button" class="bal-v" data-k="${i.k}">Ver tudo e a fonte</button></div></li>`).join(''):'';
+  /* três listas: verde para o que está em ordem, amarelo para o que pede atenção (inclui o que fica "por perto" e o que vale para a região toda)
+     e vermelho só para o que é crítico: o terreno dentro de área embargada, de praia, de proteção integral, de território tradicional ou de assentamento. */
+  return `<div class="bal"><div class="b-ok"><h3>Em ordem <span>${ok.length}</span></h3><ul>${li(ok)||'<li class="s-na">Nada nesta lista.</li>'}</ul></div>
+    <div class="b-amb"><h3>Pontos de atenção <span>${at.length}</span></h3><ul>${li(at)||'<li class="s-na">Nada nesta lista.</li>'}</ul></div>
+    <div class="b-red${cr.length?'':' vz'}"><h3>Crítico <span>${cr.length}</span></h3><ul>${li(cr)||'<li class="s-na">Nenhum ponto crítico nas bases consultadas.</li>'}</ul></div></div>`}
 /* "Por onde começar": passos de conferência tirados do resultado. São sugestões práticas (o que pedir e a quem), nunca conclusão sobre a compra:
    dizer se o negócio pode ou não ser feito é parecer jurídico, e parecer é do advogado. */
 function passos(R){const I=R.I,tem=(g,ss)=>I.some(i=>i.g===g&&ss.includes(i.s)),gr=I.filter(i=>i.s==='red'),P=[];
@@ -321,6 +329,7 @@ function mostra(R){
   const n=k=>I.filter(i=>i.s===k).length,r=n('red'),a=n('amb'),o={red:0,amb:1,ok:2,inf:3,na:4};
   const tit=r?(r===1?'Um alerta grave para resolver antes':`${r} alertas graves para resolver antes`):a?(a===1?'Um ponto pede atenção':`${a} pontos pedem atenção`):'Nenhum alerta nas bases consultadas';
   const txt=T.doc?.cruzado?'Primeiro corrija as coordenadas lidas do documento.':r?'Não pague sinal antes de esclarecer os itens em vermelho com um advogado.':a?'Cada item em amarelo precisa de resposta antes de fechar negócio.':'É um bom começo, mas ainda faltam as verificações que nenhum mapa público responde.';
+  I.forEach((x,k)=>x.k=k);   // número de cada ponto: liga a linha do balanço ao item completo
   const bl=g=>I.filter(i=>i.g===g).sort((x,y)=>o[x.s]-o[y.s]).map(item).join('');
   $('#res').innerHTML=`<div class="verd"><p class="imp">Raio-X do litoral${R.mun?' · '+esc(R.mun):''} · centro ${T.c[1].toFixed(5)}, ${T.c[0].toFixed(5)} · gerado em ${new Date().toLocaleDateString('pt-BR')}</p><p class="nome">${esc(T.nome)}</p><h2 tabindex="-1">${tit}</h2><p>${txt}${T.aprox?' <strong>A posição foi marcada à mão, então tudo aqui é aproximado.</strong>':''}</p></div>
   <dl class="fatos"><div><dt>Área</dt><dd>${T.area>=1e5?nf(T.area/1e4,2)+' ha':nf(T.area)+' m²'}</dd></div><div><dt>Perímetro</dt><dd>${nf(T.per)} m</dd></div><div><dt>Município</dt><dd>${esc(R.mun)||'Na divisa'}</dd></div><div><dt>Até o mar</dt><dd>cerca de ${nf(R.mar<1000?Math.round(R.mar/10)*10:Math.round(R.mar/100)*100)} m</dd></div></dl>
@@ -358,6 +367,11 @@ function mostra(R){
   if(window.Advogados)Advogados.liga({mun:R.mun,area:T.area,lat:T.c[1],lon:T.c[0]});   // lista neutra de advogados da região, com contato direto (advogados.js)
   $('#wa').href=`https://wa.me/${WA}?text=${encodeURIComponent(`Olá! Fiz o Raio-X de um terreno${R.mun?' em '+R.mun:''} (${nf(T.area)} m²). Resultado: ${tit.toLowerCase()}. Localização: https://www.google.com/maps/search/?api=1&query=${T.c[1].toFixed(6)},${T.c[0].toFixed(6)}. Quero ajuda para verificar a documentação.`)}`;
   ligaPago(R);
+  const vai=k=>{const d=$('#it'+k);if(!d)return;d.open=true;d.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});d.querySelector('summary').focus({preventScroll:true})};
+  $('#res').querySelector('.bal').onclick=e=>{const v=e.target.closest('.bal-v'),b=e.target.closest('.bal-b');if(v)return vai(v.dataset.k);if(!b)return;
+    if(matchMedia('(hover:hover)').matches)return vai(b.dataset.k);   // com mouse o resumo já apareceu ao passar por cima
+    const a=b.getAttribute('aria-expanded')==='true';$('#res').querySelectorAll('.bal-b[aria-expanded=true]').forEach(x=>{x.setAttribute('aria-expanded','false');x.nextElementSibling.classList.remove('ab')});
+    b.setAttribute('aria-expanded',String(!a));b.nextElementSibling.classList.toggle('ab',!a)};
   const conta=()=>$('#res').querySelectorAll('.grp-n').forEach(n=>{const c=$('#'+n.dataset.n).querySelectorAll('input[type=checkbox]'),f=[...c].filter(x=>x.checked).length;n.textContent=`${f} de ${c.length}`;n.classList.toggle('ok',c.length>0&&f===c.length)});conta();
   $('#grpAbre').onclick=()=>$('#res').querySelectorAll('.grp').forEach(d=>d.open=true);$('#grpFecha').onclick=()=>$('#res').querySelectorAll('.grp').forEach(d=>d.open=false);
   $('#pdf').onclick=()=>{document.querySelectorAll('.it,.grp').forEach(d=>d.open=true);map.invalidateSize();if(contorno)map.fitBounds(contorno.getBounds(),{padding:[30,30],maxZoom:18,animate:false});setTimeout(()=>print(),900)};

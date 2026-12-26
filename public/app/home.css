@@ -534,3 +534,31 @@ main{display:flex;flex-direction:column}
 /* linha que só sai no PDF: de que terreno é o relatório e quando foi gerado */
 .imp{display:none}
 @media print{.verd .imp{display:block;margin:0 0 6px;font-size:11px;color:#55636a}}
+/* balanço: cada linha abre um resumo do ponto (ao passar o mouse ou ao tocar) e leva ao item completo */
+.bal li{padding:0 0 0 14px}
+.bal-b{display:block;width:100%;border:0;background:none;padding:6px 0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.bal-b:focus-visible,.bal-v:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:4px}
+.bal-b[aria-expanded=true]{font-weight:600}
+.bal-d{display:none;margin:0 0 9px;font-size:13.5px;line-height:1.45;color:#46535a}
+.bal-d.ab{display:block}
+.bal-d b{display:block;font-weight:600;color:var(--ink)}
+.bal-d p{margin:4px 0 0}
+.bal-v{margin-top:8px;border:1px solid #bfae90;background:none;border-radius:7px;padding:7px 11px;font:600 13px var(--body);color:var(--ink);cursor:pointer}
+.it{scroll-margin-top:84px}
+@media(hover:hover){
+  .bal-b:hover{text-decoration:underline;text-underline-offset:3px}
+  .bal-d{position:absolute;left:0;right:0;top:100%;z-index:6;margin:0;padding:11px 13px 12px;border-radius:9px;background:var(--navy);color:#d9cfbc;box-shadow:0 8px 22px rgba(21,36,47,.28)}
+  .bal-d b{color:#fff}
+  .bal-v{border-color:var(--gold);color:#fff}
+  .bal li:hover>.bal-d,.bal li:focus-within>.bal-d{display:block}
+}
+@media print{.bal-d{display:none!important}}
+/* balanço em três listas: em ordem (verde), pontos de atenção (amarelo) e crítico (vermelho só quando há algo crítico) */
+.bal{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.bal>div.b-ok{border-top:4px solid var(--ok)}
+.bal>div.b-amb{border-top:4px solid var(--amb)}
+.bal>div.b-red{border-top:4px solid var(--red)}
+.bal>div.b-red.vz{border-top-color:var(--line)}
+.bal>div.b-red.vz h3{color:var(--mut)}
+.bal li.s-na{padding:6px 0 6px 14px}
+@media(max-width:420px){.bal{grid-template-columns:1fr}}
