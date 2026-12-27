@@ -90,6 +90,16 @@ with sync_playwright() as p:
     def c16(pg):
         pg.click('.brand');pg.wait_for_url('**/app**');u1=pg.url;pg.wait_for_selector('#lista li',state='attached');pg.click('#btMenu');pg.click('#menu a[href="/app/consulta/"]');pg.wait_for_url('**/consulta/**');pg.wait_for_selector('#btMenu');pg.click('[data-faz=ajuda]');pg.wait_for_selector('#ajuda[open]');pg.screenshot(path='/tmp/u_cel_leis.png');pg.click('#ajuda .sel-x');pg.click('.brand');pg.wait_for_url('**/app**');return 'logo leva ao início do app; leis têm ajuda própria'
     cena('advogado','celular','vai às leis e volta pelo logo',c16,m)
+    def c17(pg):
+        # o teclado abre e encolhe a tela: o campo tem de continuar com o cursor e o mapa não pode ir para tela cheia
+        pg.goto(U);pg.wait_for_selector('#q');pg.wait_for_timeout(600);vp=pg.viewport_size;pg.click('#q');pg.set_viewport_size({'width':vp['width'],'height':int(vp['height']*.45)});pg.wait_for_timeout(800)
+        e=pg.evaluate("[document.activeElement.id,document.body.className]");pg.set_viewport_size(vp);pg.wait_for_timeout(500)
+        assert e[0]=='q' and 'cheia' not in e[1],f'campo perdeu o cursor ao abrir o teclado: {e}'
+        # girar o aparelho de verdade (sem campo em foco) continua abrindo o mapa em tela cheia
+        pg.evaluate("document.activeElement.blur()");pg.set_viewport_size({'width':vp['height'],'height':vp['width']});pg.wait_for_timeout(700);g=pg.evaluate("document.body.className");pg.set_viewport_size(vp);pg.wait_for_timeout(600)
+        assert 'cheia' in g and 'cheia' not in pg.evaluate("document.body.className"),f'girar o aparelho deixou de abrir e fechar a tela cheia: {g}'
+        return 'cursor fica no campo com o teclado aberto; girar ainda abre a tela cheia'
+    cena('comprador','celular','toca no campo de busca e o teclado abre',c17,m)
     # --- computador
     def d1(pg):assert pg.locator('#q').is_visible() and pg.locator('#drop').is_visible();pg.screenshot(path='/tmp/u_desk_inicio.png');return 'link e arquivo no painel, mapa ao lado'
     cena('equipe','desktop','abre o app',d1,d)

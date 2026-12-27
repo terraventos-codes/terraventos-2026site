@@ -231,8 +231,14 @@ map.on('moveend',()=>{const c=map.getCenter(),z=map.getZoom();let m=-1,d=1e9;PRA
 const deitado=matchMedia('(orientation:landscape) and (max-height:520px)'),bt=$('#btCheia');
 function cheia(on){document.body.classList.toggle('cheia',on);bt.setAttribute('aria-pressed',on);bt.setAttribute('aria-label',on?'Sair da tela cheia':'Mapa em tela cheia');setTimeout(()=>map.invalidateSize(),60);setTimeout(()=>map.invalidateSize(),400)}
 bt.onclick=()=>{const on=!document.body.classList.contains('cheia');cheia(on);on&&!deitado.matches&&aviso('Tela cheia. Toque de novo no botão para sair.')};
-deitado.addEventListener('change',e=>{if(!document.body.classList.contains('ver-res'))cheia(e.matches)});
-if(deitado.matches)cheia(true);
+/* O teclado do celular encolhe a tela e ela passa a "parecer" deitada. Sem este cuidado, tocar no campo de busca abria o mapa em tela cheia,
+   o campo perdia o cursor, o teclado fechava e a página pulava. Só vale como celular deitado se o aparelho girou de fato e ninguém está digitando. */
+const digitando=()=>{const a=document.activeElement;return !!a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable)};
+const girou=()=>{const o=screen.orientation&&screen.orientation.type;return o?o.startsWith('landscape'):typeof window.orientation==='number'?Math.abs(window.orientation)===90:true};
+let porGiro=false;
+deitado.addEventListener('change',e=>{if(document.body.classList.contains('ver-res'))return;
+  if(e.matches){if(digitando()||!girou())return;porGiro=true;cheia(true)}else if(porGiro){porGiro=false;cheia(false)}});
+if(deitado.matches&&girou()){porGiro=true;cheia(true)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('cheia'))cheia(false)});
 
 /* ---------- troca entre visão geral e resultado ---------- */
