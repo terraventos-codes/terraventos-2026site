@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#15242f">
+<title>Preços de mercado · Terra Ventos</title>
+<link rel="icon" href="/favicon.png">
+<script>document.documentElement.className='trancado'</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app/app.css">
+<link rel="stylesheet" href="/app/home.css">
+<link rel="stylesheet" href="/app/mercado.css">
+</head>
+<body class="merc">
+<div class="porta" id="porta">
+  <div class="porta-capa">
+    <img class="porta-arte" src="/app/img/litoral.svg" alt="">
+    <div class="porta-msg">
+      <img class="porta-logo" src="/logo.avif" alt="Terra Ventos" width="150">
+      <p class="porta-frase">Veja além da vista.</p>
+      <p class="porta-sub">O Raio-X do litoral mostra o que a paisagem não conta: zoneamento, área da União e documentação de cada terreno, de Bitupitá a Icaraizinho. Feito por quem vive disso: já reformamos e decoramos duas casas aqui.</p>
+    </div>
+  </div>
+  <form id="portaF" novalidate>
+    <h1>Raio-X do litoral</h1>
+    <p class="porta-lead">Acesso da equipe e de convidados.</p>
+    <label for="email">Seu e-mail</label>
+    <input id="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" aria-describedby="emailDica" required>
+    <p class="porta-dica" id="emailDica">Fica registrado com a data de cada visita.</p>
+    <label for="senha">Senha</label>
+    <input id="senha" type="password" autocomplete="current-password" required>
+    <button>Entrar</button>
+    <p id="portaErro" role="alert"></p>
+  </form>
+</div>
+<header class="top">
+  <a href="/app" class="brand" aria-label="Raio-X do litoral, início"><img src="/logo.avif" alt="Terra Ventos"></a>
+  <nav class="abas" aria-label="Ferramentas"><a href="/app"><b>Raio-X</b><span> do terreno</span></a><a href="/app/precos/" aria-current="page"><b>Preços</b><span> de mercado</span></a><a href="/app/simulador/"><b>Simulador</b><span> de retorno</span></a><a href="/app/consulta/"><b>Leis</b><span> por município</span></a></nav>
+  <div class="topo-acoes">
+    <button class="tb red" data-faz="ajuda" aria-label="Ajuda: como usar">?</button>
+    <button class="tb red" id="btMenu" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+  <nav id="menu" class="menu-cx" aria-label="Menu" hidden>
+    <a href="/app">Analisar um terreno</a><a href="/app#top">Top picks: os melhores à venda</a><a href="/app/precos/">Preços de mercado</a><a href="/app/simulador/">Simulador de retorno</a><a href="/app/consulta/">Leis por município</a><a href="#" data-faz="ajuda">Como usar</a><a href="/app/termos/" target="_blank" rel="noopener">Aviso legal</a><a href="https://www.terraventos.com/">Site da Terra Ventos</a><button id="btSair">Sair</button>
+  </nav>
+</header>
+<main class="cx">
+  <h1>Preços de mercado</h1>
+  <p class="lead">Quanto se pede por terreno e casa em cada vila do litoral oeste do Ceará, e onde o preço que você recebeu fica frente ao mercado. <span id="pBase"></span></p>
+  <div id="pCorpo" class="pilha">
+    <fieldset class="escolha" style="max-width:420px;margin-bottom:0"><legend class="peq" style="margin-bottom:6px">O que você procura</legend>
+      <label><input type="radio" name="tipo" value="terreno" checked><span>Terrenos<small>preço por m² do lote</small></span></label>
+      <label><input type="radio" name="tipo" value="casa"><span>Casas<small>preço por m² construído</small></span></label>
+    </fieldset>
+    <div class="campos">
+      <label class="campo">Vila ou região<select id="fVila"></select></label>
+      <label class="campo">Distância do mar<select id="fFaixa"></select></label>
+      <label class="campo">Tamanho<select id="fArea"><option value="">Qualquer tamanho</option><option value="0-500">Até 500 m²</option><option value="500-1000">500 a 1.000 m²</option><option value="1000-5000">1.000 a 5.000 m²</option><option value="5000-99999999">Acima de 5.000 m²</option></select></label>
+      <button type="button" class="bt sec" id="fLimpa">Limpar filtros</button>
+    </div>
+    <div class="nums" id="nums" aria-live="polite"></div>
+    <section class="cartao" id="conferir">
+      <h2>Conferir um preço</h2>
+      <p class="peq">Recebeu uma oferta? Veja se está na faixa dos anúncios parecidos. Use os filtros acima para escolher a vila.</p>
+      <form id="cForm" class="campos" style="margin-top:12px;max-width:520px">
+        <label class="campo">Preço pedido<span class="un"><input id="cPreco" type="number" inputmode="decimal" min="0" step="1000" placeholder="900000"><i>R$</i></span></label>
+        <label class="campo"><span id="cAreaR">Área do terreno</span><span class="un"><input id="cArea" type="number" inputmode="decimal" min="0" step="1" placeholder="1000"><i>m²</i></span></label>
+      </form>
+      <div id="cRes" aria-live="polite" style="margin-top:14px"></div>
+    </section>
+    <div class="duas">
+      <section class="cartao"><h2>Por vila</h2><p class="peq">Mediana pedida por m². O traço dourado marca a metade central dos anúncios e a barra cinza, vila com menos de cinco. Toque numa vila para filtrar.</p><div class="barras" id="gVila"></div></section>
+      <section class="cartao"><h2>Pela distância do mar</h2><p class="peq">Só parte dos anúncios informa a distância; os portais dão apenas o município. Com poucos anúncios, vale como indicação. Toque para filtrar.</p><div class="barras" id="gMar"></div></section>
+    </div>
+    <section class="cartao"><h2>Tamanho e preço por m²</h2><p class="peq">Cada ponto é um anúncio. Quanto maior o imóvel, menor o preço por m². Toque num ponto para ver os números.</p><div class="graf" id="gDisp"></div><p class="leg-g"><span><i style="background:#c4803d"></i>Terra Ventos</span><span><i style="background:#15242f;opacity:.5"></i>Outros anúncios</span></p></section>
+    <section class="cartao"><h2>Nossos imóveis neste filtro</h2><p class="peq">Do mais abaixo ao mais acima da mediana da vila.</p><div id="tNossos" style="margin-top:10px"></div><div class="bts-l"><a class="bt" href="/app#top">Ver os Top picks no mapa</a></div></section>
+    <section class="cartao" id="pExtra"></section>
+    <details class="notas"><summary>Como ler estes números</summary><ul>
+      <li>É preço de anúncio, não de venda fechada. A negociação costuma fechar abaixo, e a página não mede esse desconto.</li>
+      <li>Mediana é o valor do meio: metade dos anúncios pede mais, metade pede menos.</li>
+      <li>Os anúncios vêm de portais, de sites de imobiliárias da região e do nosso site. Um imóvel repetido em mais de uma fonte conta uma vez. Só os anúncios da Terra Ventos aparecem com nome e link.</li>
+      <li>A vila vem do bairro ou do texto do anúncio. Nos portais, loteamentos em Jijoca aparecem como Vila de Jericoacoara, o que alarga a faixa de Jericoacoara.</li>
+      <li>Áreas ou preços por m² fora de qualquer faixa plausível ficam fora das medianas.</li>
+      <li>A série histórica começa nesta coleta: a variação de preços aparece a partir das próximas.</li>
+    </ul></details>
+  </div>
+</main>
+<dialog id="ajuda" aria-labelledby="ajT">
+  <form method="dialog"><button class="sel-x" aria-label="Fechar a ajuda">Fechar</button></form>
+  <h2 id="ajT">Como usar</h2>
+  <details open><summary>Ver quanto custa em cada vila</summary><ul><li>Escolha terrenos ou casas e, se quiser, a vila, a distância do mar e o tamanho. Os números e os gráficos mudam na hora.</li></ul></details>
+  <details><summary>Conferir um preço</summary><ul><li>Digite o preço e a área. A página diz quanto dá por m² e onde isso fica entre os anúncios parecidos.</li></ul></details>
+  <details><summary>Próximo passo</summary><ul><li>Use "Simular o retorno" para ver quanto o imóvel pode render e o Raio-X para conferir a documentação.</li></ul></details>
+</dialog>
+<script src="/app/i18n.js"></script>
+<script src="/app/porta.js"></script>
+<script src="/app/conta.js"></script>
+<script src="/app/mercado.js"></script>
+<script src="/app/precos/precos.js"></script>
+</body>
+</html>

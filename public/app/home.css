@@ -622,3 +622,34 @@ main{display:flex;flex-direction:column}
 #contaD form#cdInd h3{margin-top:0}
 #contaD .cd-er{color:#a3351f}
 #contaD .cd-r{margin:12px 0 0;font-size:13.5px;color:var(--mut)}
+
+/* Menu do topo: as quatro ferramentas do app (Raio-X, Preços, Simulador, Leis). No celular vira uma segunda linha do cabeçalho. */
+.abas{display:flex;gap:4px;align-items:center;margin:0 auto 0 20px;min-width:0}
+.abas a{color:#fff;text-decoration:none;font-size:14.5px;padding:9px 13px;border-radius:8px;white-space:nowrap;opacity:.85}
+.abas a b{font-weight:600}.abas a span{font-weight:400}
+.abas a:hover{background:rgba(255,255,255,.12);opacity:1}
+.abas a[aria-current=page]{background:#fff;color:var(--navy);opacity:1}
+.abas a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(max-width:1180px){.abas a span{display:none}}
+@media(max-width:959px){
+  .top{flex-wrap:wrap;height:auto;padding:7px 12px 0;row-gap:4px}
+  .abas{order:3;flex:1 0 100%;margin:0;padding:0 0 7px;justify-content:space-between;gap:2px}
+  .abas a{flex:1;text-align:center;padding:8px 4px;font-size:14px}
+}
+.cheia .abas{display:none}
+@media print{.abas{display:none!important}}
+
+/* Top picks: atalho para os anúncios mais bem colocados (ver "Top picks" no home.js) */
+.top-picks{display:block;width:100%;text-align:left;margin:14px 0 4px;border:0;border-radius:10px;background:var(--gold);color:var(--navy);padding:14px 18px;cursor:pointer}
+.top-picks b{display:block;font-family:var(--display);font-weight:500;font-size:27px;line-height:1.1}
+.top-picks span{display:block;font-size:14.5px;margin-top:2px}
+.top-picks:hover{background:#d3b98f}
+.top-picks[aria-pressed=true],.top-mapa[aria-pressed=true]{background:var(--navy);color:#fff;box-shadow:inset 0 0 0 2px var(--gold)}
+.top-picks:focus-visible,.top-mapa:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.top-nota{font-size:14px;color:var(--mut);margin:6px 0 10px;line-height:1.45}.top-nota a{color:inherit}
+.top-mapa{position:absolute;left:12px;bottom:18px;z-index:640;border:0;border-radius:999px;background:var(--gold);color:var(--navy);font:700 15px var(--body);padding:11px 18px;box-shadow:0 3px 14px rgba(0,0,0,.4);cursor:pointer}
+.top-mapa::before{content:"★ "}
+#lista .tp{display:block;grid-column:1/-1;font-size:13.5px;color:var(--ok);font-weight:600;margin-top:2px}
+@media print{.top-picks,.top-mapa,.top-nota{display:none!important}}
+/* A linha de contagem da lista tem o mesmo id do painel de entrada (#conta): aqui ela volta a ser só uma linha de texto. */
+#home p#conta{width:auto;padding:0;margin:10px 0 6px;box-sizing:border-box;font-size:14px;color:var(--mut);align-self:auto;justify-self:auto}

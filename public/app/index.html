@@ -53,12 +53,13 @@
 </div>
 <header class="top">
   <a href="/app" class="brand" aria-label="Raio-X do litoral, início"><img src="/logo.avif" alt="Terra Ventos"></a>
+  <nav class="abas" aria-label="Ferramentas"><a href="/app" aria-current="page"><b>Raio-X</b><span> do terreno</span></a><a href="/app/precos/"><b>Preços</b><span> de mercado</span></a><a href="/app/simulador/"><b>Simulador</b><span> de retorno</span></a><a href="/app/consulta/"><b>Leis</b><span> por município</span></a></nav>
   <div class="topo-acoes">
     <button class="tb red" data-faz="ajuda" aria-label="Ajuda: como usar">?</button>
     <button class="tb red" id="btMenu" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg class="ic"><use href="#i-menu"/></svg></button>
   </div>
   <nav id="menu" class="menu-cx" aria-label="Menu" hidden>
-    <a href="/app">Analisar um terreno</a><a href="#tBuscar" data-faz="terrenos">Terrenos à venda e em análise</a><a href="/app/consulta/">Leis por município</a><a href="#fontesD" data-faz="fontes">De onde vêm os dados</a><a href="#" data-faz="ajuda">Como usar</a><a href="/app/termos/" target="_blank" rel="noopener">Aviso legal</a><a href="https://www.terraventos.com/">Site da Terra Ventos</a><button id="btSair">Sair</button>
+    <a href="/app">Analisar um terreno</a><a href="#tBuscar" data-faz="terrenos">Terrenos à venda e em análise</a><a href="/app#top">Top picks: os melhores à venda</a><a href="/app/precos/">Preços de mercado</a><a href="/app/simulador/">Simulador de retorno</a><a href="/app/consulta/">Leis por município</a><a href="#fontesD" data-faz="fontes">De onde vêm os dados</a><a href="#" data-faz="ajuda">Como usar</a><a href="/app/termos/" target="_blank" rel="noopener">Aviso legal</a><a href="https://www.terraventos.com/">Site da Terra Ventos</a><button id="btSair">Sair</button>
   </nav>
 </header>
 
@@ -73,6 +74,7 @@
     </div>
     <div id="posBar" hidden><span>Arraste o ponto até o lugar do terreno</span><label>Girar <input type="range" id="giro" min="-90" max="90" value="0"></label><button id="pFim">Analisar aqui</button><button id="pX">Cancelar</button></div>
     <div id="desenhoBar" hidden><span>Toque nos cantos do terreno</span><button id="dFim">Concluir</button><button id="dUndo">Desfazer</button><button id="dX">Cancelar</button></div>
+    <button type="button" class="top-mapa" id="btTopMapa" aria-pressed="false" hidden>Top picks</button>
     <p id="aviso" role="status" hidden></p>
     <nav class="praias" id="praias" aria-label="Ir para a praia"></nav>
   </section>
@@ -94,6 +96,8 @@
       </label>
       <p class="dica">Ou toque no lugar no mapa.</p>
 
+      <button type="button" class="top-picks" id="btTop" aria-pressed="false" hidden><b>Top picks</b><span>os melhores imóveis à venda, num toque</span></button>
+      <p class="top-nota" id="topNota" hidden>Seleção automática entre os nossos anúncios: documentação, distância do mar, preço por m² frente aos anúncios da vila (terrenos) e diária de temporada frente ao preço (casas). Não é recomendação de investimento. <a href="/app/precos/">Ver preços</a> · <a href="/app/simulador/">Simular retorno</a></p>
       <details class="dobra" id="tBuscar"><summary>Terrenos à venda e em análise</summary>
         <div class="tipos" id="tipos" role="group" aria-label="O que mostrar no mapa e na lista">
           <button data-g="v" aria-pressed="true"><i class="pin pin-v"></i><b>À venda</b><span>nosso portfólio</span><em id="nV">0</em></button>

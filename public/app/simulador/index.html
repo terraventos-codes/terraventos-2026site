@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#15242f">
+<title>Simulador de retorno · Terra Ventos</title>
+<link rel="icon" href="/favicon.png">
+<script>document.documentElement.className='trancado'</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app/app.css">
+<link rel="stylesheet" href="/app/home.css">
+<link rel="stylesheet" href="/app/mercado.css">
+</head>
+<body class="merc">
+<div class="porta" id="porta">
+  <div class="porta-capa">
+    <img class="porta-arte" src="/app/img/litoral.svg" alt="">
+    <div class="porta-msg">
+      <img class="porta-logo" src="/logo.avif" alt="Terra Ventos" width="150">
+      <p class="porta-frase">Veja além da vista.</p>
+      <p class="porta-sub">O Raio-X do litoral mostra o que a paisagem não conta: zoneamento, área da União e documentação de cada terreno, de Bitupitá a Icaraizinho. Feito por quem vive disso: já reformamos e decoramos duas casas aqui.</p>
+    </div>
+  </div>
+  <form id="portaF" novalidate>
+    <h1>Raio-X do litoral</h1>
+    <p class="porta-lead">Acesso da equipe e de convidados.</p>
+    <label for="email">Seu e-mail</label>
+    <input id="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" aria-describedby="emailDica" required>
+    <p class="porta-dica" id="emailDica">Fica registrado com a data de cada visita.</p>
+    <label for="senha">Senha</label>
+    <input id="senha" type="password" autocomplete="current-password" required>
+    <button>Entrar</button>
+    <p id="portaErro" role="alert"></p>
+  </form>
+</div>
+<header class="top">
+  <a href="/app" class="brand" aria-label="Raio-X do litoral, início"><img src="/logo.avif" alt="Terra Ventos"></a>
+  <nav class="abas" aria-label="Ferramentas"><a href="/app"><b>Raio-X</b><span> do terreno</span></a><a href="/app/precos/"><b>Preços</b><span> de mercado</span></a><a href="/app/simulador/" aria-current="page"><b>Simulador</b><span> de retorno</span></a><a href="/app/consulta/"><b>Leis</b><span> por município</span></a></nav>
+  <div class="topo-acoes">
+    <button class="tb red" data-faz="ajuda" aria-label="Ajuda: como usar">?</button>
+    <button class="tb red" id="btMenu" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+  <nav id="menu" class="menu-cx" aria-label="Menu" hidden>
+    <a href="/app">Analisar um terreno</a><a href="/app#top">Top picks: os melhores à venda</a><a href="/app/precos/">Preços de mercado</a><a href="/app/simulador/">Simulador de retorno</a><a href="/app/consulta/">Leis por município</a><a href="#" data-faz="ajuda">Como usar</a><a href="/app/termos/" target="_blank" rel="noopener">Aviso legal</a><a href="https://www.terraventos.com/">Site da Terra Ventos</a><button id="btSair">Sair</button>
+  </nav>
+</header>
+<main class="cx">
+  <h1>Simulador de retorno</h1>
+  <p class="lead">Veja quanto um imóvel no litoral pode render: com aluguel por temporada, com a valorização ou com os dois. Os valores já vêm preenchidos com os preços e as diárias da região, e você pode mudar todos.</p>
+  <div id="sCorpo">
+    <div class="passo"><i>1</i><h2>O que você quer fazer?</h2></div>
+    <fieldset class="escolha" id="sCaso" aria-label="Tipo de investimento"></fieldset>
+    <div class="sim">
+      <div>
+        <div class="passo" style="margin-top:0"><i>2</i><h2>Confira os números</h2></div>
+        <form class="cartao" id="sForm" novalidate></form>
+      </div>
+      <div class="sim-res pilha" id="sRes">
+        <div class="passo" style="margin:0"><i>3</i><h2>O resultado</h2></div>
+        <div class="nums" id="sNums" aria-live="polite" style="grid-template-columns:1fr"></div>
+        <p class="veredito" id="sVer"></p>
+        <div class="cartao"><h3>Patrimônio ano a ano</h3><div class="graf" id="sGraf"></div></div>
+      </div>
+    </div>
+    <a class="sim-fixo" id="sFixo" href="#sRes" hidden></a>
+    <section class="cartao" style="margin-top:22px"><h2>E se for diferente?</h2><p class="peq">O mesmo cálculo com outra premissa, para ver o quanto o resultado depende dela.</p><div id="sCen" style="margin-top:10px"></div></section>
+    <details class="cartao notas" style="margin-top:16px"><summary>Ver ano a ano</summary><div id="sAnos" style="margin-top:12px"></div></details>
+    <details class="cartao notas" style="margin-top:16px" open><summary>De onde vêm os números</summary><div id="sFontes"></div></details>
+    <p class="peq" style="margin-top:18px;max-width:74ch">Isto é uma simulação com as premissas que estão na tela, não uma promessa de rendimento nem uma recomendação de investimento. Diária, ocupação, custos e valorização mudam de imóvel para imóvel. Antes de comprar, confira a documentação, o preço e os números com profissionais da sua confiança.</p>
+    <div class="bts-l"><a class="bt" href="/app#top">Ver os Top picks no mapa</a><a class="bt sec" href="/app/precos/">Conferir preços de mercado</a><a class="bt sec" href="/app">Conferir a documentação no Raio-X</a></div>
+  </div>
+</main>
+<dialog id="ajuda" aria-labelledby="ajT">
+  <form method="dialog"><button class="sel-x" aria-label="Fechar a ajuda">Fechar</button></form>
+  <h2 id="ajT">Como usar</h2>
+  <details open><summary>Em três passos</summary><ul><li>Escolha o que quer fazer: guardar um terreno, ter uma casa, alugar no Airbnb, construir bangalôs ou uma pousada.</li><li>Confira os números. Eles vêm dos anúncios da região e mudam quando você troca a vila.</li><li>Leia o resultado: quanto sobra por mês, o rendimento do aluguel e o retorno total com a valorização.</li></ul></details>
+  <details><summary>O que é cada número</summary><ul><li><b>Rendimento do aluguel</b>: o que sobra do aluguel num ano cheio, dividido pelo que você investe.</li><li><b>Retorno total</b>: junta o aluguel de cada ano com a venda no fim do prazo, já com corretagem e imposto.</li><li><b>Renda fixa</b>: quanto o mesmo dinheiro renderia aplicado à taxa Selic, líquido de imposto.</li></ul></details>
+</dialog>
+<script src="/app/i18n.js"></script>
+<script src="/app/porta.js"></script>
+<script src="/app/conta.js"></script>
+<script src="/app/mercado.js"></script>
+<script src="/app/simulador/simulador.js"></script>
+</body>
+</html>
