@@ -3116,6 +3116,60 @@ export const oportunidadesData: OportunidadeDetalhe[] = [
   // Oculto até chegarem medidas/fotos (Bernardo, 26/11)
   unlisted: true
 },
+  {
+    id: "terreno-frente-rio-tatajuba-1744m2",
+    slug: "terreno-frente-rio-tatajuba-1744m2",
+    title: "VENDA",
+    searchTitle: "Terreno de Frente para o Rio em Tatajuba — 1.744 m² — Licença Ambiental para 3 Bangalôs",
+    image: "/imoveis/terreno-frente-rio-tatajuba-1744m2-01-drone-rio-e-mar-localizacao.webp",
+    badge: "Frente para o Rio",
+    propertyTitle: "TERRENO DE FRENTE PARA O RIO EM TATAJUBA — 1.744 m²",
+    location: "Tatajuba, Camocim - CE",
+    rating: 5,
+    exclusiveText: "DE FRENTE PARA O RIO | 1.744 m² | Licença ambiental aprovada para 3 bangalôs",
+    summaryDescription: "À venda: terreno de 1.744 m² em Tatajuba, de frente para o rio, com licença ambiental aprovada para a construção de 3 bangalôs.",
+    about: [
+      "O terreno fica na margem do rio, em Tatajuba, no litoral de Camocim. Na frente, uma faixa de areia onde os pescadores deixam os barcos. Ao fundo, o mangue, as dunas e o encontro do rio com o mar.",
+      "São 1.744 m², em uma parte mais alta que a margem, o que deixa a vista aberta para a água. O terreno está cercado, ao lado da vila.",
+      "A licença ambiental já está aprovada para a construção de 3 bangalôs. É uma boa base para uma casa de praia com unidades de hóspedes ou para uma hospedagem pequena.",
+      "Tatajuba é conhecida pelas dunas, pela lagoa e pelo vento constante, perto de Jericoacoara e dos spots de kitesurf da região.",
+      "Fale com a Terra Ventos para receber a documentação e agendar uma visita."
+    ],
+    infra: [
+      "De frente para o rio",
+      "Área total: 1.744 m²",
+      "Licença ambiental aprovada para 3 bangalôs",
+      "Terreno cercado",
+      "Vista para o rio, o mangue e as dunas",
+      "Ao lado da vila",
+      "Tatajuba, Camocim - CE"
+    ],
+    facilities: [
+      "Frente para o Rio",
+      "1.744 m²",
+      "Licença Ambiental",
+      "3 Bangalôs",
+      "Vista para as Dunas"
+    ],
+    gallery: {
+      main: "/imoveis/terreno-frente-rio-tatajuba-1744m2-01-drone-rio-e-mar-localizacao.webp",
+      sideTop: "/imoveis/terreno-frente-rio-tatajuba-1744m2-04-terreno-e-barcos-na-margem.webp",
+      sideBottom: "/imoveis/terreno-frente-rio-tatajuba-1744m2-02-drone-terreno-barcos-e-vila.webp",
+      extra: [
+        "/imoveis/terreno-frente-rio-tatajuba-1744m2-03-drone-vista-do-terreno-para-o-rio.webp",
+        "/imoveis/terreno-frente-rio-tatajuba-1744m2-05-terreno-na-beira-do-rio-e-dunas.webp",
+        "/imoveis/terreno-frente-rio-tatajuba-1744m2-06-coqueiro-e-vista-do-rio.webp",
+        "/imoveis/terreno-frente-rio-tatajuba-1744m2-07-barcos-em-frente-ao-terreno.webp",
+        "/imoveis/terreno-frente-rio-tatajuba-1744m2-08-vista-do-rio-e-mar.webp"
+      ]
+    },
+    mapImage: "/mapa.avif",
+    mapUrl: "https://maps.google.com/maps?q=-2.8580635,-40.6923730&hl=pt-BR&z=18&output=embed",
+    priceTag: "Valor",
+    price: "R$ 1.200.000,00",
+    installments: "Consulte condições",
+    category: "venda"
+  },
 {
   id: "terreno-frente-mar-velha-tatajuba-1158m",
   slug: "terreno-frente-mar-velha-tatajuba-1158m",

@@ -51,6 +51,7 @@ export const destaquesImovel: Record<string, DestaquesImovel> = {
   'lotes-prea-rua-das-dunas': { areaTerreno: '391–550 m²' },
   'lote-143-vila-carnauba-frente-lagoa-prea': { areaTerreno: '592,81 m²' },
   'terreno-frente-mar-barrinha-5684m': { areaTerreno: '5.684 m²' },
+  'terreno-frente-rio-tatajuba-1744m2': { areaTerreno: '1.744 m²' },
   'terreno-frente-mar-velha-tatajuba-1158m': { areaTerreno: '1.158 m²' },
   'terreno-frente-mar-barrinha-415m-ckc': { areaTerreno: '415 m²' },
   'terreno-barrinha-1278m-300m-praia': { areaTerreno: '1.278 m²' },
