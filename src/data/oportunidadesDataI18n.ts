@@ -3753,6 +3753,46 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
     unlisted: true
   },
   {
+    id: "terreno-frente-rio-tatajuba-1744m2",
+    slug: "terreno-frente-rio-tatajuba-1744m2",
+    title: "FOR SALE",
+    searchTitle: "Riverfront Plot in Tatajuba — 1,744 sqm — Environmental License for 3 Bungalows",
+    image: "/imoveis/terreno-frente-rio-tatajuba-1744m2-01-drone-rio-e-mar-localizacao.webp",
+    badge: "Riverfront",
+    propertyTitle: "RIVERFRONT PLOT IN TATAJUBA — 1,744 SQM",
+    location: "Tatajuba, Camocim - CE",
+    rating: 5,
+    exclusiveText: "RIVERFRONT | 1,744 sqm | Environmental license approved for 3 bungalows",
+    summaryDescription: "For sale: a 1,744 sqm riverfront plot in Tatajuba, with an approved environmental license to build 3 bungalows.",
+    about: [
+      "The plot sits on the riverbank in Tatajuba, on the coast of Camocim. In front is a strip of sand where local fishermen keep their boats. Beyond it are the mangroves, the dunes and the point where the river meets the sea.",
+      "It covers 1,744 sqm on ground higher than the bank, which keeps the view open to the water. The plot is fenced and next to the village.",
+      "The environmental license is already approved for the construction of 3 bungalows. It is a good base for a beach house with guest units or a small hospitality project.",
+      "Tatajuba is known for its dunes, lagoon and steady wind, close to Jericoacoara and the kitesurfing spots of the region.",
+      "Contact Terra Ventos for the documentation and to schedule a visit."
+    ],
+    infra: [
+      "Riverfront",
+      "Total area: 1,744 sqm",
+      "Environmental license approved for 3 bungalows",
+      "Fenced plot",
+      "Views of the river, mangroves and dunes",
+      "Next to the village",
+      "Tatajuba, Camocim - CE"
+    ],
+    facilities: [
+      "Riverfront",
+      "1,744 sqm",
+      "Environmental License",
+      "3 Bungalows",
+      "Dune Views"
+    ],
+    priceTag: "Price",
+    price: "R$ 1,200,000.00",
+    installments: "Contact us for terms",
+    category: "venda"
+  },
+  {
     id: "terreno-frente-mar-velha-tatajuba-1158m",
     slug: "terreno-frente-mar-velha-tatajuba-1158m",
     title: "FOR SALE",
@@ -6349,6 +6389,46 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
     category: "venda",
     // Oculto até chegarem medidas/fotos (Bernardo, 26/11)
     unlisted: true
+  },
+  {
+    id: "terreno-frente-rio-tatajuba-1744m2",
+    slug: "terreno-frente-rio-tatajuba-1744m2",
+    title: "VENTA",
+    searchTitle: "Terreno Frente al Río en Tatajuba — 1.744 m² — Licencia Ambiental para 3 Bungalows",
+    image: "/imoveis/terreno-frente-rio-tatajuba-1744m2-01-drone-rio-e-mar-localizacao.webp",
+    badge: "Frente al Río",
+    propertyTitle: "TERRENO FRENTE AL RÍO EN TATAJUBA — 1.744 m²",
+    location: "Tatajuba, Camocim - CE",
+    rating: 5,
+    exclusiveText: "FRENTE AL RÍO | 1.744 m² | Licencia ambiental aprobada para 3 bungalows",
+    summaryDescription: "En venta: terreno de 1.744 m² en Tatajuba, frente al río, con licencia ambiental aprobada para la construcción de 3 bungalows.",
+    about: [
+      "El terreno está a la orilla del río, en Tatajuba, en la costa de Camocim. Al frente, una franja de arena donde los pescadores dejan sus barcos. Al fondo, el manglar, las dunas y el encuentro del río con el mar.",
+      "Son 1.744 m², en una parte más alta que la orilla, lo que deja la vista abierta hacia el agua. El terreno está cercado, al lado del pueblo.",
+      "La licencia ambiental ya está aprobada para la construcción de 3 bungalows. Es una buena base para una casa de playa con unidades para huéspedes o para un hospedaje pequeño.",
+      "Tatajuba es conocida por sus dunas, su laguna y su viento constante, cerca de Jericoacoara y de los spots de kitesurf de la región.",
+      "Contacte a Terra Ventos para recibir la documentación y agendar una visita."
+    ],
+    infra: [
+      "Frente al río",
+      "Área total: 1.744 m²",
+      "Licencia ambiental aprobada para 3 bungalows",
+      "Terreno cercado",
+      "Vista al río, al manglar y a las dunas",
+      "Al lado del pueblo",
+      "Tatajuba, Camocim - CE"
+    ],
+    facilities: [
+      "Frente al Río",
+      "1.744 m²",
+      "Licencia Ambiental",
+      "3 Bungalows",
+      "Vista a las Dunas"
+    ],
+    priceTag: "Precio",
+    price: "R$ 1.200.000,00",
+    installments: "Consulte las condiciones",
+    category: "venda"
   },
   {
     id: "terreno-frente-mar-velha-tatajuba-1158m",
