@@ -2392,7 +2392,8 @@ export const oportunidadesData: OportunidadeDetalhe[] = [
   priceTag: "Valor",
   price: "R$ 2.000.000,00",
   installments: "Consulte condições",
-  category: "venda"
+  category: "venda",
+  unlisted: true // vendido (informado pelo corretor em 26/12/2026) — não excluir
 },
 {
   id: "parque-nacional-2-carlos",
@@ -2556,7 +2557,8 @@ export const oportunidadesData: OportunidadeDetalhe[] = [
   priceTag: "Valor",
   price: "R$ 550.000,00",
   installments: "Consulte condições",
-  category: "venda"
+  category: "venda",
+  unlisted: true // vendido (informado pelo corretor em 26/12/2026) — não excluir
 },
 {
   id: "terreno-4-carlos",
@@ -2732,7 +2734,7 @@ export const oportunidadesData: OportunidadeDetalhe[] = [
   propertyTitle: "TERRENO PREÁ DE ESQUINA MURADO - 1.500M²",
   location: "Preá, Ceará, Brasil",
   rating: 5,
-  exclusiveText: "1.500m² | Esquina | Todo Murado",
+  exclusiveText: "1.500m² | Esquina | Todo Murado | Com Matrícula",
   summaryDescription: "Terreno magnífico de esquina com 1.500m², totalmente murado e incrivelmente bem localizado no Preá. O cenário pronto para o seu próximo grande empreendimento.",
   about: [
     "Apresentamos um ativo raro e poderoso no Preá: um terreno de esquina com 1.500m², que já se encontra integralmente murado.",
@@ -2760,7 +2762,7 @@ export const oportunidadesData: OportunidadeDetalhe[] = [
   mapUrl: "https://maps.google.com/maps?q=Preá,+CE&z=15&output=embed",
   videoSources: [],
   priceTag: "Valor",
-  price: "R$ 1.900.000,00",
+  price: "R$ 3.000.000,00",
   installments: "Consulte condições",
   category: "venda"
 },
@@ -5104,7 +5106,6 @@ export const oportunidadesData: OportunidadeDetalhe[] = [
   priceTag: "Valor",
   price: "Consulte condições",
   installments: "Consulte condições",
-  category: "venda",
-  unlisted: true
+  category: "venda"
 }
 ];
