@@ -10,7 +10,15 @@ const EXEMPLO={nome:'Exemplo: terreno no Preá',anel:[[-40.4062837,-2.8193302],[
 const map=L.map('map',{zoomControl:false,maxZoom:20,attributionControl:true}).setView([-2.85,-40.42],10);
 L.control.zoom({position:'topleft'}).addTo(map);
 map.attributionControl.setPrefix(false);
-L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:17,maxZoom:20,attribution:'Imagem: Esri, Maxar, Earthstar Geographics'}).addTo(map);
+/* Fundo do mapa: satélite com os nomes dos lugares por cima (padrão) ou mapa claro. A escolha fica guardada no aparelho. */
+const ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/',FUNDO={
+  sat:[L.tileLayer(ESRI+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:17,maxZoom:20,attribution:'Imagem: Esri, Maxar, Earthstar Geographics'}),L.tileLayer(ESRI+'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:17,maxZoom:20,opacity:.9})],
+  claro:[L.tileLayer(ESRI+'World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:17,maxZoom:20,attribution:'Mapa: Esri, HERE, Garmin, OpenStreetMap'})]};
+let fundo='sat';try{if(localStorage.getItem('tv-raiox-fundo')==='claro')fundo='claro'}catch(e){}
+function poeFundo(f){for(const l of FUNDO[fundo])map.removeLayer(l);fundo=f;FUNDO[f].forEach(l=>{l.addTo(map);l.bringToBack()});FUNDO[f][0].bringToBack();
+  try{localStorage.setItem('tv-raiox-fundo',f)}catch(e){}const b=$('#btBase');if(b){b.setAttribute('aria-pressed',f==='claro');b.querySelector('span').textContent=f==='claro'?'Satélite':'Mapa';b.title=f==='claro'?'Ver a imagem de satélite':'Ver o mapa claro, com ruas e nomes'}
+  document.body.classList.toggle('fundo-claro',f==='claro')}
+poeFundo(fundo);if($('#btBase'))$('#btBase').onclick=()=>poeFundo(fundo==='sat'?'claro':'sat');
 $('#praias').innerHTML=PRAIAS.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
 $('#praias').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=PRAIAS[b.dataset.i];map.setView([p[1],p[2]],p[3])};
 
@@ -318,14 +326,18 @@ function checklist(R){const m=marcados(R);return `<ul class="chk">${docs(tipo,R)
 /* Balanço: cada linha abre um resumo do ponto. Com mouse, o resumo aparece ao passar por cima e o clique leva ao item completo;
    no toque, o resumo abre embaixo da linha, com o botão "Ver tudo e a fonte". O item completo é o <details id="itN"> mais abaixo. */
 const curto=(h,n=230)=>{const x=String(h||'').replace(/<a\b[^>]*>[\s\S]*?<\/a>/g,' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();return x.length>n?x.slice(0,x.lastIndexOf(' ',n))+'…':x};
+/* "O que dá para construir": o resumo da regra do município (o item informativo "O que X permite"), em destaque logo abaixo do veredito.
+   Não inventa número: repete o que o item já diz e leva até a tabela e a lei. */
+function constroi(I){const x=I.find(i=>i.g==='mun'&&i.s==='inf'&&/^O que .+ permite/.test(i.t));if(!x)return '';
+  return `<section class="cons" aria-labelledby="consT"><h3 id="consT">O que dá para construir</h3><p class="cons-r">${cap(x.r)}</p><p class="sub">${x.t}. Recuos e outras regras mudam conforme a zona: confirme com a prefeitura.</p><button type="button" class="lig" id="consV" data-k="${x.k}">Ver a tabela por zona e a lei</button></section>`}
 function balanco(I){const ok=I.filter(i=>i.s==='ok'),at=I.filter(i=>i.s==='amb'),cr=I.filter(i=>i.s==='red'),
   li=a=>a.length?a.map(i=>`<li class="s-${i.s}"><button type="button" class="bal-b" data-k="${i.k}" aria-expanded="false" aria-controls="bd${i.k}">${i.t}</button><div class="bal-d" id="bd${i.k}"><button type="button" class="bal-x" aria-label="Fechar o resumo">×</button><b>${cap(i.r)}</b>${curto(i.d)?`<p>${curto(i.d)}</p>`:''}<button type="button" class="bal-v" data-k="${i.k}">Ver tudo e a fonte</button></div></li>`).join(''):'';
   /* três listas. Em cima, lado a lado: pontos positivos (verde) e crítico (vermelho só quando há algo crítico: o terreno dentro de área embargada,
      de praia, de proteção integral, de território tradicional ou de assentamento). Embaixo, com menos destaque: pontos de atenção (amarelo),
      que incluem o que fica "por perto" e o que vale para a região toda. */
-  return `<div class="bal"><div class="b-ok"><h3>Pontos positivos <span>${ok.length}</span></h3><ul>${li(ok)||'<li class="s-na">Nada nesta lista.</li>'}</ul></div>
-    <div class="b-red${cr.length?'':' vz'}"><h3>Crítico <span>${cr.length}</span></h3><ul>${li(cr)||'<li class="s-na">Nenhum ponto crítico nas bases consultadas.</li>'}</ul></div>
-    <div class="b-amb"><h3>Pontos de atenção <span>${at.length}</span></h3><ul>${li(at)||'<li class="s-na">Nada nesta lista.</li>'}</ul></div></div>`}
+  return `<div class="bal"><div class="b-ok" id="balOk"><h3>Pontos positivos <span>${ok.length}</span></h3><ul>${li(ok)||'<li class="s-na">Nada nesta lista.</li>'}</ul></div>
+    <div class="b-red${cr.length?'':' vz'}" id="balCr"><h3>Crítico <span>${cr.length}</span></h3><ul>${li(cr)||'<li class="s-na">Nenhum ponto crítico nas bases consultadas.</li>'}</ul></div>
+    <div class="b-amb" id="balAt"><h3>Para conferir <span>${at.length}</span></h3><ul>${li(at)||'<li class="s-na">Nada nesta lista.</li>'}</ul></div></div>`}
 /* "Por onde começar": passos de conferência tirados do resultado. São sugestões práticas (o que pedir e a quem), nunca conclusão sobre a compra:
    dizer se o negócio pode ou não ser feito é parecer jurídico, e parecer é do advogado. */
 /* próximo passo: o convidado diz se quer comprar, vender ou só pesquisar este terreno. O pedido chega à equipe com o terreno junto (conta.js: ContaSinal). A equipe não vê este cartão */
@@ -368,14 +380,19 @@ function mostra(R){
   atual=R;const {T,I}=R;
   if(R.fora){$('#res').innerHTML=`<div class="verd"><p class="nome">${esc(T.nome)}</p><h2>Fora da área coberta</h2><p>Por enquanto o Raio-X cobre a faixa de até 9 km da costa, de Bitupitá a Icaraizinho. Este terreno está fora dela, ou só em parte dentro, então não há resultado confiável.</p></div>`;return}
   const n=k=>I.filter(i=>i.s===k).length,r=n('red'),a=n('amb'),o={red:0,amb:1,ok:2,inf:3,na:4};
-  const tit=r?(r===1?'Um alerta grave para resolver antes':`${r} alertas graves para resolver antes`):a?(a===1?'Um ponto pede atenção':`${a} pontos pedem atenção`):'Nenhum alerta nas bases consultadas';
+  const tit=r?(r===1?'Um alerta grave para resolver antes':`${r} alertas graves para resolver antes`):a?`Nada crítico. ${a===1?'Um ponto':a+' pontos'} para conferir antes de fechar.`:'Nenhum alerta nas bases consultadas';
   const txt=T.doc?.cruzado?'Primeiro corrija as coordenadas lidas do documento.':r?'Não pague sinal antes de esclarecer os itens em vermelho com um advogado.':a?'Cada item em amarelo precisa de resposta antes de fechar negócio.':'É um bom começo, mas ainda faltam as verificações que nenhum mapa público responde.';
   I.forEach((x,k)=>x.k=k);   // número de cada ponto: liga a linha do balanço ao item completo
   const md=medidas(T),vl=vila(T),r5=v=>v<100?Math.round(v):Math.round(v/5)*5;
   const bl=g=>I.filter(i=>i.g===g).sort((x,y)=>o[x.s]-o[y.s]).map(item).join('');
-  $('#res').innerHTML=`<div class="verd"><p class="imp">Raio-X do litoral${R.mun?' · '+esc(R.mun):''} · centro ${T.c[1].toFixed(5)}, ${T.c[0].toFixed(5)} · gerado em ${new Date().toLocaleDateString('pt-BR')}</p><p class="nome">${esc(T.nome)}</p><h2 tabindex="-1">${tit}</h2><p>${txt}${T.aprox?' <strong>A posição foi marcada à mão, então tudo aqui é aproximado.</strong>':''}</p></div>
-  <dl class="fatos"><div><dt>Área</dt><dd>${T.area>=1e5?nf(T.area/1e4,2)+' ha':nf(T.area)+' m²'}${md?`<small>${md.cheio>=.85?'cerca de':'irregular, cabe em'} ${nf(r5(md.a))} × ${nf(r5(md.b))} m</small>`:''}</dd></div><div><dt>Perímetro</dt><dd>${nf(T.per)} m</dd></div><div><dt>Município</dt><dd>${esc(R.mun)||'Na divisa'}${vl?`<small>${esc(vl)}</small>`:''}</dd></div><div><dt>Até o mar</dt><dd>cerca de ${nf(R.mar<1000?Math.round(R.mar/10)*10:Math.round(R.mar/100)*100)} m</dd></div>${T.anun?`<div class="fat-v"><dt>Valor anunciado</dt><dd>${esc(T.anun.v)}${T.anun.u?` <a target="_blank" rel="noopener" href="${esc(T.anun.u)}">Ver o anúncio</a>`:''}</dd></div>`:''}</dl>
+  $('#res').innerHTML=`<div class="verd"><p class="imp">Raio-X do litoral${R.mun?' · '+esc(R.mun):''} · centro ${T.c[1].toFixed(5)}, ${T.c[0].toFixed(5)} · gerado em ${new Date().toLocaleDateString('pt-BR')}</p><p class="nome">${esc(T.nome)}</p><h2 tabindex="-1">${tit}</h2>
+    <div class="verd-bar" aria-hidden="true">${r?`<i class="vb-red" style="flex:${r}"></i>`:''}${a?`<i class="vb-amb" style="flex:${a}"></i>`:''}${n('ok')?`<i class="vb-ok" style="flex:${n('ok')}"></i>`:''}</div>
+    <p class="verd-n"><a href="#balCr" class="${r?'vn-red':'vn-na'}">${r} ${r===1?'crítico':'críticos'}</a><a href="#balAt" class="${a?'vn-amb':'vn-na'}">${a} para conferir</a><a href="#balOk" class="vn-ok">${n('ok')} ${n('ok')===1?'positivo':'positivos'}</a></p>
+    <p>${txt}${T.aprox?' <strong>A posição foi marcada à mão, então tudo aqui é aproximado.</strong>':''}</p>
+    <div class="verd-a"><button type="button" class="pri" id="envia">Enviar no WhatsApp</button><button type="button" id="pdfTopo">Salvar em PDF</button></div></div>
+  <dl class="fatos">${T.ponto?`<div class="fat-p"><dt>Área</dt><dd>Só um ponto marcado<small>A consulta usou um quadrado de 30 m em volta dele. Para medir a área e conferir os limites, <button type="button" class="lig" id="fazContorno">desenhe o contorno</button> ou envie o KMZ.</small></dd></div>`:`<div><dt>Área</dt><dd>${T.area>=1e5?nf(T.area/1e4,2)+' ha':nf(T.area)+' m²'}${md?`<small>${md.cheio>=.85?'cerca de':'irregular, cabe em'} ${nf(r5(md.a))} × ${nf(r5(md.b))} m</small>`:''}</dd></div><div><dt>Perímetro</dt><dd>${nf(T.per)} m</dd></div>`}<div><dt>Município</dt><dd>${esc(R.mun)||'Na divisa'}${vl?`<small>${esc(vl)}</small>`:''}</dd></div><div><dt>Até o mar</dt><dd>cerca de ${nf(R.mar<=300?Math.round(R.mar/5)*5:R.mar<1000?Math.round(R.mar/10)*10:Math.round(R.mar/100)*100)} m</dd></div>${T.anun?`<div class="fat-v"><dt>Valor anunciado</dt><dd>${esc(T.anun.v)}${T.anun.u?` <a target="_blank" rel="noopener" href="${esc(T.anun.u)}">Ver o anúncio</a>`:''}</dd></div>`:''}</dl>
   ${T.doc?leitura(T.doc):''}
+  ${constroi(I)}
   ${balanco(I)}
   ${prox()}
   ${quadro(R)}
@@ -407,6 +424,12 @@ function mostra(R){
   <div class="acoes"><a class="pri" id="wa" target="_blank" rel="noopener">Falar com a Terra Ventos</a><button id="pdf">Salvar em PDF</button><button id="kml">Baixar KML</button><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${T.c[1].toFixed(6)},${T.c[0].toFixed(6)}">Abrir no Google Maps</a></div>`;
   if($('#corrir'))$('#corrir').onclick=()=>{const R2=Leitor.le($('#corr').value);if(!R2.anel){$('#corrmsg').textContent='Preciso de pelo menos 3 linhas com E e N.';return}usaDoc({...T.doc,...R2,areaDoc:T.doc.areaDoc,areas:T.doc.areas,tipo:T.doc.tipo,matricula:T.doc.matricula,ladosErr:null,lados:null,avisos:T.doc.avisos,confere:T.doc.areaDoc?Math.abs(T.doc.areaDoc-R2.areaCalc)/T.doc.areaDoc<.02:undefined},T.nome)};
   $('#kml').onclick=()=>baixaKML(T);
+  $('#pdfTopo').onclick=()=>$('#pdf').click();
+  /* enviar o resumo: a folha de compartilhar do aparelho quando existe; senão, o WhatsApp para a pessoa escolher o contato */
+  $('#envia').onclick=()=>{const tx=`Raio-X do litoral${vl||R.mun?': '+[vl,R.mun].filter(Boolean).join(', '):''}. ${tit}${/\.$/.test(tit)?'':'.'} Local: https://www.google.com/maps/search/?api=1&query=${T.c[1].toFixed(6)},${T.c[0].toFixed(6)} . Triagem com dados públicos, não substitui advogado. Feito em https://www.terraventos.com/app`;
+    if(navigator.share&&matchMedia('(hover:none)').matches)navigator.share({text:tx}).catch(()=>{});else open('https://wa.me/?text='+encodeURIComponent(tx),'_blank','noopener')};
+  if($('#fazContorno'))$('#fazContorno').onclick=()=>{$('#btVolta')&&$('#btVolta').click();const d=document.querySelector('#btDesenhar');if(d){const o=d.closest('details');if(o)o.open=true;d.click()}};
+  if($('#consV'))$('#consV').onclick=e=>{const d=document.getElementById('it'+e.currentTarget.dataset.k);if(d){d.open=true;d.scrollIntoView({block:'start',behavior:'smooth'})}};
   if(window.Advogados)Advogados.liga({mun:R.mun,area:T.area,lat:T.c[1],lon:T.c[0]});   // lista neutra de advogados da região, com contato direto (advogados.js)
   $('#wa').href=`https://wa.me/${WA}?text=${encodeURIComponent(`Olá! Fiz o Raio-X de um terreno${R.mun?' em '+R.mun:''} (${nf(T.area)} m²). Resultado: ${tit.toLowerCase()}. Localização: https://www.google.com/maps/search/?api=1&query=${T.c[1].toFixed(6)},${T.c[0].toFixed(6)}. Quero ajuda para verificar a documentação.`)}`;
   ligaPago(R);

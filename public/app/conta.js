@@ -37,7 +37,7 @@ C.innerHTML=`${window.Idi?window.Idi.seletor():''}<form id="ctAbre" novalidate><
 <form id="ctEntrar" novalidate hidden><h1>Raio-X do litoral</h1><p class="porta-lead">${t('ent.lead')}</p>
   <label for="ctE">${t('ent.email')}</label><input id="ctE" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false">
   <button>${t('ent.bt')}</button><p class="ct-erro" role="alert"></p>
-  <p class="ct-links"><button type="button" class="ct-lk" data-vai="ctPedir">${t('ent.pedir')}</button><button type="button" class="ct-lk" data-vai="portaF" id="ctEquipe">${t('ent.equipe')}</button></p></form>
+  <p class="ct-links"><button type="button" class="ct-lk" data-vai="ctPedir">${t('ent.pedir')}</button><a class="ct-lk" id="ctVender" target="_blank" rel="noopener" href="https://wa.me/5585985572807?text=${encodeURIComponent('Olá! Quero vender um imóvel no litoral. Vim pelo Raio-X.')}">${t('ent.vender')}</a><button type="button" class="ct-lk" data-vai="portaF" id="ctEquipe">${t('ent.equipe')}</button></p></form>
 <form id="ctCod" novalidate hidden><h1>${t('cod.h')}</h1><p class="porta-lead">${t('cod.a')}<b id="ctPara"></b>${t('cod.b')}</p>
   <label for="ctC">${t('cod.label')}</label><input id="ctC" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" class="ct-cod">
   <button>${t('cod.bt')}</button><p class="ct-erro" role="alert"></p>
@@ -107,7 +107,13 @@ window.ContaEu=()=>EU;   // quem está logado, para outras partes do app
 window.ContaSinal=(tipo,d={})=>EU&&!EU.admin?api('sinal',{t:le(GS),tipo,...d}).then(r=>{if(r.ok&&d.fone)EU.fone=d.fone;return r}):Promise.resolve({erro:'sem_conta'});
 function noApp(eu){EU=eu;document.documentElement.classList.add('convidado');   // esconde o que é só da equipe (ver home.css)
   const s=$('#btSair');if(!s||$('#ctMenu'))return;
-  s.insertAdjacentHTML('beforebegin','<a href="#" id="ctMenu" data-faz="conta">'+t('mc.menu')+'</a>'+(eu.admin?'<a href="/app/admin/">Painel de acessos</a>':''))}
+  /* caminhos de quem vende e de quem é corretor: sempre no menu, com o WhatsApp da Terra Ventos e a regra da parceria */
+  s.insertAdjacentHTML('beforebegin',(eu.admin?'':`<a id="mnVender" target="_blank" rel="noopener" href="https://wa.me/5585985572807?text=${encodeURIComponent('Olá! Quero vender ou anunciar um imóvel no litoral. Vim pelo Raio-X.')}">Vender ou anunciar um imóvel</a><a href="#" id="mnParceria">Parceria para corretores</a>`)+'<a href="#" id="ctMenu" data-faz="conta">'+t('mc.menu')+'</a>'+(eu.admin?'<a href="/app/admin/">Painel de acessos</a>':''));
+  const pc=$('#mnParceria');if(pc)pc.onclick=e=>{e.preventDefault();let d=$('#parceria');
+    if(!d){d=document.createElement('dialog');d.id='parceria';d.className='parc';d.setAttribute('aria-labelledby','parcT');
+      d.innerHTML=`<h2 id="parcT">Parceria para corretores</h2><p>${t('q.corretor')}</p><p>Para registrar um cliente ou um imóvel, use “Minha conta e convites” no menu ou fale direto com a gente.</p><div class="parc-a"><a class="pri" target="_blank" rel="noopener" href="https://wa.me/5585985572807?text=${encodeURIComponent('Olá! Sou corretor e quero falar sobre a parceria do Raio-X.')}">Falar no WhatsApp</a><button type="button" data-x>Fechar</button></div>`;
+      document.body.appendChild(d);d.querySelector('[data-x]').onclick=()=>d.close()}
+    const m=$('#menu'),b=$('#btMenu');if(m&&!m.hidden&&b)b.click();d.showModal()}}
 const convite=()=>location.origin+'/app/?ref='+EU.cod;
 function pinta(){const d=$('#contaD'),n=EU.ind||{cad:0,apr:0};
   d.querySelector('.cd-c').innerHTML=`<p class="cd-q"><b>${esc(EU.nome)}</b><br>${esc(EU.email)}</p>

@@ -122,7 +122,7 @@ $('#sForm').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k||e.tar
   if(k==='areaT'||k==='areaP'){ajusta();const o=$(`[data-k="${k==='areaT'?'precoT':'precoP'}"]`);if(o&&!tocado.has(o.dataset.k))o.value=S[o.dataset.k]}
   resultado()});
 $('#sForm').addEventListener('change',e=>{const k=e.target.dataset.k;if(e.target.tagName!=='SELECT')return;
-  if(k==='vila'){S.vila=e.target.value;for(const x of ['precoT','precoP','diaria'])tocado.delete(x)}else if(k==='quartos'){S.quartos=e.target.value;tocado.add('quartos');for(const x of ['diaria','areaP','areaO','precoP'])tocado.delete(x)}else S[k]=+e.target.value;
+  if(k==='vila')S.vila=e.target.value;else if(k==='quartos'){S.quartos=e.target.value;tocado.add('quartos')}else S[k]=+e.target.value;   // trocar a vila ou os quartos só atualiza o que a pessoa não digitou: preço, área e diária digitados ficam
   ajusta();formulario();resultado()});
 $('#sForm').addEventListener('click',e=>{const m=e.target.closest('[data-modo]'),ch=e.target.closest('[data-chips] button');
   if(m){S.modo=m.dataset.modo;ajusta();formulario();resultado()}

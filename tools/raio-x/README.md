@@ -209,3 +209,12 @@ O cabeçalho de todas as páginas do app tem o menu `.abas` (Raio-X, Preços, Si
 A coleta bruta (portais, sites de imobiliárias, Airbnb) **não entra no repositório**. Os índices são atualizados à mão no `12_mercado.py` a cada coleta. No site, a área de uma casa ora é do lote, ora construída: por isso as casas e os lançamentos da Terra Ventos não têm R$/m².
 
 Teste: `RAIOX_PORTA=<senha> python3 tools/raio-x/teste_mercado.py` (a última linha precisa ser `[]`).
+
+## Visual "Água clara" (dez/2026)
+
+Tudo o que é aparência nova está em `public/app/tema.css`, que entra por último em todas as páginas do app. Os CSS antigos continuam valendo: o tema só redefine as variáveis (`--navy`, `--sand`, `--gold`...) e acrescenta `--agua` (azul-lagoa, a cor de agir), `--agua2` e `--borda`. Para mexer em cor, fonte, cabeçalho ou barra de ferramentas, mexa ali.
+
+- Fontes: Hanken Grotesk para ler e para números; a fonte da marca (Alta) só no título da página e no veredito. Enquanto o arquivo da Alta não estiver no site, entra a Poiret One no lugar.
+- Barra de ferramentas: é o mesmo `<nav class="abas">` do cabeçalho. Até 959 px vira barra fixa embaixo, com ícones postos por CSS.
+- Celular: o mapa abre em cima (`--mapa-h`), a busca flutua sobre ele e o painel sobe como folha.
+- Teste: `python3 tools/raio-x/teste_redesign.py` (sem senha). Os outros testes também rodam sem `RAIOX_PORTA`, como convidado de teste; com a senha conferem ainda a entrada da equipe.

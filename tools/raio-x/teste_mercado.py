@@ -15,7 +15,10 @@ def entra(pg):
     pg.wait_for_function("document.querySelector('#ctEquipe')&&!document.querySelector('#ctEntrar').hidden||!document.querySelector('#portaF').hidden||!document.documentElement.classList.contains('trancado')",timeout=20000)
     if pg.locator('#ctEquipe').is_visible():pg.click('#ctEquipe')
     if pg.evaluate("document.documentElement.classList.contains('trancado')"):
-        s=os.environ.get('RAIOX_PORTA') or sys.exit('Defina RAIOX_PORTA com a senha da equipe para rodar o teste.')
+        s=os.environ.get('RAIOX_PORTA')
+        if not s:   # sem a senha da equipe o teste entra como convidado: a conta é respondida aqui mesmo, nada sai para a internet (a lista interna fica de fora)
+            pg.route('**/api/conta',lambda r:r.fulfill(json={'ok':True,'eu':{'id':'teste','nome':'Convidado de Teste','email':'teste@exemplo.com','status':'aprovado','admin':True,'cod':'TESTE1','ind':{'cad':0,'apr':0}}}))
+            pg.evaluate("localStorage.setItem('tv-raiox-sessao','teste')");pg.reload();pg.click('#termo .te-ok');pg.wait_for_function("!document.documentElement.classList.contains('trancado')",timeout=30000);return
         pg.fill('#email','teste@terraventos.com');pg.fill('#senha',s);pg.press('#senha','Enter');pg.click('#termo .te-ok');pg.wait_for_function("!document.documentElement.classList.contains('trancado')",timeout=30000)
 def foto(pg,nome):
     if FOTOS:pg.screenshot(path=os.path.join(FOTOS,nome+'.jpg'),full_page=True,type='jpeg',quality=78)
@@ -59,7 +62,7 @@ with sync_playwright() as p:
         confere(pg.locator('#sFontes li a').count()>=6,f'{larg}: fontes com link')
         # ---- Top picks na página inicial
         pg.goto(B+'/app/index.html');pg.wait_for_selector('#btTopMapa:not([hidden])',timeout=20000)
-        confere(pg.locator('.abas a[aria-current=page]').inner_text().startswith('Raio-X'),f'{larg}: menu na página inicial');foto(pg,f'home_{larg}')
+        confere(pg.locator('.abas a[aria-current=page]').inner_text().startswith('Mapa'),f'{larg}: menu na página inicial');foto(pg,f'home_{larg}')
         pg.click('#btTopMapa');pg.wait_for_selector('#lista .tp');n=pg.locator('#lista li button').count();confere(1<=n<=8,f'{larg}: Top picks lista {n}')
         confere('Top picks' in pg.inner_text('#conta') and not pg.locator('#topNota').is_hidden(),f'{larg}: aviso dos Top picks')
         print(larg,'top picks:',[x.inner_text().replace('\n',' | ')[:110] for x in pg.locator('#lista li button').all()][:8]);foto(pg,f'top_{larg}')

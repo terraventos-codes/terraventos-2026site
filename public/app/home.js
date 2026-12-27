@@ -111,7 +111,7 @@ function topPicks(on){F.top=on;F.g.v=true;F.g.a=F.g.i=!on;
     if(!matchMedia('(min-width:960px)').matches)$('#btTop').scrollIntoView({block:'start',behavior:'smooth'})}}
 /* Vitrine do início: os Top picks em cartões com foto, para a pessoa ir direto ao imóvel */
 function vitrine(){const c=$('#topCar'),bons=IT.filter(x=>x.top).sort((a,b)=>b.pts-a.pts);if(!c||!bons.length)return;
-  c.innerHTML=bons.map(x=>`<button type="button" data-id="${esc(x.id)}">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:'<i class="sem-foto"></i>'}<em class="s-${DOC[x.doc][1]}">${DOC[x.doc][0]}</em><b>${esc(x.nome)}</b><span>${esc([x.praia,valor(x)].filter(Boolean).join(', '))}</span>${x.mot&&x.mot.length?`<span>${esc(x.mot[0])}</span>`:''}</button>`).join('');
+  c.innerHTML=bons.map((x,i)=>`<button type="button" data-id="${esc(x.id)}">${x.img?`<img src="${esc(x.img)}" alt=""${i>1?' loading="lazy"':''}>`:'<i class="sem-foto"></i>'}<em class="s-${DOC[x.doc][1]}">${DOC[x.doc][0]}</em><b>${esc(x.nome)}</b><span>${esc([x.praia,valor(x)].filter(Boolean).join(', '))}</span>${x.mot&&x.mot.length?`<span>${esc(x.mot[0])}</span>`:''}</button>`).join('');
   c.hidden=false;c.onclick=e=>{const b=e.target.closest('button');if(b)escolhe(IT.find(x=>x.id===b.dataset.id),true)};
   const n=$('#btTop span');if(n)n.textContent=`ver os ${bons.length} no mapa e na lista`}
 pontua().then(n=>{if(!n)return;for(const b of document.querySelectorAll('#btTop,#btTopMapa')){b.hidden=false;b.onclick=()=>topPicks(!F.top)}

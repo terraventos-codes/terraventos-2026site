@@ -7,7 +7,7 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../public')
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a):pass
 sv=http.server.ThreadingHTTPServer(('127.0.0.1',8124),H);threading.Thread(target=sv.serve_forever,daemon=True).start()
-S=os.environ.get('RAIOX_PORTA') or sys.exit('Defina RAIOX_PORTA com a senha da equipe.')
+S=os.environ.get('RAIOX_PORTA')   # sem a senha da equipe o roteiro entra como convidado de teste (conta respondida aqui mesmo); as cenas da lista interna só valem com a senha
 U='http://127.0.0.1:8124/app/index.html';C='http://127.0.0.1:8124/app/consulta/index.html'
 anel=[(-40.40640,-2.81945),(-40.40585,-2.81945),(-40.40585,-2.81990),(-40.40640,-2.81990)]
 kml='<?xml version="1.0"?><kml xmlns="http://www.opengis.net/kml/2.2"><Placemark><name>Lote teste</name><Polygon><outerBoundaryIs><LinearRing><coordinates>'+' '.join(f'{x},{y},0' for x,y in anel+anel[:1])+'</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></kml>'
@@ -29,7 +29,10 @@ with sync_playwright() as p:
         c=b.new_context(viewport={'width':w,'height':h},has_touch=toque,is_mobile=toque,permissions=['clipboard-read','clipboard-write']);pg=c.new_page();pg.on('pageerror',lambda e:er.append(str(e)))
         pg.on('response',lambda r:r.status>399 and '127.0.0.1' in r.url and er.append(f'{r.status} {r.url}'))
         pg.route('**/api/raiox**',mapa_api);pg.route('**/api/vigia**',lambda r:r.fulfill(json={'ultima':'2026-12-25T12:00:00Z','fontes':14,'mudaram':0,'fora':0}));pg.route('**nominatim**',lambda r:r.fulfill(json=[{'lat':'-2.8133','lon':'-40.3789','display_name':'Praia do Preá, Cruz, Ceará'}]))
-        pg.goto(U);pg.click('#ctEquipe');pg.wait_for_selector('#senha');pg.fill('#email','teste@terraventos.com');pg.fill('#senha',S);pg.press('#senha','Enter');pg.click('#termo .te-ok');pg.wait_for_selector('#lista li',state='attached',timeout=30000);pg.wait_for_timeout(1200);return pg
+        pg.goto(U)
+        if S:pg.click('#ctEquipe');pg.wait_for_selector('#senha');pg.fill('#email','teste@terraventos.com');pg.fill('#senha',S);pg.press('#senha','Enter')
+        else:pg.wait_for_selector('#ctEquipe');pg.route('**/api/conta',lambda r:r.fulfill(json={'ok':True,'eu':{'id':'teste','nome':'Convidado de Teste','email':'teste@exemplo.com','status':'aprovado','admin':True,'cod':'TESTE1','ind':{'cad':0,'apr':0}}}));pg.evaluate("localStorage.setItem('tv-raiox-sessao','teste')");pg.reload()
+        pg.click('#termo .te-ok');pg.wait_for_selector('#lista li',state='attached',timeout=30000);pg.wait_for_timeout(1200);return pg
     def cena(quem,onde,o_que,f,pg):
         n[0]+=1
         try:

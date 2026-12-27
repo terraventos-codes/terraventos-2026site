@@ -20,7 +20,7 @@ function pinta(){
   const L=D.L.filter(x=>passa(x)),S=estat(L.map(x=>x.m)),P=estat(L.map(x=>x.p));
   const tv=estat(L.filter(x=>x.tv).map(x=>x.m)),ou=estat(L.filter(x=>!x.tv).map(x=>x.m));
   $('#nums').innerHTML=`
-    <div class="num forte"><p>Mediana pedida por m²</p><b>${rs(S.mediana)}</b><p>${S.q1!=null?`metade dos anúncios entre ${rs(S.q1)} e ${rs(S.q3)}`:'poucos anúncios para dar a faixa'}</p></div>
+    <div class="num forte"><p>Mediana pedida por m²: o preço do meio</p><b>${rs(S.mediana)}</b><p>${S.q1!=null?`metade dos anúncios entre ${rs(S.q1)} e ${rs(S.q3)}`:'poucos anúncios para dar a faixa'}</p></div>
     <div class="num"><p>Anúncios de ${nomeT()}</p><b>${nf(L.length)}</b><p>${nf(S.n)} informam preço e área</p></div>
     <div class="num"><p>Preço pedido mediano</p><b>${curto(P.mediana)}</b><p>valor total do anúncio</p></div>
     <div class="num"><p>Terra Ventos e os outros, por m²</p><b>${rs(tv.mediana)}</b><p>${tv.n?`em ${nf(tv.n)} anúncios nossos. Nos outros, ${rs(ou.mediana)} em ${nf(ou.n)}`:'sem anúncios nossos neste filtro'}</p></div>`;
@@ -72,8 +72,10 @@ function confere(){const p=num($('#cPreco').value),a=num($('#cArea').value),el=$
   if(S.n<5){el.innerHTML=`<p class="veredito">Dá <b>${rs(m2)} por m²</b>. Há só ${nf(S.n)} ${S.n===1?'anúncio parecido':'anúncios parecidos'} neste filtro, pouco para comparar. Tire um filtro (vila, distância ou tamanho).</p>`;return}
   const abaixo=am.filter(v=>v<m2).length/am.length,dif=m2/S.mediana-1;
   const fala=dif<=-.15?['bom','abaixo do mercado']:dif>=.25?['meio','acima do mercado']:['','dentro da faixa do mercado'];
-  el.innerHTML=`<p class="veredito">Dá <b>${rs(m2)} por m²</b>, <b class="${fala[0]}">${fala[1]}</b>: ${dif<0?nf(-dif*100)+'% abaixo':nf(dif*100)+'% acima'} da mediana de ${rs(S.mediana)} e mais caro que ${nf(abaixo*100)}% dos ${nf(S.n)} anúncios de ${nomeT()}${b>=0?' '+PORTES[b][2]:''}${F.v?' em '+esc(F.v):' da região'}${F.f?', '+esc(F.f):''}. É preço de anúncio: a venda costuma fechar abaixo.</p>
-  <div class="bts-l"><a class="bt" href="/app/simulador/?c=${F.t==='casa'?'airbnb':'terreno'}&v=${encodeURIComponent(F.v)}&p=${Math.round(p)}&a=${Math.round(a)}">Simular o retorno</a><a class="bt sec" href="/app">Conferir a documentação no Raio-X</a></div>`}
+  el.innerHTML=`<p class="veredito">Dá <b>${rs(m2)} por m²</b>, <b class="${fala[0]}">${fala[1]}</b>: ${dif<0?nf(-dif*100)+'% abaixo':nf(dif*100)+'% acima'} da mediana de ${rs(S.mediana)} e mais caro que ${nf(abaixo*100)}% dos ${nf(S.n)} anúncios de ${nomeT()}${b>=0?' '+PORTES[b][2]:''}${F.v?' em '+esc(F.v):' da região'}${F.f?', '+esc(F.f):''}. É preço de anúncio: a venda costuma fechar abaixo.${b>=0?' <span class="peq">A comparação usa só terrenos do mesmo porte, por isso a mediana aqui pode ser diferente da do quadro acima.</span>':''}</p>
+  <div class="bts-l"><button type="button" class="bt" id="cEnvia">Enviar no WhatsApp</button><a class="bt sec" href="/app/simulador/?c=${F.t==='casa'?'airbnb':'terreno'}&v=${encodeURIComponent(F.v)}&p=${Math.round(p)}&a=${Math.round(a)}">Simular o retorno</a><a class="bt sec" href="/app">Conferir a documentação no Raio-X</a></div>`;
+  $('#cEnvia').onclick=()=>{const tx=`Preço no litoral do Ceará: ${el.querySelector('.veredito').textContent.replace(/\s+/g,' ').replace(/ A comparação usa só.*$/,'').trim()} Fonte: anúncios coletados pela Terra Ventos, https://www.terraventos.com/app/precos/`;
+    if(navigator.share&&matchMedia('(hover:none)').matches)navigator.share({text:tx}).catch(()=>{});else open('https://wa.me/?text='+encodeURIComponent(tx),'_blank','noopener')}}
 
 document.addEventListener('change',e=>{const t=e.target;
   if(t.name==='tipo'){F.t=t.value;F.a='';pinta()}else if(t.id==='fVila'){F.v=t.value;pinta()}else if(t.id==='fFaixa'){F.f=t.value;pinta()}else if(t.id==='fArea'){F.a=t.value;pinta()}});

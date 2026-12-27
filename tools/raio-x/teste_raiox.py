@@ -10,7 +10,10 @@ def entra(pg):
     pg.wait_for_function("document.querySelector('#ctEquipe')&&!document.querySelector('#ctEntrar').hidden||!document.querySelector('#portaF').hidden||!document.documentElement.classList.contains('trancado')",timeout=20000)
     if pg.locator('#ctEquipe').is_visible():pg.click('#ctEquipe')   # a senha da equipe fica atrás de "Sou da equipe"; quem não é da equipe entra com conta própria
     if pg.evaluate("document.documentElement.classList.contains('trancado')"):
-        s=os.environ.get('RAIOX_PORTA') or sys.exit('Defina RAIOX_PORTA com a senha da equipe para rodar o teste.')
+        s=os.environ.get('RAIOX_PORTA')
+        if not s:   # sem a senha da equipe o teste entra como convidado: a conta é respondida aqui mesmo, nada sai para a internet (a lista interna fica de fora)
+            pg.route('**/api/conta',lambda r:r.fulfill(json={'ok':True,'eu':{'id':'teste','nome':'Convidado de Teste','email':'teste@exemplo.com','status':'aprovado','admin':True,'cod':'TESTE1','ind':{'cad':0,'apr':0}}}))
+            pg.evaluate("localStorage.setItem('tv-raiox-sessao','teste')");pg.reload();pg.click('#termo .te-ok');pg.wait_for_function("!document.documentElement.classList.contains('trancado')",timeout=30000);return
         pg.fill('#email','teste@terraventos.com');pg.fill('#senha',s);pg.press('#senha','Enter');pg.click('#termo .te-ok');pg.wait_for_function("!document.documentElement.classList.contains('trancado')",timeout=30000)
 CAR='CE-2304251-'+'A'*32
 calls=[]

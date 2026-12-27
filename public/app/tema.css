@@ -123,3 +123,92 @@ input[type=text],input[type=search],input[type=email],input[type=number],input[t
 }
 @supports(height:1dvh){@media(max-width:959px){:root{--mapa-h:44dvh}}}
 @media print{.top-car{display:none!important}}
+
+/* ---------- Resultado do Raio-X ---------- */
+/* veredito em cartão, com a contagem por risco e as ações de enviar e salvar logo em cima */
+.verd{border-top:0;padding:20px 20px 18px;background:#fff;border-radius:20px}
+.verd-bar{display:flex;gap:3px;height:8px;border-radius:4px;overflow:hidden;margin:14px 0 12px}
+.vb-red{background:var(--red)}.vb-amb{background:#d9a441}.vb-ok{background:#2e9469}
+.verd p.verd-n{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;max-width:none}
+.verd-n a{padding:6px 11px;border-radius:10px;font-size:13.5px;font-weight:700;text-decoration:none}
+.vn-na{background:#eef1f0;color:#3c4c56}.vn-amb{background:#fbf1dc;color:var(--amb)}.vn-ok{background:#e4f3ec;color:var(--ok)}.vn-red{background:#f8e3df;color:#8e2f20}
+.verd-a{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.verd-a button{min-height:48px;border-radius:24px;padding:0 20px;font-weight:700;font-size:15px;border:1px solid var(--borda);background:#fff;color:var(--ink)}
+.verd-a .pri{flex:1 1 180px;background:var(--navy);border-color:var(--navy);color:#fff}
+.verd-a button:hover{box-shadow:0 0 0 2px var(--agua2)}
+.fat-p{grid-column:1/-1}
+.fatos small{display:block;font-weight:400;font-size:13.5px;line-height:1.45;color:var(--mut)}
+.fat-p .lig{padding:0;font-size:inherit}
+.cons{background:#fff;border-radius:20px;padding:18px 20px 14px;margin:14px 0 0}
+.cons h3{margin:0 0 6px;font-size:16px}
+.cons-r{font-size:20px;font-weight:700;line-height:1.3;margin:0 0 6px}
+.cons .sub{margin:0 0 6px}
+.cons .lig{padding:8px 0}
+/* balanço na ordem do risco: crítico (só quando existe), para conferir, positivos */
+.bal{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.bal>div,.bal>div.b-ok,.bal>div.b-amb,.bal>div.b-red{border:0;border-radius:20px;background:#fff;padding:16px 18px 10px}
+.b-red{order:1}.b-amb{order:2}.b-ok{order:3}
+.bal>div.b-red.vz{display:none}
+.bal>div h3,.bal>div.b-amb h3{font-size:16px;font-weight:700;color:var(--ink);justify-content:space-between}
+.bal>div h3 span,.bal>div.b-amb h3 span{font-size:22px;color:var(--ink)}
+.bal>div.b-amb ul{font-size:14.5px}.bal>div.b-amb li{color:var(--ink);border-top-color:var(--line)}
+.bal>div.b-amb .bal-b{padding:8px 0;font-weight:600}
+.bal>div.b-amb li:before{top:14px;width:8px;height:8px}
+.bal li.s-amb:before{color:#d9a441}.bal li.s-ok:before{color:#2e9469}
+.bal-v{border-color:var(--borda);border-radius:16px}
+.acoes .pri,#sel .acoes .pri{border-radius:24px}
+@media print{.verd-a,.cons .lig{display:none!important}.verd,.cons,.bal>div{border:1px solid #ccc}}
+
+/* ---------- Entrada ---------- */
+/* capa clara: diz em uma frase o que a pessoa ganha, também no celular (antes o texto de apoio sumia abaixo de 560 px) */
+.trancado .porta{background:var(--sand)}
+.porta-capa{background:var(--agua2)}
+.porta .porta-logo{filter:none}
+.porta .porta-frase{font-family:var(--display);font-weight:400;color:var(--ink);font-size:clamp(30px,3.3vw,46px);line-height:1.1;letter-spacing:.01em}
+.porta .porta-sub{color:#3c4c56}
+.porta .porta-arte{-webkit-mask-image:none;mask-image:none}
+.porta form h1{color:var(--ink);font-size:30px;font-family:var(--body);font-weight:700;letter-spacing:-.01em}
+.porta form input{border-width:1px;border-radius:14px}
+.porta form input:focus{border-color:var(--agua);box-shadow:0 0 0 3px var(--agua2)}
+.porta form button{border-radius:28px;min-height:52px}
+.porta form button:hover{background:var(--navy2)}
+.porta form button:focus-visible{outline-color:var(--agua)}
+.porta form .ct-lk{border-radius:0;min-height:44px;color:var(--agua-f)}
+.porta form a.ct-lk{display:inline-flex;align-items:center}
+.porta form .ct-chips label{border-width:1px}
+@media(max-width:860px){
+  .porta .porta-arte{order:0;height:118px;-webkit-mask-image:none;mask-image:none;object-position:50% 78%}
+  .porta-capa{flex-direction:column}
+  .porta-msg{order:1;padding:16px 20px 18px}
+  .porta .porta-logo{position:absolute;left:14px;top:10px;width:112px;margin:0}
+  .porta .porta-frase{font-size:28px;margin-bottom:8px}
+  .porta form h1{font-size:24px}
+}
+@media(max-width:560px){.porta .porta-sub{display:block;font-size:15px;line-height:1.5}}
+
+/* ---------- Preços, Simulador e Leis ---------- */
+.cartao{border:0;border-radius:20px}
+.escolha span{border-width:1px;border-color:var(--borda);border-radius:16px}
+.escolha input:checked+span{background:var(--navy);border-color:var(--navy)}
+.escolha input:focus-visible+span{outline-color:var(--agua)}
+.bt{border-radius:24px;min-height:44px;padding:12px 20px;cursor:pointer;font-family:var(--body)}
+.bt.sec{border-color:var(--borda)}
+.bts-l{display:flex;flex-wrap:wrap;gap:10px}
+.veredito{border-radius:18px;background:var(--agua2)}
+.veredito .peq{display:block;margin-top:6px;font-size:13.5px;color:var(--mut)}
+.num{border-radius:18px}
+.sim-fixo:not([hidden]){border-radius:18px 18px 0 0}
+/* aviso legal e diálogos */
+#termo .te-ok,dialog button.pri{border-radius:28px}
+.parc{border:0;border-radius:24px;padding:26px 24px 22px;max-width:min(440px,calc(100vw - 32px));color:var(--ink);font-family:var(--body)}
+.parc::backdrop{background:rgba(15,30,40,.5)}
+.parc h2{margin:0 0 10px;font-size:22px}
+.parc p{margin:0 0 12px;line-height:1.5}
+.parc-a{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.parc-a a,.parc-a button{min-height:48px;display:inline-flex;align-items:center;justify-content:center;padding:0 22px;border-radius:24px;border:1px solid var(--borda);background:#fff;color:var(--ink);font-weight:700;font-size:15px;text-decoration:none}
+.parc-a .pri{flex:1 1 180px;background:var(--navy);border-color:var(--navy);color:#fff}
+
+/* ---------- Mapa: troca de fundo (satélite com nomes ou mapa claro) ---------- */
+.camadas>button{border-radius:22px;min-height:44px;color:var(--ink)}
+.camadas>#btBase{order:3;width:auto;padding:0 14px}
+.camadas>#btBase span{display:inline}

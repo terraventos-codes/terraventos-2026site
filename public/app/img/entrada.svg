@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" preserveAspectRatio="xMidYMax slice">
+<!-- Arte da entrada do Raio-X (tema claro): mar, areia, um terreno marcado e a linha do raio-x passando por ele. -->
+<style>
+@keyframes mare{to{stroke-dashoffset:-96}}
+@keyframes varre{0%{transform:translateX(-70px);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translateX(250px);opacity:0}}
+@keyframes pulso{0%{r:9;opacity:.5}100%{r:26;opacity:0}}
+.m1{animation:mare 9s linear infinite}.m2{animation:mare 13s linear infinite}
+.raio{animation:varre 4.2s ease-in-out infinite}
+.eco{animation:pulso 2.4s ease-out infinite}
+@media (prefers-reduced-motion: reduce){.m1,.m2,.raio,.eco{animation:none}.raio{opacity:0}}
+</style>
+<rect width="800" height="520" fill="#e3f1f1"/>
+<path d="M0 0H800V268C690 240 600 300 480 280S280 250 160 284 60 300 0 290Z" fill="#d2e8e8"/>
+<path class="m2" d="M0 196C110 176 210 216 330 196S560 176 680 200 760 206 800 198" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="14 34" opacity=".75"/>
+<path class="m1" d="M0 240C110 216 220 262 340 240S570 214 690 244 770 250 800 240" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="20 28"/>
+<path d="M0 290C60 300 100 300 160 284S360 260 480 280 690 240 800 268V520H0Z" fill="#f4efe2"/>
+<path d="M0 290C60 300 100 300 160 284S360 260 480 280 690 240 800 268" fill="none" stroke="#fffdf7" stroke-width="12" stroke-linecap="round"/>
+<path d="M0 420C120 388 240 440 380 408S640 388 800 420V520H0Z" fill="#ece5d3"/>
+<path d="M0 470C140 444 300 486 460 462S700 450 800 470V520H0Z" fill="#e3dac4"/>
+<g fill="none" stroke="#b9ad90" stroke-width="2.5" stroke-linecap="round">
+<path d="M96 392c0-26 2-52 8-76"/><path d="M104 316c-16-10-34-8-46 4M104 316c-10-16-28-22-44-16M104 316c12-14 30-16 44-8M104 316c16-6 32 0 40 14"/>
+<path d="M676 380c0-22 2-42 6-60"/><path d="M682 320c-12-8-26-6-36 4M682 320c-8-12-22-16-34-12M682 320c10-10 24-12 34-6M682 320c12-4 24 0 30 10"/>
+</g>
+<g transform="rotate(-5 400 372)">
+<rect x="322" y="322" width="156" height="100" rx="3" fill="#0a6c74" fill-opacity=".1" stroke="#0a6c74" stroke-width="3" stroke-dasharray="10 8"/>
+<circle cx="322" cy="322" r="6" fill="#0a6c74"/><circle cx="478" cy="322" r="6" fill="#0a6c74"/><circle cx="478" cy="422" r="6" fill="#0a6c74"/><circle cx="322" cy="422" r="6" fill="#0a6c74"/>
+</g>
+<g class="raio"><rect x="300" y="296" width="4" height="150" rx="2" fill="#0a6c74"/><rect x="288" y="296" width="28" height="150" fill="#0a6c74" opacity=".12"/></g>
+<circle class="eco" cx="556" cy="330" r="9" fill="#c9a66b"/>
+<path d="M556 300c-11 0-19 8-19 18 0 13 19 30 19 30s19-17 19-30c0-10-8-18-19-18z" fill="#c9a66b"/><circle cx="556" cy="318" r="6" fill="#fff"/>
+</svg>
