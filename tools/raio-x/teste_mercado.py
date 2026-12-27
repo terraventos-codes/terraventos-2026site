@@ -1,0 +1,70 @@
+"""Teste do menu do topo, da página Preços, do Simulador e dos Top picks. Sobe public/ em 127.0.0.1 e abre no navegador.
+RAIOX_PORTA=<senha> python3 tools/raio-x/teste_mercado.py     A última linha precisa ser [].
+RAIOX_FOTOS=/pasta guarda capturas de tela para conferir o visual."""
+import json,http.server,threading,os,sys
+from playwright.sync_api import sync_playwright
+os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../public'))
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(s,*a):pass
+sv=http.server.ThreadingHTTPServer(('127.0.0.1',8127),H);threading.Thread(target=sv.serve_forever,daemon=True).start()
+B='http://127.0.0.1:8127';FOTOS=os.environ.get('RAIOX_FOTOS');falhas=[]
+def confere(ok,msg):
+    if not ok:falhas.append(msg)
+def entra(pg):
+    """A porta pede a senha da equipe. Ela vem da variável RAIOX_PORTA, nunca do código."""
+    pg.wait_for_function("document.querySelector('#ctEquipe')&&!document.querySelector('#ctEntrar').hidden||!document.querySelector('#portaF').hidden||!document.documentElement.classList.contains('trancado')",timeout=20000)
+    if pg.locator('#ctEquipe').is_visible():pg.click('#ctEquipe')
+    if pg.evaluate("document.documentElement.classList.contains('trancado')"):
+        s=os.environ.get('RAIOX_PORTA') or sys.exit('Defina RAIOX_PORTA com a senha da equipe para rodar o teste.')
+        pg.fill('#email','teste@terraventos.com');pg.fill('#senha',s);pg.press('#senha','Enter');pg.click('#termo .te-ok');pg.wait_for_function("!document.documentElement.classList.contains('trancado')",timeout=30000)
+def foto(pg,nome):
+    if FOTOS:pg.screenshot(path=os.path.join(FOTOS,nome+'.jpg'),full_page=True,type='jpeg',quality=78)
+api=lambda r:r.fulfill(json={'erro':'sem_lista'}) if r.request.method=='POST' else r.fulfill(json={})
+num=lambda t:float(''.join(c for c in t.replace('.','').replace(',','.') if c.isdigit() or c=='.') or 'nan')
+with sync_playwright() as p:
+    b=p.chromium.launch();er=[]
+    for larg in (390,1280):
+        cx=b.new_context(viewport={'width':larg,'height':850});pg=cx.new_page();pg.route('**/api/**',api)
+        pg.on('pageerror',lambda e:er.append(str(e)));pg.on('response',lambda r:r.status>399 and 'api/' not in r.url and 'tile' not in r.url and er.append(f'{r.status} {r.url}'))
+        # ---- Preços
+        pg.goto(B+'/app/precos/index.html');entra(pg);pg.wait_for_selector('#nums .num b');pg.wait_for_selector('#gVila .barra')
+        confere(pg.locator('.abas a').count()==4 and pg.locator('.abas a[aria-current=page]').inner_text().startswith('Preços'),f'{larg}: menu do topo na página Preços')
+        confere(pg.locator('.abas a').first.is_visible(),f'{larg}: menu visível')
+        m0=num(pg.locator('#nums .num b').first.inner_text());confere(m0>50,f'{larg}: mediana de terrenos {m0}')
+        confere(pg.evaluate('document.documentElement.scrollWidth')<=larg+1,f'{larg}: Preços com rolagem lateral')
+        pg.locator('#gVila button.barra').first.click();v=pg.input_value('#fVila');confere(v!='',f'{larg}: toque na barra filtra a vila')
+        m1=num(pg.locator('#nums .num b').first.inner_text());pg.fill('#cPreco','900000');pg.fill('#cArea','1000');pg.wait_for_selector('#cRes .veredito')
+        t=pg.inner_text('#cRes');confere('R$ 900' in t and 'mediana' in t,f'{larg}: conferir preço: {t[:90]}')
+        confere(pg.locator('#cRes a.bt').first.get_attribute('href').startswith('/app/simulador/?c=terreno'),f'{larg}: atalho para simular')
+        pg.check('input[name=tipo][value=casa]',force=True);pg.click('#fLimpa');pg.wait_for_timeout(150);m2=num(pg.locator('#nums .num b').first.inner_text());confere(m2>1500,f'{larg}: mediana de casas {m2}')
+        confere(pg.locator('#gDisp circle').count()>20,f'{larg}: dispersão desenhada');confere(pg.locator('#tNossos tbody tr').count()>0,f'{larg}: nossos imóveis listados')
+        confere('http' not in pg.evaluate("fetch('/app/dados/precos.json').then(r=>r.text()).then(t=>JSON.stringify(JSON.parse(t).mercado))"),f'{larg}: anúncios de terceiros sem link')
+        foto(pg,f'precos_{larg}');print(larg,'preços: terrenos',m0,'| vila',v,m1,'| casas',m2)
+        # ---- Simulador
+        pg.goto(B+'/app/simulador/index.html?c=terreno&v=Pre%C3%A1&p=900000&a=1000');pg.wait_for_selector('#sNums .num b')
+        confere(pg.input_value('[data-k=precoT]')=='900000' and pg.input_value('[data-k=areaT]')=='1000',f'{larg}: simulador recebe preço e área do link')
+        for caso in ('terreno','casa','airbnb','bangalos','pousada'):
+            pg.check(f'input[name=caso][value={caso}]',force=True);pg.wait_for_timeout(120)
+            ns=[x.inner_text() for x in pg.locator('#sNums .num b').all()];ver=pg.inner_text('#sVer')
+            confere(len(ns)>=3 and all('NaN' not in x and 'undefined' not in x and x.strip() not in ('','—') for x in ns),f'{larg}: {caso} números {ns}')
+            confere('renda fixa' in ver and 'NaN' not in ver,f'{larg}: {caso} veredito')
+            confere(pg.locator('#sGraf path').count()==2 and pg.locator('#sCen tbody tr').count()==3,f'{larg}: {caso} gráfico e cenários')
+            if caso in('casa','airbnb','pousada'):
+                pg.click('[data-modo=construir]');confere(pg.locator('[data-k=obraM2]').count()==1,f'{larg}: {caso} modo construir');pg.click('[data-modo=pronto]')
+            print(larg,caso,ns)
+            if caso=='airbnb':
+                a=pg.locator('#sNums .num b').nth(1).inner_text();pg.click('[data-chips=ocup] button[data-v="60"]');c=pg.locator('#sNums .num b').nth(1).inner_text();confere(num(c)>num(a),f'{larg}: ocupação maior rende mais ({a} → {c})')
+                pg.click('[data-visao=ano]');d=pg.locator('#sNums .num b').nth(1).inner_text();confere(abs(num(d)-12*num(c))<=12,f'{larg}: visão anual = 12 × mensal ({c} → {d})');foto(pg,f'simulador_{larg}')
+        confere(pg.evaluate('document.documentElement.scrollWidth')<=larg+1,f'{larg}: Simulador com rolagem lateral')
+        confere(pg.locator('#sFontes li a').count()>=6,f'{larg}: fontes com link')
+        # ---- Top picks na página inicial
+        pg.goto(B+'/app/index.html');pg.wait_for_selector('#btTopMapa:not([hidden])',timeout=20000)
+        confere(pg.locator('.abas a[aria-current=page]').inner_text().startswith('Raio-X'),f'{larg}: menu na página inicial');foto(pg,f'home_{larg}')
+        pg.click('#btTopMapa');pg.wait_for_selector('#lista .tp');n=pg.locator('#lista li button').count();confere(1<=n<=8,f'{larg}: Top picks lista {n}')
+        confere('Top picks' in pg.inner_text('#conta') and not pg.locator('#topNota').is_hidden(),f'{larg}: aviso dos Top picks')
+        print(larg,'top picks:',[x.inner_text().replace('\n',' | ')[:110] for x in pg.locator('#lista li button').all()][:8]);foto(pg,f'top_{larg}')
+        pg.click('#btTopMapa');confere(pg.locator('#lista li button').count()>n,f'{larg}: desligar os Top picks devolve a lista')
+        pg.goto(B+'/app/index.html#top');pg.reload();pg.wait_for_selector('#lista .tp');confere(pg.get_attribute('#btTop','aria-pressed')=='true',f'{larg}: /app#top liga os Top picks')
+        pg.goto(B+'/app/consulta/index.html#cruz');pg.wait_for_selector('#lst li');confere(pg.locator('.abas a[aria-current=page]').inner_text().startswith('Leis'),f'{larg}: menu na consulta')
+        cx.close()
+    print('falhas:',falhas);print(er)

@@ -187,3 +187,25 @@ Não há script para as camadas `car`, `sigef`, `anm`, `auto`, `emb`, `uc`, `geo
 - Sem base pública utilizável em 25/12/2026: erosão da costa (o geoservidor da Sema, PEDEA, recusou a conexão), licenças da Semace por terreno, processos judiciais por imóvel, loteamentos aprovados e áreas de Reurb em mapa.
 - Barrinha: subzonas lidas de mapa 1:25.000. Perto do limite, só a prefeitura confirma.
 - Leis escaneadas: o texto da busca tem erros de leitura.
+
+
+## Menu do topo, Preços, Simulador e Top picks
+
+O cabeçalho de todas as páginas do app tem o menu `.abas` (Raio-X, Preços, Simulador, Leis); no celular ele vira a segunda linha do cabeçalho. O estilo fica no fim do `home.css`. Página nova: copie o cabeçalho de `precos/index.html` e marque a aba com `aria-current="page"`.
+
+- **Preços** (`public/app/precos/`): preço pedido por m² por vila, distância do mar e tamanho, o quadro "Conferir um preço" e os nossos anúncios frente ao mercado. Terreno só se compara com terreno do mesmo porte (até 1.000 m², de 1.000 a 5.000 m², acima de 5.000 m²).
+- **Simulador** (`public/app/simulador/`): cinco casos (terreno para guardar, segunda casa, casa para Airbnb, bangalôs, pousada). A conta está em `calcula()` no `simulador.js`: caixa ano a ano, venda no fim do prazo, taxa interna de retorno e comparação com renda fixa. Nada vai para o servidor. Aceita `?c=caso&v=vila&p=preço&a=área` no endereço.
+- **Top picks** (`home.js`, bloco "Top picks"): nota de 0 a 100 dos anúncios públicos; os 8 melhores a partir de 45 pontos. Liga pelos botões `#btTop` e `#btTopMapa` ou por `/app#top`. Os pesos estão no comentário do bloco.
+- `mercado.js` e `mercado.css` são a base comum de Preços e Simulador.
+
+**Dados** (`tools/raio-x/12_mercado.py`, lê a coleta de uma pasta de fora, `RAIOX_MERCADO`):
+
+| Arquivo | O que tem | O que nunca tem |
+|---|---|---|
+| `dados/precos.json` | anúncios de terrenos e casas: tipo, vila, preço, área, R$/m², faixa de distância do mar | link, título, anunciante ou fonte de anúncio de terceiros (só os da Terra Ventos têm nome e link) |
+| `dados/temporada.json` | medianas de diária do Airbnb por vila e número de quartos; ocupação dos calendários | anúncio individual, anfitrião |
+| `dados/indices.json` | IPCA, FipeZap, IVG-R, INCC, Selic e CUB, com mês de referência e link | |
+
+A coleta bruta (portais, sites de imobiliárias, Airbnb) **não entra no repositório**. Os índices são atualizados à mão no `12_mercado.py` a cada coleta. No site, a área de uma casa ora é do lote, ora construída: por isso as casas e os lançamentos da Terra Ventos não têm R$/m².
+
+Teste: `RAIOX_PORTA=<senha> python3 tools/raio-x/teste_mercado.py` (a última linha precisa ser `[]`).

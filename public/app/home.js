@@ -24,6 +24,34 @@ window.AnunDe=anel=>{const den=(x,y)=>{let c=false;for(let i=0,j=anel.length-1;i
 const valor=x=>x.preco?(x.precoRot?x.precoRot+' ':'')+grana(x.preco)+(x.precoTipo==='pago'?' (pago)':''):x.precoTxt?x.precoTxt.charAt(0)+x.precoTxt.slice(1).toLowerCase():'';
 const semAc=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 
+/* ---------- Top picks: os anúncios públicos mais bem colocados ----------
+   Nota de 0 a 100 por documentação, preço por m² frente à mediana da vila (dados/precos.json), distância do mar e, nas casas,
+   aluguel bruto estimado (dados/temporada.json, ocupação de 45%, quartos lidos do nome do anúncio). Terreno: 40, 35 e 25 pontos.
+   Casa: 35 de documentação, 25 de distância e 40 de aluguel (o site não traz a área construída, então casa não entra na comparação por m²). Lançamento: 60 e 40.
+   Entram os 8 de maior nota, a partir de 45 pontos. Oculto e em análise ficam de fora. Se os dados de mercado não carregarem, o botão não aparece. */
+const TOP={n:8,piso:45,ocup:.45};
+async function pontua(){
+  const [P,Tp]=await Promise.all([pega('precos'),pega('temporada')]);
+  const porte=a=>a>0?(a<1000?0:a<5000?1:2):-1;   // o preço por m² cai com o tamanho: terreno só se compara com terreno do mesmo porte
+  const linhas=P.mercado.map(m=>({t:m[0]?'casa':'terreno',v:P.vilas[m[1]],m:m[4],b:porte(m[3])})).concat(P.tv.map(x=>({t:x.t,v:x.v,m:x.m,b:porte(x.a)})));
+  const med=(tp,v,b)=>{const de=w=>linhas.filter(x=>x.t===tp&&x.m!=null&&x.b===b&&(!w||x.v===w)).map(x=>x.m).sort((a,b)=>a-b),q=a=>a.length?a[Math.floor((a.length-1)/2)]:null;
+    const a=v?de(v):[];if(a.length>=5)return {m:q(a),onde:v};const r=de('');return r.length>=5?{m:q(r),onde:'região'}:{m:null,onde:''}};
+  const dist=new Map(P.tv.filter(x=>x.d!=null).map(x=>[x.u,x.d])),lim=v=>Math.max(0,Math.min(1,v));
+  for(const x of IT){if(x.g!=='v'||x.oculto||!x.preco)continue;
+    const casa=x.tipo==='casa'||(x.tipo==='lancamento'&&/casa|villa|bangal/i.test(x.nome)),vila=P.vilas.includes(x.praia)?x.praia:P.vilas.find(v=>v.startsWith(x.praia+' '))||'';
+    const lote=x.tipo==='terreno',pm2=lote?x.pm2||(x.area?x.preco/x.area:null):null,r=med('terreno',vila,porte(x.area)),rel=pm2&&r.m?pm2/r.m:null,d=dist.get(x.url);   // só terreno tem R$/m² confiável no site
+    const doc={mat:1,tit:.85,esc:.4,pos:.35}[x.doc]||0,preco=rel==null?.4:lim((1.4-rel)/.7),local=d==null?.4:d<=100?1:d<=500?.75:d<=1000?.5:d<=3000?.25:0;
+    let nota,rende=null;
+    if(casa){const sq=/(\d+)\s*(su[ií]tes?|quartos?)/i.exec(x.nome),cl=sq?String(Math.min(4,Math.max(1,+sq[1]))):'3',tv=Tp.vilas.find(v=>v.v===vila),pv=tv&&tv.por[cl],dia=(pv&&pv.n>=8?pv:Tp.todos[cl]||{}).diaria;   // quartos pelo nome do anúncio; sem isso, 3
+      rende=dia?dia*365*TOP.ocup/x.preco:null;nota=35*doc+25*local+40*(rende==null?.3:lim(rende/.25))}
+    else if(lote)nota=40*doc+35*preco+25*local;else nota=60*doc+40*local;   // lançamento: sem preço por m² comparável
+    const mot=[];if(x.doc==='mat')mot.push('Com matrícula');else if(x.doc==='tit')mot.push('Título do Idace');
+    if(rel!=null&&rel<=.92)mot.push(`${Math.round((1-rel)*100)}% abaixo da mediana de terrenos do mesmo porte ${r.onde==='região'?'na região':'em '+r.onde}`);
+    if(d!=null&&d<=100)mot.push('Frente mar');else if(d!=null&&d<=500)mot.push(`A ${Math.round(d/10)*10} m do mar`);
+    if(rende!=null&&rende>=.12)mot.push('Diária da vila alta para o preço pedido');
+    x.nota=Math.round(nota);x.mot=mot}
+  const bons=IT.filter(x=>x.nota>=TOP.piso).sort((a,b)=>b.nota-a.nota).slice(0,TOP.n);bons.forEach(x=>x.top=true);return bons.length}
+
 /* ---------- pinos e cartão ao passar o cursor ---------- */
 const cartao=x=>`<div class="ct">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:''}<p class="ct-g ct-${x.g}">${GRU[x.g]}${x.oculto?', oculto no site':''}</p><b>${esc(x.nome)}</b>
   <dl>${x.praia?`<div><dt>Local</dt><dd>${esc(x.praia)}${x.mun?', '+esc(x.mun):''}</dd></div>`:''}${x.area?`<div><dt>Tamanho</dt><dd>${tam(x.area)}</dd></div>`:''}${valor(x)?`<div><dt>Valor</dt><dd>${esc(valor(x))}</dd></div>`:''}${x.pm2?`<div><dt>Por m²</dt><dd>R$ ${nf(x.pm2)}</dd></div>`:''}<div><dt>Documentação</dt><dd class="s-${DOC[x.doc][1]}">${DOC[x.doc][0]}</dd></div></dl>
@@ -53,7 +81,7 @@ $('#fPraia').insertAdjacentHTML('beforeend',praias.map(p=>`<option>${esc(p)}</op
 if(priv.conta)$('#tipos button[data-g=a]').style.display='none';   // conta de convidado não vê o grupo interno
 else if(priv.pendente){const b=$('#tipos button[data-g=a]');b.querySelector('span').textContent=priv.falha?'lista interna fora do ar agora':'lista interna ainda não publicada';b.disabled=true}
 $('#nV').textContent=IT.filter(x=>x.g==='v').length;$('#nA').textContent=IT.filter(x=>x.g==='a').length;$('#nI').textContent=atencao.features.length+comMat.length;
-function passa(x){if(!F.g[x.g])return false;const pr=$('#fPraia').value,tp=$('#fTipo').value,dc=$('#fDoc').value,pm=+$('#fPreco').value,am=+$('#fArea').value;
+function passa(x){if(F.top&&!x.top)return false;if(!F.g[x.g])return false;const pr=$('#fPraia').value,tp=$('#fTipo').value,dc=$('#fDoc').value,pm=+$('#fPreco').value,am=+$('#fArea').value;
   if(pr&&x.praia!==pr)return false;if(tp&&x.tipo!==tp)return false;
   if(dc&&!(dc==='pos'?/pos|esc/.test(x.doc):x.doc===dc))return false;
   if(pm&&!(x.preco&&x.preco<=pm))return false;if(am&&!(x.area&&x.area>=am))return false;
@@ -62,18 +90,27 @@ function passa(x){if(!F.g[x.g])return false;const pr=$('#fPraia').value,tp=$('#f
 let visiveis=[];
 function pinta(){
   visiveis=IT.filter(passa);const ord=$('#fOrd').value,inf=v=>v??Infinity;
-  visiveis.sort(ord==='pm2'?(a,b)=>inf(a.pm2)-inf(b.pm2):ord==='preco'?(a,b)=>inf(a.preco)-inf(b.preco):ord==='area'?(a,b)=>(b.area||0)-(a.area||0):(a,b)=>(a.g===b.g?0:a.g==='v'?-1:1)||praias.indexOf(a.praia)-praias.indexOf(b.praia)||inf(a.preco)-inf(b.preco));
+  visiveis.sort(F.top?(a,b)=>b.nota-a.nota:ord==='pm2'?(a,b)=>inf(a.pm2)-inf(b.pm2):ord==='preco'?(a,b)=>inf(a.preco)-inf(b.preco):ord==='area'?(a,b)=>(b.area||0)-(a.area||0):(a,b)=>(a.g===b.g?0:a.g==='v'?-1:1)||praias.indexOf(a.praia)-praias.indexOf(b.praia)||inf(a.preco)-inf(b.preco));
   for(const x of IT){const on=visiveis.includes(x);on?x.mk.addTo(grupo[x.g]):grupo[x.g].removeLayer(x.mk);if(x.pg)on?x.pg.addTo(grupo[x.g]):grupo[x.g].removeLayer(x.pg)}
   F.g.i?grupo.i.addTo(map):map.removeLayer(grupo.i);
   const nv=visiveis.filter(x=>x.g==='v').length,na=visiveis.length-nv,filtrado=visiveis.length<IT.length;
   const nf_=[...document.querySelectorAll('#filtros select')].filter(x=>x.value).length;$('#nFiltros').textContent=nf_?`(${nf_} ${nf_>1?'ativos':'ativo'})`:'';
-  $('#conta').textContent=visiveis.length?`${filtrado?'Filtro: ':''}${nv} à venda e ${na} em análise.${F.g.i?` No mapa, ${atencao.features.length} áreas com disputa de terra e ${comMat.length} imóveis com matrícula certificada.`:''}`:'Nada com esses filtros. Limpe um deles para ver mais.';
+  $('#conta').textContent=F.top&&visiveis.length?`Top picks: ${visiveis.length} ${visiveis.length>1?'imóveis':'imóvel'} do nosso portfólio, do mais bem colocado para baixo.`:visiveis.length?`${filtrado?'Filtro: ':''}${nv} à venda e ${na} em análise.${F.g.i?` No mapa, ${atencao.features.length} áreas com disputa de terra e ${comMat.length} imóveis com matrícula certificada.`:''}`:'Nada com esses filtros. Limpe um deles para ver mais.';
   let cab='';
-  $('#lista').innerHTML=visiveis.map(x=>{const h=ord?'':GRU[x.g]+(x.praia?' · '+x.praia:''),sep=h&&h!==cab?`<li class="cab cab-${x.g}">${esc(cab=h)}</li>`:'';
-    return `${sep}<li><button data-id="${esc(x.id)}"><i class="pin pin-${x.g} d-${DOC[x.doc][1]}"></i><span class="nm">${esc(x.nome)}</span><span class="pr">${[ord?GRU[x.g]+', '+(x.praia||''):'',x.area?tam(x.area):'',valor(x),x.pm2?'R$ '+nf(x.pm2)+'/m²':''].filter(Boolean).map(esc).join(' · ')}</span><span class="dc s-${DOC[x.doc][1]}">${DOC[x.doc][0]}</span></button></li>`}).join('');
+  $('#lista').innerHTML=visiveis.map(x=>{const h=ord||F.top?'':GRU[x.g]+(x.praia?' · '+x.praia:''),sep=h&&h!==cab?`<li class="cab cab-${x.g}">${esc(cab=h)}</li>`:'';
+    return `${sep}<li><button data-id="${esc(x.id)}"><i class="pin pin-${x.g} d-${DOC[x.doc][1]}"></i><span class="nm">${esc(x.nome)}</span><span class="pr">${[ord?GRU[x.g]+', '+(x.praia||''):'',x.area?tam(x.area):'',valor(x),x.pm2?'R$ '+nf(x.pm2)+'/m²':''].filter(Boolean).map(esc).join(' · ')}</span><span class="dc s-${DOC[x.doc][1]}">${DOC[x.doc][0]}</span>${F.top&&x.mot&&x.mot.length?`<span class="tp">${x.mot.map(esc).join(' · ')}</span>`:''}</button></li>`}).join('');
 }
 $('#tipos').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.g;F.g[g]=!F.g[g];b.setAttribute('aria-pressed',F.g[g]);pinta()};
 $('#filtros').onchange=pinta;
+/* Top picks: liga pelo botão do painel, pelo botão sobre o mapa ou pelo endereço /app#top */
+function topPicks(on){F.top=on;F.g.v=true;F.g.a=F.g.i=!on;
+  for(const b of document.querySelectorAll('#tipos button'))b.setAttribute('aria-pressed',F.g[b.dataset.g]);
+  for(const b of document.querySelectorAll('#btTop,#btTopMapa'))b.setAttribute('aria-pressed',on);
+  $('#topNota').hidden=!on;pinta();
+  if(on){$('#tBuscar').open=true;if(visiveis.length)map.fitBounds(L.latLngBounds(visiveis.map(x=>[x.lat,x.lon])).pad(.25),{maxZoom:14});
+    if(!matchMedia('(min-width:960px)').matches)$('#btTop').scrollIntoView({block:'start',behavior:'smooth'})}}
+pontua().then(n=>{if(!n)return;for(const b of document.querySelectorAll('#btTop,#btTopMapa')){b.hidden=false;b.onclick=()=>topPicks(!F.top)}
+  if(location.hash==='#top')topPicks(true)}).catch(()=>{});
 $('#fLimpa').onclick=()=>{for(const s of document.querySelectorAll('#filtros select'))s.value='';F.q='';$('#q').value='';pinta()};
 $('#lista').onclick=e=>{const b=e.target.closest('button');if(b)escolhe(IT.find(x=>x.id===b.dataset.id),true)};
 $('#lista').onmouseover=e=>{const b=e.target.closest('button'),x=b&&IT.find(y=>y.id===b.dataset.id);if(x&&map.getBounds().contains(x.mk.getLatLng()))x.mk.openTooltip()};
