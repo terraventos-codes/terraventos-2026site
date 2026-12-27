@@ -29,7 +29,7 @@
 h2{font-family:var(--display);font-weight:500;font-size:31px;line-height:1.12;margin:38px 0 4px}
 #home #busca{position:relative;margin-bottom:14px}
 #home #busca label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#home #q{width:100%;padding:14px 14px 14px 44px;border:1px solid #bfae90;border-radius:10px;font-size:16px;
+#home #q{width:100%;padding:14px 14px 14px 44px;border:1px solid var(--borda,#bfae90);border-radius:10px;font-size:16px;
   background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f6a6c' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 13px 50%/20px no-repeat}
 #home #sug{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:700;list-style:none;margin:0;padding:6px;background:#fff;border-radius:10px;box-shadow:0 10px 34px rgba(21,36,47,.28);max-height:340px;overflow:auto}
 #home #sug button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:6px;padding:9px 10px}
@@ -59,10 +59,10 @@ h2{font-family:var(--display);font-weight:500;font-size:31px;line-height:1.12;ma
 
 /* filtros */
 .filtros{border-bottom:1px solid var(--line);margin-bottom:10px}
-.filtros summary{cursor:pointer;padding:10px 0;font-weight:600;color:#285b6b}
+.filtros summary{cursor:pointer;padding:10px 0;font-weight:600;color:var(--agua,#285b6b)}
 .fg{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 0 6px}
 .fg label{font-size:13px;font-weight:600;min-width:0}
-.fg select{display:block;width:100%;margin-top:4px;padding:10px;border:1px solid #bfae90;border-radius:8px;background:#fff;font-size:15px;font-weight:400}
+.fg select{display:block;width:100%;margin-top:4px;padding:10px;border:1px solid var(--borda,#bfae90);border-radius:8px;background:#fff;font-size:15px;font-weight:400}
 #conta{margin:10px 0 6px;font-size:14px;color:var(--mut)}
 
 /* lista */
@@ -85,7 +85,7 @@ h2{font-family:var(--display);font-weight:500;font-size:31px;line-height:1.12;ma
 #sel .acoes{margin-top:14px}
 .sel-g,.ct-g{font-size:12.5px!important;font-weight:700;letter-spacing:.01em;margin:0!important;color:var(--mut)}
 .ct-v{color:#1c5a70}.ct-a{color:#80633a}.ct-i{color:var(--tinta-info)}
-.sel-x{position:absolute;right:10px;top:10px;border:0;background:none;color:#285b6b;font-size:14px;padding:6px 8px;text-decoration:underline;text-underline-offset:3px}
+.sel-x{position:absolute;right:10px;top:10px;border:0;background:none;color:var(--agua,#285b6b);font-size:14px;padding:6px 8px;text-decoration:underline;text-underline-offset:3px}
 .sel-f{overflow-wrap:anywhere}
 
 /* cartão ao passar o cursor */
@@ -108,7 +108,7 @@ h2{font-family:var(--display);font-weight:500;font-size:31px;line-height:1.12;ma
 #pontoBar button{border:1px solid rgba(255,255,255,.4);background:none;color:#fff;border-radius:6px;padding:7px 11px}
 
 /* resultado: em ordem x irregular */
-.volta-geral{position:sticky;top:0;z-index:5;display:block;width:100%;text-align:left;border:0;background:var(--sand);color:#285b6b;font-weight:600;padding:12px 0;margin-top:-12px;text-decoration:underline;text-underline-offset:3px}
+.volta-geral{position:sticky;top:0;z-index:5;display:block;width:100%;text-align:left;border:0;background:var(--sand);color:var(--agua,#285b6b);font-weight:600;padding:12px 0;margin-top:-12px;text-decoration:underline;text-underline-offset:3px}
 .volta-geral:before{content:"";display:inline-block;width:8px;height:8px;border-left:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin-right:8px}
 .ver-res #home{display:none}
 .ver-res #res{margin-top:0}
@@ -161,14 +161,14 @@ button,a{-webkit-tap-highlight-color:transparent}
 .menu-cx[hidden]{display:none}
 .menu-cx :is(a,button){text-align:left;border:0;background:none;color:var(--ink);text-decoration:none;padding:13px 14px;border-radius:8px;font-size:16px;font-weight:500}
 .menu-cx :is(a,button):hover{background:var(--sand)}
-.menu-cx button{border-top:1px solid var(--line);border-radius:0 0 8px 8px;color:#285b6b}
+.menu-cx button{border-top:1px solid var(--line);border-radius:0 0 8px 8px;color:var(--agua,#285b6b)}
 
 /* busca sobre o mapa */
 .mapa{height:58vh;height:58dvh}
 #home #busca{position:absolute;left:10px;right:10px;top:10px;z-index:700;margin:0;display:flex}
 #home #q{flex:1;min-width:0;border:0;border-radius:12px;padding:14px 84px 14px 44px;box-shadow:0 4px 18px rgba(0,0,0,.32);font-size:16px}
 #btCola{position:absolute;right:6px;top:6px;bottom:6px;border:0;border-radius:8px;background:var(--navy);color:#fff;font-weight:600;font-size:14px;padding:0 14px}
-#btCola:active{background:#285b6b}
+#btCola:active{background:var(--agua,#285b6b)}
 #home #sug{top:calc(100% + 6px)}
 .camadas{top:68px;right:10px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .camadas>button{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:10px;background:#fff;color:var(--navy);font-weight:600;font-size:14px;padding:10px 12px;box-shadow:0 2px 10px rgba(0,0,0,.3)}
@@ -184,14 +184,14 @@ button,a{-webkit-tap-highlight-color:transparent}
 /* praias: a atual fica marcada */
 .praias button{transition:background .15s}
 .praias button.on{background:var(--gold);color:var(--navy);font-weight:700}
-.praias button:active{background:#285b6b}
+.praias button:active{background:var(--agua,#285b6b)}
 
 /* camadas */
 #painelCamadas{text-align:left;width:min(300px,calc(100vw - 20px));max-height:min(62vh,520px);overflow:auto;border-radius:12px;padding:0 0 8px}
 #painelCamadas .cam-top{position:sticky;top:0;background:#fff;display:flex;justify-content:space-between;align-items:center;padding:12px 14px 8px;z-index:1}
-#painelCamadas .cam-top button{border:0;background:none;color:#285b6b;text-decoration:underline;text-underline-offset:3px;font-size:14px;padding:6px}
+#painelCamadas .cam-top button{border:0;background:none;color:var(--agua,#285b6b);text-decoration:underline;text-underline-offset:3px;font-size:14px;padding:6px}
 #painelCamadas .cam-ac{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px 8px}
-#painelCamadas .cam-ac button{border:1px solid #bfae90;background:none;border-radius:8px;padding:9px;font-weight:600;font-size:14px}
+#painelCamadas .cam-ac button{border:1px solid var(--borda,#bfae90);background:none;border-radius:8px;padding:9px;font-weight:600;font-size:14px}
 #painelCamadas .cam-ac button:active{background:var(--sand2)}
 #painelCamadas label{display:flex;align-items:center;gap:10px;padding:11px 14px;font-size:15px;min-height:44px}
 #painelCamadas label:has(input:checked){background:var(--sand);font-weight:600}
@@ -202,30 +202,30 @@ button,a{-webkit-tap-highlight-color:transparent}
 #home .lead{margin:0 0 12px;color:var(--mut)}
 .tarefas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
 .tarefas>*{display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:1px;align-items:center;text-align:left;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:#fff;border-radius:12px;padding:13px 12px;min-width:0}
-.tarefas .ic{grid-row:1/3;width:24px;height:24px;color:#285b6b}
+.tarefas .ic{grid-row:1/3;width:24px;height:24px;color:var(--agua,#285b6b)}
 .tarefas b{font-weight:600;font-size:15.5px;line-height:1.2}
 .tarefas span{grid-column:2;font-size:12.5px;color:var(--mut);line-height:1.25}
-.tarefas>*:hover{border-color:#285b6b}
+.tarefas>*:hover{border-color:var(--agua,#285b6b)}
 .tarefas>*:active{background:var(--sand2)}
 .tarefas [aria-expanded=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 .tarefas [aria-expanded=true] :is(.ic,span){color:var(--sand2)}
 .tarefa{border-top:2px solid var(--navy);padding-top:14px;margin-bottom:10px}
 .tarefa[hidden]{display:none}
 .fazer{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-.fazer button{display:grid;justify-items:start;gap:2px;text-align:left;border:1px solid #bfae90;background:#fff;border-radius:10px;padding:12px;min-width:0;color:var(--ink)}
-.fazer .ic{color:#285b6b;margin-bottom:4px}
+.fazer button{display:grid;justify-items:start;gap:2px;text-align:left;border:1px solid var(--borda,#bfae90);background:#fff;border-radius:10px;padding:12px;min-width:0;color:var(--ink)}
+.fazer .ic{color:var(--agua,#285b6b);margin-bottom:4px}
 .fazer b{font-weight:600;font-size:15px}
 .fazer span{font-size:12.5px;color:var(--mut);line-height:1.25}
-.fazer button:hover{border-color:#285b6b}
+.fazer button:hover{border-color:var(--agua,#285b6b)}
 .fazer button:active{background:var(--sand2)}
 #tAnalisar .drop{display:none}
-#btColar.lig,.lig{border:0;background:none;color:#285b6b;text-decoration:underline;text-underline-offset:3px;padding:8px 0;font-size:14.5px}
+#btColar.lig,.lig{border:0;background:none;color:var(--agua,#285b6b);text-decoration:underline;text-underline-offset:3px;padding:8px 0;font-size:14.5px}
 
 /* grupos: ligado e desligado sem dúvida */
 .tipos button{padding:11px 10px 9px;grid-template-rows:auto auto 1fr auto;transition:background .15s,opacity .15s}
 .tipos button[aria-pressed=true]{background:#fff;border:2px solid var(--navy)}
 .tipos button[aria-pressed=true]:after{content:"no mapa";margin-top:6px;font-size:11px;font-weight:700;color:#1f7a5c}
-.tipos button[aria-pressed=false]{background:none;border:2px dashed #bfae90;color:var(--mut)}
+.tipos button[aria-pressed=false]{background:none;border:2px dashed var(--borda,#bfae90);color:var(--mut)}
 .tipos button[aria-pressed=false]:after{content:"oculto";margin-top:6px;font-size:11px;font-weight:700;color:var(--mut)}
 .tipos button[aria-pressed=false] b{text-decoration:line-through}
 .tipos button:disabled{opacity:.6}
@@ -242,9 +242,9 @@ button,a{-webkit-tap-highlight-color:transparent}
 .bol{display:block;width:14px;height:14px;border-radius:50%;margin:4px 0 0 2px;background:#c9c2b4}
 .bol.red{background:var(--red)}.bol.amb{background:#e2a93b}.bol.ok{background:#3f9a6b}.bol.inf,.bol.azul{background:#6fc7ea}
 #sel .acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#sel .acoes :is(button,a){border:1px solid #bfae90;background:none;border-radius:8px;padding:11px 14px;font-weight:600;font-size:15px;color:var(--ink);text-decoration:none}
+#sel .acoes :is(button,a){border:1px solid var(--borda,#bfae90);background:none;border-radius:8px;padding:11px 14px;font-weight:600;font-size:15px;color:var(--ink);text-decoration:none}
 #sel .acoes .pri{background:var(--navy);border-color:var(--navy);color:#fff}
-#sel .acoes .pri:active{background:#285b6b}
+#sel .acoes .pri:active{background:var(--agua,#285b6b)}
 
 /* blocos que abrem */
 .dobra{border-top:1px solid var(--line)}
@@ -325,7 +325,7 @@ main{display:flex;flex-direction:column}
 .dica{margin:12px 0 18px;color:var(--mut);font-size:15px}
 #tBuscar[open]>summary,#tOutras[open]>summary{margin-bottom:6px}
 #tOutras .alt{display:grid;gap:8px;margin-bottom:12px}
-#tOutras .alt button{text-align:left;border:1px solid #bfae90;background:#fff;border-radius:10px;padding:13px 14px;font-size:15px;font-weight:600;flex:none}
+#tOutras .alt button{text-align:left;border:1px solid var(--borda,#bfae90);background:#fff;border-radius:10px;padding:13px 14px;font-size:15px;font-weight:600;flex:none}
 #rodape{margin-top:0}
 #rodape .dobra:first-child{border-top:0}
 #home .dobra:last-of-type{border-bottom:1px solid var(--line)}
@@ -357,7 +357,7 @@ main{display:flex;flex-direction:column}
 #sel .acoes{margin:10px 0 12px}
 #sel .acoes .pri{flex:1 1 100%;padding:14px;font-size:16px;border-radius:10px}
 #sel .sub{font-size:14px;color:var(--mut);margin:0}
-#sel .fonte a{color:#285b6b}
+#sel .fonte a{color:var(--agua,#285b6b)}
 @media(min-width:960px){#home #busca{width:auto;left:auto;top:auto}#home{max-width:520px}}
 /* consulta: sete municípios não cabem numa linha no celular */
 .seg.mun{flex-wrap:wrap}.seg.mun button{flex:1 1 28%;white-space:nowrap}
@@ -386,7 +386,7 @@ main{display:flex;flex-direction:column}
 .porta form h1{color:var(--navy);font-size:40px;margin:0 0 6px}
 .porta .porta-lead{color:var(--mut);margin:0 0 26px}
 .porta form label{color:var(--ink);margin-top:16px}
-.porta form input{background:#fff;color:var(--ink);border:1.5px solid #bfae90;border-radius:10px;transition:border-color .15s,box-shadow .15s}
+.porta form input{background:#fff;color:var(--ink);border:1.5px solid var(--borda,#bfae90);border-radius:10px;transition:border-color .15s,box-shadow .15s}
 .porta form input:focus{outline:0;border-color:var(--navy);box-shadow:0 0 0 3px rgba(196,167,125,.55)}
 .porta form input[aria-invalid=true]{border-color:#b3402a}
 .porta .porta-dica{font-size:13px;color:var(--mut);margin:6px 0 0}
@@ -444,7 +444,7 @@ main{display:flex;flex-direction:column}
 #conta{align-self:center;justify-self:center;width:min(400px,calc(100% - 56px));padding:36px 28px;box-sizing:content-box;color:var(--ink)}
 #conta form{width:100%;max-width:none;padding:0;box-sizing:border-box}
 #conta form[hidden]{display:none}
-.porta form select{width:100%;padding:14px;border:1.5px solid #bfae90;border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:17px}
+.porta form select{width:100%;padding:14px;border:1.5px solid var(--borda,#bfae90);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:17px}
 .porta form select:focus{outline:0;border-color:var(--navy);box-shadow:0 0 0 3px rgba(196,167,125,.55)}
 .porta form .ct-cod{font-size:28px;letter-spacing:.3em;text-align:center;font-variant-numeric:tabular-nums}
 .porta form .ct-mel{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
@@ -454,7 +454,7 @@ main{display:flex;flex-direction:column}
 .porta form .ct-erro{margin:12px 0 0;min-height:1.5em;color:#a3351f;font-weight:600}
 .porta form .ct-links{margin:10px 0 0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 .porta form .ct-lk{width:auto;margin:0;padding:9px 0;border:0;background:none;color:var(--navy);font-size:15px;font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:3px;border-radius:4px;cursor:pointer}
-.porta form .ct-lk:hover{background:none;color:#285b6b}
+.porta form .ct-lk:hover{background:none;color:var(--agua,#285b6b)}
 .porta form .ct-ref{margin:0 0 4px;padding:10px 12px;border-radius:10px;background:#fff;color:var(--ink);font-size:14.5px}
 .porta form .porta-lead b{color:var(--ink);overflow-wrap:anywhere}
 /* no celular a entrada vira blocos empilhados: com a grade, um formulário alto espremia a faixa de cima e ficava por baixo dela */
@@ -468,7 +468,7 @@ main{display:flex;flex-direction:column}
 #contaD p{margin:0 0 10px;font-size:15px;line-height:1.5}
 #contaD .cd-q{overflow-wrap:anywhere}
 #contaD .cd-l{display:flex;gap:8px}
-#contaD .cd-l input{flex:1;min-width:0;padding:12px;border:1.5px solid #bfae90;border-radius:10px;background:#fff;font-size:14px;color:var(--ink)}
+#contaD .cd-l input{flex:1;min-width:0;padding:12px;border:1.5px solid var(--borda,#bfae90);border-radius:10px;background:#fff;font-size:14px;color:var(--ink)}
 #contaD .cd-l button,#contaD .cd-bt{border:0;border-radius:10px;padding:12px 16px;background:var(--navy);color:#fff;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;text-align:center}
 #contaD .cd-bt{display:block;width:100%;margin-top:10px;box-sizing:border-box}
 #contaD .cd-2{background:none;color:var(--navy);border:1.5px solid var(--navy)}
@@ -488,7 +488,7 @@ main{display:flex;flex-direction:column}
 .adv .adv-d{display:block;margin-top:2px;font-size:14.5px;color:var(--mut)}
 .adv .adv-a{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--sand);font-size:12px;font-weight:600;color:var(--mut);vertical-align:2px}
 .adv .adv-c{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.adv .adv-c a{padding:10px 14px;border:1px solid #bfae90;border-radius:8px;font-weight:600;font-size:14.5px;color:var(--ink);text-decoration:none}
+.adv .adv-c a{padding:10px 14px;border:1px solid var(--borda,#bfae90);border-radius:8px;font-weight:600;font-size:14.5px;color:var(--ink);text-decoration:none}
 .adv .adv-c a:hover{background:var(--sand)}
 .adv .adv-v{margin-top:12px;padding:12px;border-radius:10px;background:var(--sand)}
 .adv .adv-p{margin-top:10px;font-size:14px;overflow-wrap:anywhere}
@@ -501,7 +501,7 @@ main{display:flex;flex-direction:column}
 .idi{display:flex;gap:4px;justify-content:flex-end;margin:0 0 14px}
 .idi button{flex:none;width:auto;margin:0;border:1.5px solid transparent;background:none;border-radius:999px;padding:6px 9px;min-width:38px;font:600 12.5px var(--body);letter-spacing:.04em;color:var(--mut);cursor:pointer}
 .idi button:hover{color:var(--ink)}
-.idi button[aria-pressed=true]{border-color:#bfae90;color:var(--ink);background:#fff}
+.idi button[aria-pressed=true]{border-color:var(--borda,#bfae90);color:var(--ink);background:#fff}
 #contaD .idi{justify-content:flex-start;margin:14px 0 0}
 .porta .porta-frase{text-wrap:balance}
 /* resultado: "Por onde começar" e as listas do que pedir, agrupadas por quem entrega e recolhíveis */
@@ -515,7 +515,7 @@ main{display:flex;flex-direction:column}
 .passos li span{display:block;margin-top:2px;font-size:14.5px;line-height:1.45;color:var(--mut)}
 .passos .sub{margin:10px 0 0;font-size:13px}
 .grp-b{display:flex;gap:8px;margin:8px 0 10px}
-.grp-b button{border:1px solid #bfae90;background:none;border-radius:8px;padding:9px 14px;font:600 14px var(--body);color:var(--ink);cursor:pointer}
+.grp-b button{border:1px solid var(--borda,#bfae90);background:none;border-radius:8px;padding:9px 14px;font:600 14px var(--body);color:var(--ink);cursor:pointer}
 .grp-b button:hover{background:#fff}
 .grp{margin:0 0 8px;border-radius:12px;background:#fff}
 .grp>summary{display:flex;align-items:center;gap:10px;padding:15px 16px;cursor:pointer;list-style:none;border-radius:12px}
@@ -530,7 +530,7 @@ main{display:flex;flex-direction:column}
 .grp>.copia{margin-bottom:16px}
 .grp>div:last-child{padding-bottom:10px}
 .grp h4{margin:16px 0 2px}
-@media print{.grp-b{display:none}.grp{background:none;break-inside:auto}.grp>summary{padding:10px 0 4px;border-bottom:1.5px solid #15242f}.grp>summary::after{display:none}.grp>:not(summary){margin-left:0;margin-right:0}.passos{background:none;border:1px solid #bfae90;break-inside:avoid}.passos li::before{background:none;color:#15242f;border:1.5px solid #15242f;line-height:24px}}
+@media print{.grp-b{display:none}.grp{background:none;break-inside:auto}.grp>summary{padding:10px 0 4px;border-bottom:1.5px solid #15242f}.grp>summary::after{display:none}.grp>:not(summary){margin-left:0;margin-right:0}.passos{background:none;border:1px solid var(--borda,#bfae90);break-inside:avoid}.passos li::before{background:none;color:#15242f;border:1.5px solid #15242f;line-height:24px}}
 /* linha que só sai no PDF: de que terreno é o relatório e quando foi gerado */
 .imp{display:none}
 @media print{.verd .imp{display:block;margin:0 0 6px;font-size:11px;color:#55636a}}
@@ -543,7 +543,7 @@ main{display:flex;flex-direction:column}
 .bal-d.ab{display:block}
 .bal-d b{display:block;font-weight:600;color:var(--ink)}
 .bal-d p{margin:4px 0 0}
-.bal-v{margin-top:8px;border:1px solid #bfae90;background:none;border-radius:7px;padding:7px 11px;font:600 13px var(--body);color:var(--ink);cursor:pointer}
+.bal-v{margin-top:8px;border:1px solid var(--borda,#bfae90);background:none;border-radius:7px;padding:7px 11px;font:600 13px var(--body);color:var(--ink);cursor:pointer}
 .it{scroll-margin-top:84px}
 @media(hover:hover){
   .bal-b:hover{text-decoration:underline;text-underline-offset:3px}
@@ -609,14 +609,14 @@ main{display:flex;flex-direction:column}
 .porta form fieldset.ct-fs{border:0;padding:0;margin:16px 0 0;min-width:0}
 .porta form .ct-fs legend{padding:0;font-size:14px;font-weight:600;color:var(--ink)}
 .porta form .ct-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.porta form .ct-chips label{position:relative;margin:0;border:1.5px solid #bfae90;border-radius:999px;padding:9px 14px;background:#fff;font-size:15px;font-weight:600;cursor:pointer}
+.porta form .ct-chips label{position:relative;margin:0;border:1.5px solid var(--borda,#bfae90);border-radius:999px;padding:9px 14px;background:#fff;font-size:15px;font-weight:600;cursor:pointer}
 .porta form .ct-chips input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
 .porta form .ct-chips label:has(input:checked){background:var(--navy);border-color:var(--navy);color:#fff}
 .porta form .ct-chips label:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
 .porta form .ct-nota{margin:16px 0 0;padding:12px 14px;border-radius:10px;background:#fff;color:var(--ink);font-size:14.5px;line-height:1.5}
 /* Minha conta: indicar cliente ou terreno */
 #contaD form#cdInd label{display:block;margin:14px 0 5px;font-size:14px;font-weight:600}
-#contaD form#cdInd input:not([type=checkbox]),#contaD form#cdInd select,#contaD form#cdInd textarea{width:100%;box-sizing:border-box;padding:12px;border:1.5px solid #bfae90;border-radius:10px;background:#fff;color:var(--ink);font:400 16px var(--body)}
+#contaD form#cdInd input:not([type=checkbox]),#contaD form#cdInd select,#contaD form#cdInd textarea{width:100%;box-sizing:border-box;padding:12px;border:1.5px solid var(--borda,#bfae90);border-radius:10px;background:#fff;color:var(--ink);font:400 16px var(--body)}
 #contaD form#cdInd label.cd-ck{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14.5px;line-height:1.45;margin-top:16px}
 #contaD form#cdInd .cd-ck input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--navy)}
 #contaD form#cdInd h3{margin-top:0}

@@ -11,10 +11,11 @@
 <script>document.documentElement.className='trancado'</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Poiret+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app/lib/leaflet.css">
 <link rel="stylesheet" href="/app/app.css">
 <link rel="stylesheet" href="/app/home.css">
+<link rel="stylesheet" href="/app/tema.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -53,7 +54,7 @@
 </div>
 <header class="top">
   <a href="/app" class="brand" aria-label="Raio-X do litoral, início"><img src="/logo.avif" alt="Terra Ventos"></a>
-  <nav class="abas" aria-label="Ferramentas"><a href="/app" aria-current="page"><b>Raio-X</b><span> do terreno</span></a><a href="/app/precos/"><b>Preços</b><span> de mercado</span></a><a href="/app/simulador/"><b>Simulador</b><span> de retorno</span></a><a href="/app/consulta/"><b>Leis</b><span> por município</span></a></nav>
+  <nav class="abas" aria-label="Ferramentas"><a href="/app" aria-current="page"><b>Mapa</b><span> e Raio-X</span></a><a href="/app/precos/"><b>Preços</b><span> de mercado</span></a><a href="/app/simulador/"><b>Simulador</b><span> de retorno</span></a><a href="/app/consulta/"><b>Leis</b><span> por município</span></a></nav>
   <div class="topo-acoes">
     <button class="tb red" data-faz="ajuda" aria-label="Ajuda: como usar">?</button>
     <button class="tb red" id="btMenu" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg class="ic"><use href="#i-menu"/></svg></button>
@@ -84,8 +85,8 @@
     <div id="home">
       <h1>Analisar um terreno</h1>
       <form id="busca" role="search" autocomplete="off">
-        <label for="q">Link do Google Maps</label>
-        <input id="q" type="search" inputmode="url" enterkeyhint="go" placeholder="Cole o link do Google Maps" aria-controls="sug">
+        <label for="q">Link do Google Maps, coordenada ou lugar</label>
+        <input id="q" type="search" enterkeyhint="go" placeholder="Cole um link, coordenada ou lugar" aria-controls="sug">
         <button type="button" id="btCola" data-faz="link">Colar</button>
         <ul id="sug" hidden></ul>
       </form>
@@ -97,6 +98,7 @@
       <p class="dica">Ou toque no lugar no mapa.</p>
 
       <button type="button" class="top-picks" id="btTop" aria-pressed="false" hidden><b>Top picks</b><span>os melhores imóveis à venda, num toque</span></button>
+      <div class="top-car" id="topCar" aria-label="Top picks: os melhores imóveis à venda" hidden></div>
       <p class="top-nota" id="topNota" hidden>Seleção automática entre os nossos anúncios: documentação, distância do mar, preço por m² frente aos anúncios da vila (terrenos) e diária de temporada frente ao preço (casas). Não é recomendação de investimento. <a href="/app/precos/">Ver preços</a> · <a href="/app/simulador/">Simular retorno</a></p>
       <details class="dobra" id="tBuscar"><summary>Terrenos à venda e em análise</summary>
         <div class="tipos" id="tipos" role="group" aria-label="O que mostrar no mapa e na lista">

@@ -49,8 +49,8 @@ async function pontua(){
     if(rel!=null&&rel<=.92)mot.push(`${Math.round((1-rel)*100)}% abaixo da mediana de terrenos do mesmo porte ${r.onde==='região'?'na região':'em '+r.onde}`);
     if(d!=null&&d<=100)mot.push('Frente mar');else if(d!=null&&d<=500)mot.push(`A ${Math.round(d/10)*10} m do mar`);
     if(rende!=null&&rende>=.12)mot.push('Diária da vila alta para o preço pedido');
-    x.nota=Math.round(nota);x.mot=mot}
-  const bons=IT.filter(x=>x.nota>=TOP.piso).sort((a,b)=>b.nota-a.nota).slice(0,TOP.n);bons.forEach(x=>x.top=true);return bons.length}
+    x.pts=Math.round(nota);x.mot=mot}   // pts, não nota: x.nota é a observação do anúncio e aparece no cartão
+  const bons=IT.filter(x=>x.pts>=TOP.piso).sort((a,b)=>b.pts-a.pts).slice(0,TOP.n);bons.forEach(x=>x.top=true);return bons.length}
 
 /* ---------- pinos e cartão ao passar o cursor ---------- */
 const cartao=x=>`<div class="ct">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:''}<p class="ct-g ct-${x.g}">${GRU[x.g]}${x.oculto?', oculto no site':''}</p><b>${esc(x.nome)}</b>
@@ -90,7 +90,7 @@ function passa(x){if(F.top&&!x.top)return false;if(!F.g[x.g])return false;const 
 let visiveis=[];
 function pinta(){
   visiveis=IT.filter(passa);const ord=$('#fOrd').value,inf=v=>v??Infinity;
-  visiveis.sort(F.top?(a,b)=>b.nota-a.nota:ord==='pm2'?(a,b)=>inf(a.pm2)-inf(b.pm2):ord==='preco'?(a,b)=>inf(a.preco)-inf(b.preco):ord==='area'?(a,b)=>(b.area||0)-(a.area||0):(a,b)=>(a.g===b.g?0:a.g==='v'?-1:1)||praias.indexOf(a.praia)-praias.indexOf(b.praia)||inf(a.preco)-inf(b.preco));
+  visiveis.sort(F.top?(a,b)=>b.pts-a.pts:ord==='pm2'?(a,b)=>inf(a.pm2)-inf(b.pm2):ord==='preco'?(a,b)=>inf(a.preco)-inf(b.preco):ord==='area'?(a,b)=>(b.area||0)-(a.area||0):(a,b)=>(a.g===b.g?0:a.g==='v'?-1:1)||praias.indexOf(a.praia)-praias.indexOf(b.praia)||inf(a.preco)-inf(b.preco));
   for(const x of IT){const on=visiveis.includes(x);on?x.mk.addTo(grupo[x.g]):grupo[x.g].removeLayer(x.mk);if(x.pg)on?x.pg.addTo(grupo[x.g]):grupo[x.g].removeLayer(x.pg)}
   F.g.i?grupo.i.addTo(map):map.removeLayer(grupo.i);
   const nv=visiveis.filter(x=>x.g==='v').length,na=visiveis.length-nv,filtrado=visiveis.length<IT.length;
@@ -109,7 +109,13 @@ function topPicks(on){F.top=on;F.g.v=true;F.g.a=F.g.i=!on;
   $('#topNota').hidden=!on;pinta();
   if(on){$('#tBuscar').open=true;if(visiveis.length)map.fitBounds(L.latLngBounds(visiveis.map(x=>[x.lat,x.lon])).pad(.25),{maxZoom:14});
     if(!matchMedia('(min-width:960px)').matches)$('#btTop').scrollIntoView({block:'start',behavior:'smooth'})}}
+/* Vitrine do início: os Top picks em cartões com foto, para a pessoa ir direto ao imóvel */
+function vitrine(){const c=$('#topCar'),bons=IT.filter(x=>x.top).sort((a,b)=>b.pts-a.pts);if(!c||!bons.length)return;
+  c.innerHTML=bons.map(x=>`<button type="button" data-id="${esc(x.id)}">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:'<i class="sem-foto"></i>'}<em class="s-${DOC[x.doc][1]}">${DOC[x.doc][0]}</em><b>${esc(x.nome)}</b><span>${esc([x.praia,valor(x)].filter(Boolean).join(', '))}</span>${x.mot&&x.mot.length?`<span>${esc(x.mot[0])}</span>`:''}</button>`).join('');
+  c.hidden=false;c.onclick=e=>{const b=e.target.closest('button');if(b)escolhe(IT.find(x=>x.id===b.dataset.id),true)};
+  const n=$('#btTop span');if(n)n.textContent=`ver os ${bons.length} no mapa e na lista`}
 pontua().then(n=>{if(!n)return;for(const b of document.querySelectorAll('#btTop,#btTopMapa')){b.hidden=false;b.onclick=()=>topPicks(!F.top)}
+  vitrine();
   if(location.hash==='#top')topPicks(true)}).catch(()=>{});
 $('#fLimpa').onclick=()=>{for(const s of document.querySelectorAll('#filtros select'))s.value='';F.q='';$('#q').value='';pinta()};
 $('#lista').onclick=e=>{const b=e.target.closest('button');if(b)escolhe(IT.find(x=>x.id===b.dataset.id),true)};
