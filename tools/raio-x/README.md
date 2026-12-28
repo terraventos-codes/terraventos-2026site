@@ -248,6 +248,7 @@ O que protege e o que não protege. Ler antes de mexer em `api/`, em `vercel.jso
 
 ## Entrada com Google (dezembro de 2026)
 
+- **No ar desde 28/12/2026.** ID de cliente criado na conta info@ (projeto "My First Project"), app publicado em produção no Google, com `/app/privacidade/` e `/app/termos/` informados na página de branding. `GOOGLE_ABERTO` em `conta.js` liga e desliga o botão. O texto a seguir descreve como ligar do zero.
 - Pronta e **desligada até entrar o ID de cliente OAuth**. Para ligar: criar no Google Cloud (conta info@) um ID de cliente do tipo "Aplicativo da Web", com origem JavaScript autorizada `https://www.terraventos.com`, e pôr o mesmo valor em `ID_FIXO` (`api/_google.js`) e em `GOOGLE_ID` (`public/app/conta.js`). O ID é público; não há segredo de cliente.
 - Como funciona: o botão do Google entrega ao navegador uma credencial assinada; `api/conta.js` (ação `google`) confere a assinatura com as chaves públicas do Google, o destinatário, a validade e se o e-mail é verificado. O Google só substitui o código por e-mail: aprovação, limite de aparelhos e aviso de aparelho novo continuam iguais.
 - Sem cadastro, a pessoa cai no pedido de acesso com e-mail e nome preenchidos e entra sem código ao enviar. O código por e-mail continua como alternativa (o Google recusa navegadores embutidos, como o do Instagram).

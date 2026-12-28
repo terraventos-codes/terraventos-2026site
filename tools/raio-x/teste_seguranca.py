@@ -176,8 +176,8 @@ try:
     fx=re.search(r"ID_FIXO = '([^']*)'",open(os.path.join(REPO,'api/_google.js')).read()).group(1);fc=re.search(r"const GOOGLE_ID='([^']*)'",open(os.path.join(REPO,'public/app/conta.js')).read()).group(1)
     ok(fx==fc,'o ID do Google é o mesmo no servidor e no app')
     with sync_playwright() as p2:   # o mesmo caminho na tela de entrada, contra as funções de verdade
-        b2=p2.chromium.launch();pg=b2.new_context(viewport={'width':390,'height':844},locale='pt-BR').new_page();pg.goto(S+'/app/');pg.wait_for_function('!!window.PortaGoogle',timeout=20000)
-        ok(pg.locator('#ctG').get_attribute('hidden') is not None,'enquanto o app do Google não está publicado, o botão não aparece no endereço normal')
+        b2=p2.chromium.launch();pg=b2.new_context(viewport={'width':390,'height':844},locale='pt-BR').new_page();gs=[];pg.route('**accounts.google.com/**',lambda r:(gs.append(r.request.url),r.abort()));pg.goto(S+'/app/');pg.wait_for_function('!!window.PortaGoogle',timeout=20000);pg.wait_for_selector('#ctEntrar:not([hidden])',timeout=15000);pg.wait_for_timeout(500)
+        ok(len(gs)==1 and gs[0]=='https://accounts.google.com/gsi/client' and pg.locator('#ctG').get_attribute('hidden') is not None,'tela de entrada pede o botão ao Google; se o Google não responde, o botão fica escondido e o código por e-mail segue valendo')
         pg.evaluate('c=>{window.PortaGoogle(c)}',gc('nina@exemplo.com',nome='Nina Teste'));pg.wait_for_selector('#ctPedir:not([hidden])',timeout=15000)
         ok(pg.input_value('#ctM')=='nina@exemplo.com' and pg.input_value('#ctN')=='Nina Teste' and pg.evaluate("document.querySelector('#ctM').readOnly") and 'Google' in pg.inner_text('#ctPedir .ct-erro'),'tela: Google sem cadastro abre o pedido com e-mail e nome preenchidos')
         pg.fill('#ctF','(88) 96666-3333');pg.fill('#ctR','@nina.teste');pg.select_option('#ctQ','comprador');pg.wait_for_selector('#ctOnde input');pg.check('#ctOnde input >> nth=0');pg.select_option('#ctT',index=1);pg.check('#ctA');pg.click('#ctPedir button:not(.ct-lk)')
@@ -192,7 +192,7 @@ try:
     ok(api('recado',t=tr,tipo='erro',texto='O mapa <b>não</b> abriu\nno celular',pg='/app/#p=-2.8,-40.4',tela='390x844')[1]=={'ok':True},'recado com conta é aceito')
     ok(api('recado',tipo='nota',nota=3)[1]=={'ok':True} and len(get('/__emails'))==n0+1,'nota sem texto é guardada sem e-mail; relato com texto avisa a equipe')
     fb=[v for k,v in get('/__cofre').items() if k.startswith('fb/')];rc=[x for x in fb if x['tipo']=='erro'][0]
-    ok(len(fb)==2 and rc['email']==E and rc['pg']=='/app/' and '2.8' not in json.dumps(rc),'recado guarda a conta e joga fora a localização que vier no endereço')
+    ok(len(fb)==2 and rc['email']==E and rc['pg']=='/app/' and '-40.4' not in json.dumps(rc),'recado guarda a conta e joga fora a localização que vier no endereço')
     ok('<' not in rc['texto'] and '\n' in rc['texto'],'recado guarda o texto sem marcação e com as quebras de linha')
     ok(api('adm_recado',t=tr,id=rc['id'])[0]==403 and len(api('adm_lista',t=ta)[1]['recados'])==2,'só administrador vê e resolve recados')
     ok(api('adm_recado',t=ta,id=rc['id'])[1]['recado']['feito']['por']=='admin@teste.dev' and api('adm_recado',t=ta,id=rc['id'],feito=False)[1]['recado']['feito'] is None and api('adm_recado',t=ta,id='../u/x')[0]==400,'administrador marca como resolvido e reabre')
