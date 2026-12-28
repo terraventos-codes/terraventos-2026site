@@ -4100,6 +4100,7 @@ export const oportunidadesData: OportunidadeDetalhe[] = [
 {
   id: "terreno-barrinha-760m-300m-praia",
   slug: "terreno-barrinha-760m-300m-praia",
+  unlisted: true, // só por link direto até o Bernardo aprovar (28/12/2026)
   title: "VENDA",
   searchTitle: "Terreno de 760 m² na Barrinha, a 300 m da Praia — Acaraú, CE",
   image: "/imoveis/terreno-barrinha-760m-300m-praia-01-lote-760m2-a-300m-da-praia.webp",
