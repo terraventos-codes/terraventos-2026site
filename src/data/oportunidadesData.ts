@@ -4108,23 +4108,25 @@ export const oportunidadesData: OportunidadeDetalhe[] = [
   propertyTitle: "TERRENO DE 760 m² NA BARRINHA, A 300 m DA PRAIA — ACARAÚ, CE",
   location: "Barrinha de Baixo, Aranaú, Acaraú - CE",
   rating: 5,
-  exclusiveText: "760 m² | 300 m da Praia | Acesso Direto | Posse com Processo no IDACE",
-  summaryDescription: "À venda: terreno de 760 m² na Barrinha de Baixo (Aranaú, Acaraú), a 300 m da praia, com acesso direto. Posse com processo de titulação no IDACE.",
+  exclusiveText: "760 m² | Casa Incluída | 300 m da Praia | Acesso Direto | Posse com Processo no IDACE",
+  summaryDescription: "À venda: terreno de 760 m² na Barrinha de Baixo (Aranaú, Acaraú), a 300 m da praia, com acesso direto e uma casa já incluída no valor. Posse com processo de titulação no IDACE.",
   about: [
     "Terreno de 760 m² na Barrinha de Baixo, em Aranaú (Acaraú-CE), a cerca de 300 m da Praia da Barrinha e com acesso direto.",
     "Fica numa área de casas e pousadas, perto da praia e do kite.",
+    "O terreno já tem uma casa, incluída no valor.",
     "Ao lado há outro terreno, de 1.278 m², da mesma família, e os dois podem ser negociados juntos.",
     "A Barrinha fica no litoral oeste do Ceará, vizinha ao Preá, com vento constante na maior parte do ano para o kitesurf. A documentação é de posse, com processo de titulação no IDACE. Fale com a Terra Ventos para receber a localização exata e mais informações."
   ],
   infra: [
     "Área total: 760 m²",
+    "Casa no terreno, incluída no valor",
     "Cerca de 300 m da Praia da Barrinha",
     "Acesso direto",
     "Pode ser negociado junto com o terreno vizinho, de 1.278 m²",
     "Posse com processo de titulação no IDACE",
     "Barrinha de Baixo, Aranaú, Acaraú - CE"
   ],
-  facilities: ["760 m²", "300 m da Praia", "Acesso Direto", "Processo no IDACE"],
+  facilities: ["760 m²", "Casa Incluída", "300 m da Praia", "Acesso Direto", "Processo no IDACE"],
   gallery: {
     main: "/imoveis/terreno-barrinha-760m-300m-praia-01-lote-760m2-a-300m-da-praia.webp",
     sideTop: "/imoveis/terreno-barrinha-760m-300m-praia-02-lote-760m2-distancia-ate-a-praia.webp",
