@@ -99,17 +99,15 @@ with sync_playwright() as p:
     abre('/app/');pg.set_input_files('#arq',os.path.join(RAIZ,'app/dados/mapa-prea-2022.jpg'));pg.wait_for_timeout(20000)
     for u in ('/app/precos/','/app/simulador/','/app/consulta/','/app/termos/','/app/admin/'):
         pg.goto(B+u);pg.wait_for_timeout(1800)
-    # medição: sem código não faz nada; com código, só fala com o Google depois do aceite e sem levar a localização
+    # medição: pede antes, só fala com o Google depois do aceite e nunca leva a localização
     g=[];pg.on('request',lambda q:g.append(q.url) if 'google' in q.url and 'fonts.g' not in q.url else None)
-    abre('/app/#p=-2.8196,-40.4061&n=Teste%205','#res .verd');ok(not g and pg.locator('#tvMedir').count()==0,'medição sem código: nenhum aviso e nenhum pedido ao Google')
-    fonte=open(os.path.join(RAIZ,'medir.js')).read();assert fonte.count("const ID = '';")==1
-    pg.route('**/medir.js',lambda r:r.fulfill(body=fonte.replace("const ID = '';","const ID = 'G-TESTE00000';"),content_type='text/javascript'))
-    pg.route('**googletagmanager.com/**',lambda r:r.fulfill(body='',content_type='text/javascript'))
-    abre('/app/precos/');abre('/app/#p=-2.8196,-40.4061&n=Teste%206','#res .verd');ok(pg.locator('#tvMedir').count()==1 and not g,'medição com código: pede antes e não chama o Google sem o aceite')
+    pg.route('**googletagmanager.com/**',lambda r:r.fulfill(body='',content_type='text/javascript'));pg.route('**google-analytics.com/**',lambda r:r.fulfill(body=''))
+    idm=re.search(r"const ID = '(G-[A-Z0-9]+)'",open(os.path.join(RAIZ,'medir.js')).read()).group(1)
+    pg.evaluate("localStorage.removeItem('tv-medir')");abre('/app/precos/');abre('/app/?medir=1#p=-2.8196,-40.4061&n=Teste%206','#res .verd');ok(pg.locator('#tvMedir').count()==1 and not g,'medição: pede antes e não chama o Google sem o aceite')
     pg.click('#tvMedir button >> nth=0');pg.wait_for_timeout(800)
     dl=json.dumps(pg.evaluate('JSON.parse(JSON.stringify(Array.from(window.dataLayer||[]).map(a=>Array.from(a))))'))
-    ok(len(g)==1 and 'G-TESTE00000' in g[0] and '2.8196' not in dl and '/app/' in dl and '"app"' in dl,'medição aceita: carrega o Google e manda só o caminho da página, no grupo app')
-    pg.unroute('**/medir.js')
+    ok(len(g)==1 and idm in g[0] and '2.8196' not in dl and '/app/' in dl and '"app"' in dl,'medição aceita: carrega o Google e manda só o caminho da página, no grupo app')
+    pg.evaluate("localStorage.setItem('tv-medir','nao')");abre('/app/precos/?medir=1');ok(pg.locator('#tvMedir').count()==0,'quem recusou a medição não é perguntado de novo')
     v=pg.evaluate('window.__csp||[]');ok(not csp and not v,'política de conteúdo: nenhuma recusa no app inteiro '+str((csp+v)[:4]))
     ok("'unsafe-inline'" not in CSP.split('script-src')[1].split(';')[0] and "'unsafe-eval'" not in CSP,'a política não aceita script embutido nem eval')
     b.close()
@@ -176,7 +174,7 @@ try:
     fx=re.search(r"ID_FIXO = '([^']*)'",open(os.path.join(REPO,'api/_google.js')).read()).group(1);fc=re.search(r"const GOOGLE_ID='([^']*)'",open(os.path.join(REPO,'public/app/conta.js')).read()).group(1)
     ok(fx==fc,'o ID do Google é o mesmo no servidor e no app')
     with sync_playwright() as p2:   # o mesmo caminho na tela de entrada, contra as funções de verdade
-        b2=p2.chromium.launch();pg=b2.new_context(viewport={'width':390,'height':844},locale='pt-BR').new_page();gs=[];pg.route('**accounts.google.com/**',lambda r:(gs.append(r.request.url),r.abort()));pg.goto(S+'/app/');pg.wait_for_function('!!window.PortaGoogle',timeout=20000);pg.wait_for_selector('#ctEntrar:not([hidden])',timeout=15000);pg.wait_for_timeout(500)
+        b2=p2.chromium.launch();pg=b2.new_context(viewport={'width':390,'height':844},locale='pt-BR').new_page();gs=[];pg.route('**accounts.google.com/**',lambda r:(gs.append(r.request.url),r.abort()));pg.goto(S+'/app/?google=1');pg.wait_for_function('!!window.PortaGoogle',timeout=20000);pg.wait_for_selector('#ctEntrar:not([hidden])',timeout=15000);pg.wait_for_timeout(500)
         ok(len(gs)==1 and gs[0]=='https://accounts.google.com/gsi/client' and pg.locator('#ctG').get_attribute('hidden') is not None,'tela de entrada pede o botão ao Google; se o Google não responde, o botão fica escondido e o código por e-mail segue valendo')
         pg.evaluate('c=>{window.PortaGoogle(c)}',gc('nina@exemplo.com',nome='Nina Teste'));pg.wait_for_selector('#ctPedir:not([hidden])',timeout=15000)
         ok(pg.input_value('#ctM')=='nina@exemplo.com' and pg.input_value('#ctN')=='Nina Teste' and pg.evaluate("document.querySelector('#ctM').readOnly") and 'Google' in pg.inner_text('#ctPedir .ct-erro'),'tela: Google sem cadastro abre o pedido com e-mail e nome preenchidos')

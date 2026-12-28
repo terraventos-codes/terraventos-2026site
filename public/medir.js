@@ -4,9 +4,11 @@
    - Privacidade: manda só o caminho da página. Nunca manda o que vem depois de # ou ? (no app, o # leva a localização do terreno),
      nem e-mail, nome, telefone ou coordenada. Não ponha esses dados em eventos.
    - Site e app ficam na mesma propriedade, separados pelo grupo de conteúdo: 'site', 'mapa' ou 'app'.
+   - No Google Analytics, a visualização de página por mudança de histórico, a pesquisa no site e a interação com formulário estão desligadas
+     de propósito: quem conta a troca de página do site é este arquivo, sempre só com o caminho.
    - Domínios do Google usados aqui estão liberados na política de conteúdo do vercel.json. */
 (() => {
-  const ID = '';   // código da propriedade GA4, no formato G-XXXXXXXXXX. Não é segredo: pode ficar no repositório.
+  const ID = 'G-2TK9M2M4Q2';   // propriedade GA4 "terraventos.com" (conta info@), fluxo "Site, mapa e app". Não é segredo. Vazio desliga tudo.
   const K = 'tv-medir', w = window, d = document;
   const le = () => { try { return localStorage.getItem(K) || ''; } catch (e) { return ''; } };
   const poe = (v) => { try { localStorage.setItem(K, v); } catch (e) { /* sem armazenamento: pergunta de novo na próxima visita */ } };
@@ -36,8 +38,15 @@
   Medir.escolha = () => { poe(''); aviso(); };
   w.Medir = Medir;
   if (!ID) return;
+  // só mede no site de verdade; em endereço de teste ou de prévia, só com ?medir=1
+  if (!/(^|\.)terraventos\.com$/.test(location.hostname) && !/[?&]medir=1/.test(location.search)) return;
   const comeca = () => { const e = le(); if (e === 'sim') liga(); else if (e !== 'nao') aviso(); };
   d.readyState === 'loading' ? d.addEventListener('DOMContentLoaded', comeca) : comeca();
+  /* site (React): cada troca de página conta como uma visualização, só com o caminho */
+  let caminho = location.pathname;
+  const trocou = () => setTimeout(() => { if (location.pathname === caminho) return; caminho = location.pathname; Medir('page_view', { page_title: d.title }); }, 300);
+  for (const f of ['pushState', 'replaceState']) { const o = history[f]; history[f] = function () { const r = o.apply(this, arguments); trocou(); return r; }; }
+  w.addEventListener('popstate', trocou);
   /* no app: conta cada Raio-X concluído, sem nenhum dado do terreno */
   const res = d.getElementById('res');
   if (res) { let tinha = false; new MutationObserver(() => { const tem = !!res.querySelector('.verd'); if (tem && !tinha) Medir('raiox_resultado'); tinha = tem; }).observe(res, { childList: true, subtree: true }); }

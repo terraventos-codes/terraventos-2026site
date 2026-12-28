@@ -241,7 +241,7 @@ O que protege e o que não protege. Ler antes de mexer em `api/`, em `vercel.jso
 
 ## Medição de uso (Google Analytics 4)
 
-- `public/medir.js`, carregado no site (`index.html`), no mapa público e nas páginas do app. **Enquanto `ID` estiver vazio, não faz nada.** Para ligar: criar a propriedade GA4, pôr o código `G-...` em `ID` e publicar.
+- `public/medir.js`, carregado no site (`index.html`), no mapa público e nas páginas do app. **Ligado desde 28/12/2026** com a propriedade "terraventos.com" (conta info@). `ID` vazio desliga tudo. Só roda em terraventos.com; em endereço de teste ou de prévia, só com `?medir=1`.
 - Só mede depois do aceite da pessoa (aviso próprio, escolha guardada no aparelho). Site, mapa e app ficam na mesma propriedade, separados por grupo de conteúdo.
 - Manda só o caminho da página. Nunca o que vem depois de `#` ou `?`, nem e-mail, nome, telefone ou coordenada. Evento novo: `window.Medir('nome_do_evento')`, sem dado pessoal.
 - Os domínios do Google já estão na política de conteúdo do `vercel.json`. Teste: dentro do `teste_seguranca.py`.

@@ -94,7 +94,8 @@ const comGoogle=async cred=>{const f=$('#ctEntrar');er(f);ocupa(f,true,t('confer
 window.PortaGoogle=comGoogle;
 /* o botão só é pedido ao Google quando a tela de entrada aparece: quem já está com a conta aberta não fala com o Google */
 var gLigado;
-function ligaGoogle(){if(gLigado||!GOOGLE_ID||!(GOOGLE_ABERTO||qs.has('google')))return;gLigado=true;const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;
+function ligaGoogle(){if(gLigado||!GOOGLE_ID||!((GOOGLE_ABERTO&&/(^|\.)terraventos\.com$/.test(location.hostname))||qs.has('google')))return;   // o ID só vale no site de verdade; em endereço de teste ou de prévia, só com ?google=1
+ gLigado=true;const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;
   s.onload=()=>{try{google.accounts.id.initialize({client_id:GOOGLE_ID,callback:x=>comGoogle(x.credential),ux_mode:'popup',auto_select:false,itp_support:true});
     google.accounts.id.renderButton($('#ctGbt'),{type:'standard',theme:'outline',size:'large',shape:'pill',text:'continue_with',logo_alignment:'center',width:300,locale:lg});$('#ctG').hidden=false}catch(e){}};
   document.head.appendChild(s)}
