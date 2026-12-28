@@ -177,7 +177,7 @@ try:
     ok(fx==fc,'o ID do Google é o mesmo no servidor e no app')
     with sync_playwright() as p2:   # o mesmo caminho na tela de entrada, contra as funções de verdade
         b2=p2.chromium.launch();pg=b2.new_context(viewport={'width':390,'height':844},locale='pt-BR').new_page();pg.goto(S+'/app/');pg.wait_for_function('!!window.PortaGoogle',timeout=20000)
-        ok(pg.locator('#ctG').get_attribute('hidden') is not None,'sem ID do Google configurado o botão não aparece')
+        ok(pg.locator('#ctG').get_attribute('hidden') is not None,'enquanto o app do Google não está publicado, o botão não aparece no endereço normal')
         pg.evaluate('c=>{window.PortaGoogle(c)}',gc('nina@exemplo.com',nome='Nina Teste'));pg.wait_for_selector('#ctPedir:not([hidden])',timeout=15000)
         ok(pg.input_value('#ctM')=='nina@exemplo.com' and pg.input_value('#ctN')=='Nina Teste' and pg.evaluate("document.querySelector('#ctM').readOnly") and 'Google' in pg.inner_text('#ctPedir .ct-erro'),'tela: Google sem cadastro abre o pedido com e-mail e nome preenchidos')
         pg.fill('#ctF','(88) 96666-3333');pg.fill('#ctR','@nina.teste');pg.select_option('#ctQ','comprador');pg.wait_for_selector('#ctOnde input');pg.check('#ctOnde input >> nth=0');pg.select_option('#ctT',index=1);pg.check('#ctA');pg.click('#ctPedir button:not(.ct-lk)')

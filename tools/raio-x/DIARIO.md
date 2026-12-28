@@ -2,6 +2,7 @@
 
 Uma linha por mudança, a mais nova em cima: data, quem, o que mudou, o que ficou pendente.
 
+- 2026-12-28 · Bernardo · **Entrada com Google: ID de cliente criado (conta info@, projeto My First Project) e ligado em modo de teste.** O botão só aparece com `?google=1` no endereço e só entram as contas de teste cadastradas no Google. Para abrir a todos: publicar o app no Google (pede link de política de privacidade na página de branding) e passar `GOOGLE_ABERTO` a `true` em `conta.js`.
 - 2026-12-28 · Bernardo · **Entrada com Google preparada, ainda desligada.** Arquivo novo `api/_google.js`, ação `google` em `api/conta.js`, botão em `conta.js`. Falta o ID de cliente OAuth (o mesmo valor em `ID_FIXO` e em `GOOGLE_ID`). A abertura de sessão virou a função `abre`, usada pelo código e pelo Google.
 - 2026-12-28 · Bernardo · **Medição de uso preparada, ainda desligada.** `public/medir.js` no site, no mapa e no app: Google Analytics 4 com aviso de aceite, sem localização nem dado pessoal. Falta só o código `G-...` da propriedade (conta info@) em `ID`.
 - 2026-12-28 · Bernardo · **Ajuda e feedback.** Arquivo novo `public/app/ajuda.js`: "Fale com a gente" na caixa de ajuda (problema, sugestão, dúvida), "Ajuda e feedback" no menu e a pergunta "Este Raio-X ajudou?" depois do resultado. Tudo cai no painel de acessos (bloco novo) e chega por e-mail aos administradores. Texto de ajuda do resultado atualizado para crítico, para conferir e pontos positivos.

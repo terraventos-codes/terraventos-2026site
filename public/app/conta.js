@@ -11,7 +11,8 @@ const api=(a,d={})=>fetch('/api/conta',{method:'POST',headers:{'Content-Type':'a
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const t=(k,v)=>window.Idi?window.Idi.t(k,v):k;   // textos em cinco idiomas: ver i18n.js
 const msg=e=>{const k='m.'+e,x=t(k);return x===k?t('m.banco'):x},MSG=new Proxy({},{get:(_,e)=>msg(String(e))});
-const GOOGLE_ID='';   // ID de cliente OAuth do Google (público). Vazio: sem botão do Google. Tem de ser igual ao ID_FIXO de api/_google.js
+const GOOGLE_ID='107675842500-bqqnk4ek3lk4dk2ec7cchl3nncl17j4r.apps.googleusercontent.com';   // ID de cliente OAuth do Google (público). Vazio: sem botão do Google. Tem de ser igual ao ID_FIXO de api/_google.js
+const GOOGLE_ABERTO=false;   // false: o app no Google ainda está em teste e o botão só aparece com ?google=1 no endereço. Passar a true quando o app for publicado no Google
 const lg=window.Idi?window.Idi.lang:'pt',qs=new URLSearchParams(location.search),rf=(qs.get('ref')||'').toUpperCase();
 if(qs.has('ref')){if(/^[A-Z0-9]{6}$/.test(rf)&&!le(GS))poe(GR,rf);   // convite só vale para quem ainda não tem conta neste aparelho; depois sai do endereço
   try{const u=new URL(location.href);u.searchParams.delete('ref');history.replaceState(null,'',u)}catch(e){}}
@@ -91,7 +92,7 @@ const comGoogle=async cred=>{const f=$('#ctEntrar');er(f);ocupa(f,true,t('confer
   if(r.erro==='sem_cadastro'){gCred=cred;mailAtual=r.email;$('#ctM').value=r.email;$('#ctM').readOnly=true;if(r.nome&&!$('#ctN').value)$('#ctN').value=r.nome;mostra('ctPedir');er($('#ctPedir'),t('g.falta'));return}
   er(f,msg(r.erro))};
 window.PortaGoogle=comGoogle;
-if(GOOGLE_ID){const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;
+if(GOOGLE_ID&&(GOOGLE_ABERTO||qs.has('google'))){const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;
   s.onload=()=>{try{google.accounts.id.initialize({client_id:GOOGLE_ID,callback:x=>comGoogle(x.credential),ux_mode:'popup',auto_select:false,itp_support:true});
     google.accounts.id.renderButton($('#ctGbt'),{type:'standard',theme:'outline',size:'large',shape:'pill',text:'continue_with',logo_alignment:'center',width:300,locale:lg});$('#ctG').hidden=false}catch(e){}};
   document.head.appendChild(s)}

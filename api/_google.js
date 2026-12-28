@@ -5,7 +5,7 @@
 // e pôr o mesmo valor em ID_FIXO (aqui) e em GOOGLE_ID (public/app/conta.js). Vazio, a entrada com Google fica desligada.
 import { createPublicKey, verify } from 'node:crypto';
 
-export const ID_FIXO = '';
+export const ID_FIXO = '107675842500-bqqnk4ek3lk4dk2ec7cchl3nncl17j4r.apps.googleusercontent.com';
 export const idGoogle = () => process.env.RAIOX_GOOGLE_ID || ID_FIXO;
 // só o servidor de teste (127.0.0.1) pode trocar o endereço das chaves
 const CERTS = () => (/^http:\/\/127\.0\.0\.1:\d+\//.test(process.env.RAIOX_GOOGLE_CERTS || '') ? process.env.RAIOX_GOOGLE_CERTS : 'https://www.googleapis.com/oauth2/v3/certs');
