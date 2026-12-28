@@ -4292,7 +4292,6 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
   {
     id: "terreno-barrinha-760m-300m-praia",
     slug: "terreno-barrinha-760m-300m-praia",
-    unlisted: true, // só por link direto até o Bernardo aprovar (28/12/2026)
     title: "FOR SALE",
     searchTitle: "760 sqm Lot in Barrinha, 300 m from the Beach — Acaraú, CE",
     image: "/imoveis/terreno-barrinha-760m-300m-praia-01-lote-760m2-a-300m-da-praia.webp",
@@ -6965,7 +6964,6 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
   {
     id: "terreno-barrinha-760m-300m-praia",
     slug: "terreno-barrinha-760m-300m-praia",
-    unlisted: true, // só por link direto até o Bernardo aprovar (28/12/2026)
     title: "EN VENTA",
     searchTitle: "Terreno de 760 m² en Barrinha, a 300 m de la Playa — Acaraú, CE",
     image: "/imoveis/terreno-barrinha-760m-300m-praia-01-lote-760m2-a-300m-da-praia.webp",
