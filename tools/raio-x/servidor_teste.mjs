@@ -6,9 +6,16 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { generateKeyPairSync, createSign } from 'node:crypto';
 const PORTA = +(process.argv[2] || 8140), FALSO = PORTA + 1, CHAVE = 'chave-de-teste';
 Object.assign(process.env, { VITE_SUPABASE_URL: `http://127.0.0.1:${FALSO}`, SUPABASE_SERVICE_ROLE_KEY: CHAVE, BREVO_API_KEY: 'brevo-de-teste', RAIOX_BREVO_URL: `http://127.0.0.1:${FALSO}/brevo`, RAIOX_BREVO_API: `http://127.0.0.1:${FALSO}/brevo-api`, RAIOX_ADMINS: 'admin@teste.dev', RAIOX_VIGIA_LISTA: `http://127.0.0.1:${FALSO}/vigia-lista`, RAIOX_VIGIA_HORAS: '0' });
 for (const k of ['RAIOX_INTERNO', 'RAIOX_INTERNO_V', 'RAIOX_SENHA']) delete process.env[k];
+/* Google de mentira: um par de chaves criado na hora. GET /__google?email=... devolve uma credencial assinada como a do Google (só no teste). */
+const GID = 'teste-raiox.apps.googleusercontent.com', gk = generateKeyPairSync('rsa', { modulusLength: 2048 }), gk2 = generateKeyPairSync('rsa', { modulusLength: 2048 });
+Object.assign(process.env, { RAIOX_GOOGLE_ID: GID, RAIOX_GOOGLE_CERTS: `http://127.0.0.1:${FALSO}/google-certs` });
+const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+const credGoogle = (q) => { const s = Math.floor(Date.now() / 1000), h = b64({ alg: 'RS256', kid: 'k1', typ: 'JWT' }), c = b64({ iss: q.get('iss') || 'https://accounts.google.com', aud: q.get('aud') || GID, email: q.get('email'), email_verified: q.get('verificado') !== '0', name: q.get('nome') || '', iat: s - 5, exp: s + (+(q.get('vale') || 3600)) });
+  return `${h}.${c}.${createSign('RSA-SHA256').update(`${h}.${c}`).sign(q.get('falsa') ? gk2.privateKey : gk.privateKey).toString('base64url')}`; };
 const corpo = (req) => new Promise((ok) => { let b = ''; req.on('data', (x) => (b += x)); req.on('end', () => ok(b)); });
 const j = (res, st, d) => { res.writeHead(st, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(d)); };
 
@@ -17,6 +24,7 @@ const baldes = new Map(), emails = [], crm = new Map();   // crm: contatos grava
 let leiNova = false;   // GET /__lei-nova faz a página de leis de mentira ganhar uma lei, para testar o vigia das fontes
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x'), b = await corpo(req);
+  if (u.pathname === '/google-certs') return j(res, 200, { keys: [{ ...gk.publicKey.export({ format: 'jwk' }), kid: 'k1', alg: 'RS256', use: 'sig' }] });
   if (u.pathname === '/brevo') { if (req.headers['api-key'] !== 'brevo-de-teste') return j(res, 401, {}); emails.push(JSON.parse(b)); return j(res, 201, { messageId: 'x' }); }
   if (u.pathname.startsWith('/brevo-api/')) {   // contatos da Brevo: cria ou atualiza juntando listas e campos, apaga e confere a lista
     if (req.headers['api-key'] !== 'brevo-de-teste') return j(res, 401, {});
@@ -59,6 +67,7 @@ const TIPO = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
   if (u.pathname === '/__emails') return j(res, 200, emails);
+  if (u.pathname === '/__google') return j(res, 200, { cred: credGoogle(u.searchParams) });
   if (u.pathname === '/__crm') return j(res, 200, Object.fromEntries(crm));
   if (u.pathname === '/__lei-nova') { leiNova = true; return j(res, 200, {}); }
   if (u.pathname === '/__cofre' && req.method === 'POST') {   // só no teste: grava fichas direto no cofre falso (para pular esperas de tempo)

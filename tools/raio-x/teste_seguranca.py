@@ -158,6 +158,32 @@ try:
     ok(api('adm_muda',t=t1b,id=uid,o='exporta_sim')[0]==403,'só administrador libera exportação')
     ok(api('adm_muda',t=ta,id=uid,o='encerrar')[0]==200 and api('eu',t=t1b)[0]==401,'administrador desconecta todos os aparelhos')
     p=ficha(E);ok(api('adm_lista',t=ta)[0]==200 and 'entradas30' in [x for x in api('adm_lista',t=ta)[1]['usuarios'] if x['email']==E][0],'painel mostra aparelhos e entradas')
+    # entrada com Google (o servidor de teste assina credenciais com uma chave própria)
+    gc=lambda email,**k:get('/__google?'+urllib.parse.urlencode({'email':email,**k}))['cred']
+    G='gui@exemplo.com';ne=len(get('/__emails'))
+    st,r=api('google',ip='2.2.2.2',cred=gc(G,nome='Gui Teste'),d='aparelho-gui-0001')
+    ok(st==200 and r=={'erro':'sem_cadastro','email':G,'nome':'Gui Teste'},'Google sem cadastro: devolve e-mail e nome para completar o pedido')
+    dados=dict(nome='Gui Teste',email=G,fone='(88) 97777-2222',rede='@gui.teste',perfil='comprador',q=dict(onde=['prea'],tipo='terreno'),aceite=True)
+    st,r=api('cadastro',ip='2.2.2.2',g=gc(G),d='aparelho-gui-0001',**dados)
+    ok(bool(r.get('t')) and r['eu']['status']=='pendente' and not [m for m in get('/__emails')[ne:] if m['to'][0]['email']==G],'cadastro com Google: entra direto, fica pendente e não manda código')
+    st,r2=api('google',ip='2.2.2.2',cred=gc(G),d='aparelho-gui-0002')
+    ok(bool(r2.get('t')) and api('eu',t=r2['t'])[0]==200 and len(ficha(G)['sess'])==2,'Google com cadastro: abre sessão, dentro do limite de aparelhos')
+    ruins={'chave falsa':gc(G,falsa=1),'outro destinatário':gc(G,aud='outro.apps.googleusercontent.com'),'vencida':gc(G,vale=-120),'e-mail não verificado':gc(G,verificado=0),'outro emissor':gc(G,iss='https://exemplo.com'),'lixo':'a.b.c'}
+    rr={k:api('google',ip='2.2.2.%d'%(3+i),cred=v) for i,(k,v) in enumerate(ruins.items())}
+    ok(all(v[0]==401 and v[1]=={'erro':'google'} for v in rr.values()),'credencial do Google recusada: '+', '.join(k for k,v in rr.items() if v[0]==401))
+    st,r=api('cadastro',ip='2.2.2.2',g=gc('outra@exemplo.com'),**{**dados,'email':'lia@exemplo.com','nome':'Lia Teste'})
+    ok(r=={'ok':True},'cadastro com credencial de outro e-mail cai no código por e-mail')
+    fx=re.search(r"ID_FIXO = '([^']*)'",open(os.path.join(REPO,'api/_google.js')).read()).group(1);fc=re.search(r"const GOOGLE_ID='([^']*)'",open(os.path.join(REPO,'public/app/conta.js')).read()).group(1)
+    ok(fx==fc,'o ID do Google é o mesmo no servidor e no app')
+    with sync_playwright() as p2:   # o mesmo caminho na tela de entrada, contra as funções de verdade
+        b2=p2.chromium.launch();pg=b2.new_context(viewport={'width':390,'height':844},locale='pt-BR').new_page();pg.goto(S+'/app/');pg.wait_for_function('!!window.PortaGoogle',timeout=20000)
+        ok(pg.locator('#ctG').get_attribute('hidden') is not None,'sem ID do Google configurado o botão não aparece')
+        pg.evaluate('c=>{window.PortaGoogle(c)}',gc('nina@exemplo.com',nome='Nina Teste'));pg.wait_for_selector('#ctPedir:not([hidden])',timeout=15000)
+        ok(pg.input_value('#ctM')=='nina@exemplo.com' and pg.input_value('#ctN')=='Nina Teste' and pg.evaluate("document.querySelector('#ctM').readOnly") and 'Google' in pg.inner_text('#ctPedir .ct-erro'),'tela: Google sem cadastro abre o pedido com e-mail e nome preenchidos')
+        pg.fill('#ctF','(88) 96666-3333');pg.fill('#ctR','@nina.teste');pg.select_option('#ctQ','comprador');pg.wait_for_selector('#ctOnde input');pg.check('#ctOnde input >> nth=0');pg.select_option('#ctT',index=1);pg.check('#ctA');pg.click('#ctPedir button:not(.ct-lk)')
+        pg.wait_for_function("!!localStorage.getItem('tv-raiox-sessao')",timeout=15000);pg.wait_for_timeout(600)
+        ok(ficha('nina@exemplo.com')['status']=='pendente' and pg.locator('#ctEspera:not([hidden])').count()==1,'tela: pedido enviado com Google entra sem código e fica aguardando aprovação')
+        b2.close()
     # ajuda e feedback no servidor
     ok(api('recado',tipo='erro',texto='oi')[0]==400 and api('recado',tipo='nota')[0]==400,'recado sem texto (ou nota sem valor) é recusado')
     ok(api('recado',tipo='ideia',texto='texto de robô',site='x')[1]=={'ok':True} and not [k for k in get('/__cofre') if k.startswith('fb/')],'recado de robô: finge que deu certo e não grava')

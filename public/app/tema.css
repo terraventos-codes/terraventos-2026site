@@ -247,3 +247,10 @@ input[type=text],input[type=search],input[type=email],input[type=number],input[t
 .opina{margin:22px 0 4px;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:#fff}
 .opina .op-f{margin-top:4px}
 @media print{.opina{display:none!important}}
+
+/* ---- entrada com Google (conta.js) ---- */
+.ct-g[hidden]{display:none}
+.ct-g{margin:4px 0 14px}
+#ctGbt{min-height:44px;display:flex;justify-content:flex-start}
+.ct-ou{display:flex;align-items:center;gap:12px;margin:14px 0 0;color:var(--mut);font-size:14px}
+.ct-ou::before,.ct-ou::after{content:"";flex:1;height:1px;background:var(--line)}

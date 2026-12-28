@@ -245,3 +245,10 @@ O que protege e o que não protege. Ler antes de mexer em `api/`, em `vercel.jso
 - Só mede depois do aceite da pessoa (aviso próprio, escolha guardada no aparelho). Site, mapa e app ficam na mesma propriedade, separados por grupo de conteúdo.
 - Manda só o caminho da página. Nunca o que vem depois de `#` ou `?`, nem e-mail, nome, telefone ou coordenada. Evento novo: `window.Medir('nome_do_evento')`, sem dado pessoal.
 - Os domínios do Google já estão na política de conteúdo do `vercel.json`. Teste: dentro do `teste_seguranca.py`.
+
+## Entrada com Google (dezembro de 2026)
+
+- Pronta e **desligada até entrar o ID de cliente OAuth**. Para ligar: criar no Google Cloud (conta info@) um ID de cliente do tipo "Aplicativo da Web", com origem JavaScript autorizada `https://www.terraventos.com`, e pôr o mesmo valor em `ID_FIXO` (`api/_google.js`) e em `GOOGLE_ID` (`public/app/conta.js`). O ID é público; não há segredo de cliente.
+- Como funciona: o botão do Google entrega ao navegador uma credencial assinada; `api/conta.js` (ação `google`) confere a assinatura com as chaves públicas do Google, o destinatário, a validade e se o e-mail é verificado. O Google só substitui o código por e-mail: aprovação, limite de aparelhos e aviso de aparelho novo continuam iguais.
+- Sem cadastro, a pessoa cai no pedido de acesso com e-mail e nome preenchidos e entra sem código ao enviar. O código por e-mail continua como alternativa (o Google recusa navegadores embutidos, como o do Instagram).
+- Os domínios do Google já estão na política de conteúdo do `vercel.json`. Teste: dentro do `teste_seguranca.py`, com um Google de mentira no `servidor_teste.mjs`. O botão real só dá para conferir com o ID de verdade.

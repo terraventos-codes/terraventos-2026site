@@ -11,6 +11,7 @@ const api=(a,d={})=>fetch('/api/conta',{method:'POST',headers:{'Content-Type':'a
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const t=(k,v)=>window.Idi?window.Idi.t(k,v):k;   // textos em cinco idiomas: ver i18n.js
 const msg=e=>{const k='m.'+e,x=t(k);return x===k?t('m.banco'):x},MSG=new Proxy({},{get:(_,e)=>msg(String(e))});
+const GOOGLE_ID='';   // ID de cliente OAuth do Google (público). Vazio: sem botão do Google. Tem de ser igual ao ID_FIXO de api/_google.js
 const lg=window.Idi?window.Idi.lang:'pt',qs=new URLSearchParams(location.search),rf=(qs.get('ref')||'').toUpperCase();
 if(qs.has('ref')){if(/^[A-Z0-9]{6}$/.test(rf)&&!le(GS))poe(GR,rf);   // convite só vale para quem ainda não tem conta neste aparelho; depois sai do endereço
   try{const u=new URL(location.href);u.searchParams.delete('ref');history.replaceState(null,'',u)}catch(e){}}
@@ -37,6 +38,7 @@ function respostas(pf){const v=i=>($(i)||{}).value||'',q={};
 const C=document.createElement('div');C.id='conta';
 C.innerHTML=`${window.Idi?window.Idi.seletor():''}<form id="ctAbre" novalidate><h1>Raio-X do litoral</h1><p class="porta-lead">${t('abre')}</p></form>
 <form id="ctEntrar" novalidate hidden><h1>Raio-X do litoral</h1><p class="porta-lead">${t('ent.lead')}</p>
+  <div class="ct-g" id="ctG" hidden><div id="ctGbt"></div><p class="ct-ou"><span>${t('ent.ou')}</span></p></div>
   <label for="ctE">${t('ent.email')}</label><input id="ctE" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false">
   <button>${t('ent.bt')}</button><p class="ct-erro" role="alert"></p>
   <p class="ct-links"><button type="button" class="ct-lk" data-vai="ctPedir">${t('ent.pedir')}</button><a class="ct-lk" id="ctVender" target="_blank" rel="noopener" href="https://wa.me/5585985572807?text=${encodeURIComponent('Olá! Quero vender um imóvel no litoral. Vim pelo Raio-X.')}">${t('ent.vender')}</a><button type="button" class="ct-lk" data-vai="portaF" id="ctEquipe">${t('ent.equipe')}</button></p></form>
@@ -82,6 +84,17 @@ $('#ctEntrar').onsubmit=async e=>{e.preventDefault();const f=e.target,m=$('#ctE'
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)){er(f,MSG.email_invalido);$('#ctE').focus();return}
   mailAtual=m;ocupa(f,true,t('enviando'));const r=await api('codigo',{email:m,lang:lg});ocupa(f,false);
   if(r.ok||r.erro==='espere'){$('#ctPara').textContent=m;$('#ctC').value='';mostra('ctCod');er($('#ctCod'),r.ok?'':MSG.espere)}else er(f,msg(r.erro))};
+/* entrada com Google: o Google confirma o e-mail no lugar do código. Sem cadastro, abre o pedido de acesso já com e-mail e nome */
+let gCred='';
+const comGoogle=async cred=>{const f=$('#ctEntrar');er(f);ocupa(f,true,t('conferindo'));const r=await api('google',{cred,d:aparelho(),lang:lg});ocupa(f,false);
+  if(r.t){poe(GS,r.t);poe(GR,'');decide(r.eu);return}
+  if(r.erro==='sem_cadastro'){gCred=cred;mailAtual=r.email;$('#ctM').value=r.email;$('#ctM').readOnly=true;if(r.nome&&!$('#ctN').value)$('#ctN').value=r.nome;mostra('ctPedir');er($('#ctPedir'),t('g.falta'));return}
+  er(f,msg(r.erro))};
+window.PortaGoogle=comGoogle;
+if(GOOGLE_ID){const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;
+  s.onload=()=>{try{google.accounts.id.initialize({client_id:GOOGLE_ID,callback:x=>comGoogle(x.credential),ux_mode:'popup',auto_select:false,itp_support:true});
+    google.accounts.id.renderButton($('#ctGbt'),{type:'standard',theme:'outline',size:'large',shape:'pill',text:'continue_with',logo_alignment:'center',width:300,locale:lg});$('#ctG').hidden=false}catch(e){}};
+  document.head.appendChild(s)}
 $('#ctDeNovo').onclick=async()=>{const f=$('#ctCod');er(f,t('enviando'));const r=await api('codigo',{email:mailAtual,lang:lg});er(f,r.ok?t('cod.novo'):msg(r.erro))};
 $('#ctCod').onsubmit=async e=>{e.preventDefault();const f=e.target,c=$('#ctC').value.replace(/\D/g,'');er(f);
   if(c.length!==6){er(f,MSG.codigo);$('#ctC').focus();return}
@@ -95,7 +108,8 @@ $('#ctPedir').onsubmit=async e=>{e.preventDefault();const f=e.target,m=$('#ctM')
     :(pf==='comprador'||pf==='vendedor')&&!q.onde.length?['perfil_q','#ctOnde input']:(pf==='comprador'||pf==='vendedor')&&!q.tipo?['perfil_q','#ctT']:pf==='corretor'&&q.creci.length<3?['perfil_q','#ctK']:!$('#ctA').checked?['aceite','#ctA']:null;
   if(falta){er(f,MSG[falta[0]]);$(falta[1]).focus();return}
   mailAtual=m;ocupa(f,true,t('enviando'));
-  const r=await api('cadastro',{nome:$('#ctN').value,email:m,fone:$('#ctF').value,rede:$('#ctR').value,perfil:pf,q,ref:le(GR),aceite:true,site:$('#ctS').value,lang:lg});ocupa(f,false);
+  const r=await api('cadastro',{nome:$('#ctN').value,email:m,fone:$('#ctF').value,rede:$('#ctR').value,perfil:pf,q,ref:le(GR),aceite:true,site:$('#ctS').value,lang:lg,g:gCred&&m===mailAtual?gCred:undefined});ocupa(f,false);
+  if(r.t){poe(GS,r.t);poe(GR,'');decide(r.eu);return}
   if(r.ok||r.erro==='espere'){$('#ctPara').textContent=m;$('#ctC').value='';mostra('ctCod');er($('#ctCod'),r.existe?t('cod.existe'):r.ok?'':MSG.espere)}
   else{er(f,msg(r.erro));const c={rede:'#ctR',nome:'#ctN',email_invalido:'#ctM',perfil:'#ctQ',fone:'#ctF'}[r.erro];c&&$(c).focus()}};
 $('#ctEspera').onsubmit=async e=>{e.preventDefault();const f=e.target;er(f);ocupa(f,true,t('verificando'));const r=await api('eu',{t:le(GS)});ocupa(f,false);

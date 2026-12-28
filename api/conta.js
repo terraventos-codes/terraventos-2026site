@@ -9,6 +9,7 @@ import { randomInt } from 'node:crypto';
 import { createHash } from 'node:crypto';
 import { temCofre, le, grava, vaga, apaga, lista, todos, marca, igual, idDe, ficha, leFicha, leSessao, novaSessao, limite, anota, aparelho, redeDe } from './_cofre.js';
 import { crm, crmApaga, crmOk, qualifica, busca, fone as limpaFone, PRAIAS, FAIXAS, DOCS } from './_crm.js';
+import { confereGoogle } from './_google.js';
 
 const SITE = 'https://www.terraventos.com';
 const ADMINS = () => (process.env.RAIOX_ADMINS || 'info@terraventos.com').toLowerCase().split(/[,\s]+/).filter(Boolean);
@@ -138,6 +139,31 @@ export default async function handler(req, res) {
     }
     const mail = String(c.email || '').trim().toLowerCase().slice(0, 120);
 
+    // confirma o cadastro (na primeira vez) e abre a sessão deste aparelho; serve ao código do e-mail e à entrada com Google
+    const abre = async (u, id) => {
+      const primeira = u.status === 'novo';
+      delete u.login; delete u.erros; u.ultimo = agora();
+      // sessão deste aparelho: o mesmo aparelho troca a sessão antiga pela nova; aparelho novo entra na lista e, passando do limite, sai o mais antigo
+      const sx = novaSessao(), ap = apDe(c.d), antes = u.sess || [], jaTinha = !!ap && antes.some((x) => x.d === ap);
+      u.sess = [...antes.filter((x) => !ap || x.d !== ap), { s: sx, d: ap, em: agora(), ult: agora(), ap: aparelho(req), r: redeDe(req) }].sort((a, b) => String(a.ult).localeCompare(String(b.ult))).slice(-MAX_AP(u));
+      u.ent = [...(u.ent || []).slice(-39), { em: agora(), r: redeDe(req), ap: aparelho(req) }];
+      const avisaNovo = !primeira && !jaTinha && antes.length > 0;
+      if (primeira) { u.status = admin(u) ? 'aprovado' : 'pendente'; u.confirmado = agora(); if (admin(u)) u.aprovado = agora(); if (!admin(u)) u.ev = [{ em: agora(), t: 'cadastro' }]; }
+      await grava(`u/${id}.json`, u);
+      if (primeira) await crm(u);
+      if (primeira && u.status === 'pendente') {
+        await somaIndicacao(u.ref, 'cad');
+        await avisaAdmins(`Novo pedido de acesso ao Raio-X: ${u.nome}`, carta('Novo pedido de acesso',
+          `<p style="margin:0 0 6px"><b>${esc(u.nome)}</b> (${esc(PERFIS[u.perfil])})</p><p style="margin:0 0 6px">${esc(u.email)}${u.fone ? ' · ' + (zap(u.fone) ? `<a href="${zap(u.fone)}" style="color:#15242f">${esc(u.fone)}</a>` : esc(u.fone)) : ''}</p>${busca(u) ? `<p style="margin:0 0 6px">${esc(busca(u))}</p>` : ''}${u.perfil === 'corretor' ? '<p style="margin:0 0 6px"><b>Corretor:</b> aprove só como parceiro (comissão em 50/50).</p>' : ''}<p style="margin:0 0 6px"><a href="${esc(u.rede)}" style="color:#15242f">${esc(u.rede)}</a></p>${u.ref ? `<p style="margin:0 0 6px">Veio pelo link de indicação ${esc(u.ref)}.</p>` : ''}<p style="margin:14px 0 0">Confira o perfil e aprove ou recuse no painel.</p>`,
+          ['Abrir o painel de acessos', `${SITE}/app/admin/`]), `Novo pedido de acesso ao Raio-X\n${u.nome} (${PERFIS[u.perfil]})\n${u.email}${u.fone ? ' · ' + u.fone : ''}\n${busca(u) ? busca(u) + '\n' : ''}${u.rede}\n${u.ref ? 'Indicação: ' + u.ref + '\n' : ''}Painel: ${SITE}/app/admin/`, u.email);
+      }
+      if (avisaNovo) {   // a dona da conta fica sabendo quando ela é aberta em outro aparelho
+        const m = EM[lng(u.lang)], quando = new Date().toLocaleString(lng(u.lang) === 'pt' ? 'pt-BR' : lng(u.lang), { timeZone: 'America/Fortaleza', dateStyle: 'short', timeStyle: 'short' }), l1 = m.nov_1.replace('{ap}', aparelho(req)).replace('{quando}', quando), l2 = m.nov_2.replace('{n}', MAX_AP(u));
+        await email(u.email, m.nov_a, carta(m.nov_t, `<p style="margin:0 0 12px">${esc(l1)}</p><p style="margin:0;font-size:14px;color:#5f6a6c">${esc(l2)}</p>`, null, u.lang), `${l1}\n${l2}`, 'info@terraventos.com');
+      }
+      return sai({ ok: true, t: ficha(id, 30, sx), eu: publico(u) });
+    };
+
     if (c.a === 'cadastro') {
       if (c.site) return sai({ ok: true });   // campo invisível: só robô preenche
       const nome = limpa(c.nome), red = rede(c.rede);
@@ -150,8 +176,9 @@ export default async function handler(req, res) {
       if (ql.falta) return sai({ erro: 'perfil_q' }, 400);
       if (c.aceite !== true) return sai({ erro: 'aceite' }, 400);
       if (!(await limite(req, 'cad', 8))) return sai({ erro: 'muitos' }, 429);
-      const id = idDe(mail);
+      const id = idDe(mail), g = c.g ? await confereGoogle(c.g) : null, peloGoogle = !!g && g.email === mail;   // o Google já confirmou este e-mail: não precisa de código
       let u = await le(`u/${id}.json`);
+      if (u && u.status !== 'novo' && peloGoogle) return abre(u, id);
       if (u && u.status !== 'novo') { const e = await mandaCodigo(u); return e ? sai({ erro: e }) : sai({ ok: true, existe: true }); }
       if (!u) {
         let ref = String(c.ref || '').toUpperCase();
@@ -159,8 +186,21 @@ export default async function handler(req, res) {
         u = { id, email: mail, status: 'novo', cod: await novoCodigo(id), ref, ind: { cad: 0, apr: 0 }, criado: agora() };
       }
       Object.assign(u, { nome, rede: red, fone: tel, q: ql.q, perfil: c.perfil, lang: lng(c.lang), aceite: `cadastro|${agora()}` });
+      if (peloGoogle) return abre(u, id);
       const e = await mandaCodigo(u);
       return e ? sai({ erro: e }) : sai({ ok: true });
+    }
+
+    if (c.a === 'google') {   // entrada com Google: a credencial assinada pelo Google confirma o e-mail no lugar do código
+      if (!(await limite(req, 'ggl', 40))) return sai({ erro: 'muitos' }, 429);
+      const g = await confereGoogle(c.cred);
+      if (g.erro) { if (g.erro === 'google') await espera(400); return sai({ erro: g.erro }, g.erro === 'google' ? 401 : 200); }
+      const id = idDe(g.email);
+      let u = await le(`u/${id}.json`);
+      if (!u && ADMINS().includes(g.email)) u = { id, email: g.email, nome: 'Equipe Terra Ventos', rede: '', perfil: 'equipe', status: 'novo', cod: await novoCodigo(id), ref: '', ind: { cad: 0, apr: 0 }, criado: agora() };
+      if (!u) return sai({ erro: 'sem_cadastro', email: g.email, nome: g.nome });   // quem prova ser dono do e-mail pode saber que falta o cadastro
+      if (LG.includes(c.lang)) u.lang = c.lang;
+      return abre(u, id);
     }
 
     if (c.a === 'codigo') {
@@ -189,27 +229,7 @@ export default async function handler(req, res) {
         return sai({ erro: 'codigo' });
       }
       apaga([0, 1, 2, 3, 4].map((x) => `t/${id}-${u.login.n}-${x}.json`));
-      const primeira = u.status === 'novo';
-      delete u.login; delete u.erros; u.ultimo = agora();
-      // sessão deste aparelho: o mesmo aparelho troca a sessão antiga pela nova; aparelho novo entra na lista e, passando do limite, sai o mais antigo
-      const sx = novaSessao(), ap = apDe(c.d), antes = u.sess || [], jaTinha = !!ap && antes.some((x) => x.d === ap);
-      u.sess = [...antes.filter((x) => !ap || x.d !== ap), { s: sx, d: ap, em: agora(), ult: agora(), ap: aparelho(req), r: redeDe(req) }].sort((a, b) => String(a.ult).localeCompare(String(b.ult))).slice(-MAX_AP(u));
-      u.ent = [...(u.ent || []).slice(-39), { em: agora(), r: redeDe(req), ap: aparelho(req) }];
-      const avisaNovo = !primeira && !jaTinha && antes.length > 0;
-      if (primeira) { u.status = admin(u) ? 'aprovado' : 'pendente'; u.confirmado = agora(); if (admin(u)) u.aprovado = agora(); if (!admin(u)) u.ev = [{ em: agora(), t: 'cadastro' }]; }
-      await grava(`u/${id}.json`, u);
-      if (primeira) await crm(u);
-      if (primeira && u.status === 'pendente') {
-        await somaIndicacao(u.ref, 'cad');
-        await avisaAdmins(`Novo pedido de acesso ao Raio-X: ${u.nome}`, carta('Novo pedido de acesso',
-          `<p style="margin:0 0 6px"><b>${esc(u.nome)}</b> (${esc(PERFIS[u.perfil])})</p><p style="margin:0 0 6px">${esc(u.email)}${u.fone ? ' · ' + (zap(u.fone) ? `<a href="${zap(u.fone)}" style="color:#15242f">${esc(u.fone)}</a>` : esc(u.fone)) : ''}</p>${busca(u) ? `<p style="margin:0 0 6px">${esc(busca(u))}</p>` : ''}${u.perfil === 'corretor' ? '<p style="margin:0 0 6px"><b>Corretor:</b> aprove só como parceiro (comissão em 50/50).</p>' : ''}<p style="margin:0 0 6px"><a href="${esc(u.rede)}" style="color:#15242f">${esc(u.rede)}</a></p>${u.ref ? `<p style="margin:0 0 6px">Veio pelo link de indicação ${esc(u.ref)}.</p>` : ''}<p style="margin:14px 0 0">Confira o perfil e aprove ou recuse no painel.</p>`,
-          ['Abrir o painel de acessos', `${SITE}/app/admin/`]), `Novo pedido de acesso ao Raio-X\n${u.nome} (${PERFIS[u.perfil]})\n${u.email}${u.fone ? ' · ' + u.fone : ''}\n${busca(u) ? busca(u) + '\n' : ''}${u.rede}\n${u.ref ? 'Indicação: ' + u.ref + '\n' : ''}Painel: ${SITE}/app/admin/`, u.email);
-      }
-      if (avisaNovo) {   // a dona da conta fica sabendo quando ela é aberta em outro aparelho
-        const m = EM[lng(u.lang)], quando = new Date().toLocaleString(lng(u.lang) === 'pt' ? 'pt-BR' : lng(u.lang), { timeZone: 'America/Fortaleza', dateStyle: 'short', timeStyle: 'short' }), l1 = m.nov_1.replace('{ap}', aparelho(req)).replace('{quando}', quando), l2 = m.nov_2.replace('{n}', MAX_AP(u));
-        await email(u.email, m.nov_a, carta(m.nov_t, `<p style="margin:0 0 12px">${esc(l1)}</p><p style="margin:0;font-size:14px;color:#5f6a6c">${esc(l2)}</p>`, null, u.lang), `${l1}\n${l2}`, 'info@terraventos.com');
-      }
-      return sai({ ok: true, t: ficha(id, 30, sx), eu: publico(u) });
+      return abre(u, id);
     }
 
     if (c.a === 'laudo') {   // pedido de laudo ao advogado recomendado: fica salvo no cofre (p/) e a equipe é avisada por e-mail
