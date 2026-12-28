@@ -253,3 +253,9 @@ O que protege e o que não protege. Ler antes de mexer em `api/`, em `vercel.jso
 - Como funciona: o botão do Google entrega ao navegador uma credencial assinada; `api/conta.js` (ação `google`) confere a assinatura com as chaves públicas do Google, o destinatário, a validade e se o e-mail é verificado. O Google só substitui o código por e-mail: aprovação, limite de aparelhos e aviso de aparelho novo continuam iguais.
 - Sem cadastro, a pessoa cai no pedido de acesso com e-mail e nome preenchidos e entra sem código ao enviar. O código por e-mail continua como alternativa (o Google recusa navegadores embutidos, como o do Instagram).
 - Os domínios do Google já estão na política de conteúdo do `vercel.json`. Teste: dentro do `teste_seguranca.py`, com um Google de mentira no `servidor_teste.mjs`. O botão real só dá para conferir com o ID de verdade.
+
+## Melhores escolhas, tour e carregamento (dezembro de 2026)
+- **Melhores escolhas** é o nome em português do que o código chama de top picks (`#btTop`, `#btTopMapa`, `/app#top`). O nome por idioma fica em `NOME_TOP` no `home.js`; o brilho e a dica (`#topDica`) ficam no fim do `tema.css`.
+- **Tour de boas-vindas**: lista `PASSOS` no fim do `ajuda.js`. Cada passo aponta um elemento da tela; passo cujo elemento não está visível é pulado. Para testar: `/app/?tour=1`.
+- **Carregamento**: toda página do app nasce com `<html class="trancado">`. O `cedo.js`, primeiro script do `<head>`, põe `porta-on` só para quem não tem sessão guardada. Sem `porta-on`, aparece o cabeçalho e um ícone girando; com `porta-on`, a tela de entrada inteira. Página nova do app precisa carregar o `cedo.js` no `<head>`.
+- **Gráfico de preços**: só ponto com `tv` e endereço em `www.terraventos.com` abre ao clicar. Anúncio de terceiro nunca leva link.
