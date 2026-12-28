@@ -27,9 +27,11 @@ LIMPO="""()=>!window.__xss&&!document.querySelector('#xssb,img[src="x"],svg[onlo
 EU={'id':'teste','nome':'Maria '+X,'email':'teste@exemplo.com','fone':X,'perfil':'comprador','status':'aprovado','admin':True,'exporta':True,'aparelhos':6,'cod':'TESTE1','ind':{'cad':0,'apr':0}}
 U=lambda i:{'id':'%032x'%i,'nome':X,'email':'a%d@exemplo.com'%i,'fone':X,'busca':X,'sinais':[{'em':'2026-12-27T10:00:00Z','t':'analise','mun':X,'vila':X,'area':1000,'lat':-2.8,'lon':-40.4,'tit':X}],'rede':'https://www.instagram.com/x','perfil':X,'status':['pendente','aprovado','recusado'][i%3],'cod':'ABC234','ref':X,'ind':{'cad':0,'apr':0},'lang':'pt','criado':'2026-12-27T10:00:00Z','confirmado':None,'aprovado':None,'ultimo':None,'visitas':3,'admin':False}
 REG={'em':'2026-12-27T10:00:00Z','tipo':'comprar','de':{'id':'x','nome':X,'email':'b@exemplo.com','fone':X,'perfil':'comprador','cod':'ABC234','ref':X},'terreno':{'mun':X,'vila':X,'area':1,'lat':-2.8,'lon':-40.4,'tit':X},'obs':X,'status':'novo','quem':{'nome':X,'fone':X},'onde':X,'valor':'ate500','doc':'posse'}
+REC=[]
 def conta(r):
     a=(r.request.post_data_json or {}).get('a')
-    if a=='adm_lista':return r.fulfill(json={'vigia':{'ultima':'2026-12-25T12:00:00Z','itens':[{'id':X,'n':X,'u':'https://exemplo.com','manual':False,'visto':None,'mudou':'2026-12-25T12:00:00Z','pendente':True,'falhas':3,'erro':X,'novo':[X]}]},'laudos':[{'em':'2026-12-27T10:00:00Z','nome':X,'email':'c@exemplo.com','fone':X,'obs':X,'terreno':{'nome':X,'mun':X,'area':1,'tit':X,'lat':-2.8,'lon':-40.4},'mapa':'https://www.google.com/maps'}],'contatos':[REG],'indicacoes':[{**REG,'tipo':'indica_cliente'}],'usuarios':[U(1),U(2),U(3)],'equipe':[{'email':X,'visitas':1,'ultimo':None}]})
+    if a=='recado':REC.append(r.request.post_data_json);return r.fulfill(json={'ok':True})
+    if a=='adm_lista':return r.fulfill(json={'recados':[{'id':'20261227100000-1','em':'2026-12-27T10:00:00Z','tipo':'erro','texto':X,'nota':None,'pg':X,'tela':X,'nav':X,'nome':X,'email':'d@exemplo.com'},{'id':'20261227100000-2','em':'2026-12-27T10:00:00Z','tipo':'nota','texto':'','nota':3}],'vigia':{'ultima':'2026-12-25T12:00:00Z','itens':[{'id':X,'n':X,'u':'https://exemplo.com','manual':False,'visto':None,'mudou':'2026-12-25T12:00:00Z','pendente':True,'falhas':3,'erro':X,'novo':[X]}]},'laudos':[{'em':'2026-12-27T10:00:00Z','nome':X,'email':'c@exemplo.com','fone':X,'obs':X,'terreno':{'nome':X,'mun':X,'area':1,'tit':X,'lat':-2.8,'lon':-40.4},'mapa':'https://www.google.com/maps'}],'contatos':[REG],'indicacoes':[{**REG,'tipo':'indica_cliente'}],'usuarios':[U(1),U(2),U(3)],'equipe':[{'email':X,'visitas':1,'ultimo':None}]})
     r.fulfill(json={'ok':True,'eu':EU})
 def kmz(nome):
     k=f'<?xml version="1.0"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name><![CDATA[{X}]]></name><Placemark><name><![CDATA[{X}]]></name><description><![CDATA[{X}]]></description><Polygon><outerBoundaryIs><LinearRing><coordinates>-40.4063,-2.8198,0 -40.4059,-2.8198,0 -40.4059,-2.8194,0 -40.4063,-2.8194,0 -40.4063,-2.8198,0</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></Document></kml>'
@@ -69,6 +71,17 @@ with sync_playwright() as p:
             bt.click(timeout=500);pg.wait_for_timeout(60)
         except Exception:pass
     ok(pg.evaluate(LIMPO),'painel depois de abrir as abas e listas')
+    # ---- ajuda e feedback
+    abre('/app/#p=-2.8196,-40.4061&n=Teste%203','#res .verd')
+    ok(pg.locator('#res .opina').count()==1,'depois do resultado o app pergunta se ajudou')
+    pg.click('#res .opina [data-n="2"]');pg.wait_for_timeout(400);pg.fill('#opTx','Faltou dizer '+X);pg.click('#res .op-f [type=submit]');pg.wait_for_timeout(500)
+    pg.click('[data-faz=ajuda]');pg.click('#ajuda [data-fb=erro]');pg.fill('#ajTx','O botão não respondeu '+X);pg.click('#ajuda .aj-f [type=submit]');pg.wait_for_timeout(600)
+    ok(pg.evaluate(LIMPO) and 'Recebido' in pg.inner_text('#ajuda .aj-s'),'ajuda: relato de problema enviado e confirmado na tela')
+    ok([(x['tipo'],x.get('nota'),bool(x.get('texto')),x.get('segue',False)) for x in REC]==[('nota',2,False,False),('nota',2,True,True),('erro',None,True,False)],'ajuda: vão a nota, o comentário da nota e o relato '+str([(x['tipo'],x.get('nota')) for x in REC]))
+    ok(all(x['pg']=='/app/' and '-2.8196' not in json.dumps(x) for x in REC),'ajuda: vai só o caminho da página, nunca a localização do terreno')
+    pg.keyboard.press('Escape');abre('/app/#p=-2.8196,-40.4061&n=Teste%204','#res .verd')
+    ok(pg.locator('#res .opina').count()==0,'quem já respondeu não é perguntado de novo por 14 dias')
+    ok(pg.locator('#menu #mnAjuda').count()==1,'menu tem "Ajuda e feedback"')
     # ---- 2. política de conteúdo: o app inteiro sem nenhuma recusa
     pg.unroute('**nominatim**')
     abre('/app/');pg.wait_for_selector('#topCar button',timeout=20000);pg.click('#btBase');pg.wait_for_timeout(2500);pg.click('#btBase');pg.click('#btCamadas');pg.wait_for_timeout(500)
@@ -134,6 +147,20 @@ try:
     ok(api('adm_muda',t=t1b,id=uid,o='exporta_sim')[0]==403,'só administrador libera exportação')
     ok(api('adm_muda',t=ta,id=uid,o='encerrar')[0]==200 and api('eu',t=t1b)[0]==401,'administrador desconecta todos os aparelhos')
     p=ficha(E);ok(api('adm_lista',t=ta)[0]==200 and 'entradas30' in [x for x in api('adm_lista',t=ta)[1]['usuarios'] if x['email']==E][0],'painel mostra aparelhos e entradas')
+    # ajuda e feedback no servidor
+    ok(api('recado',tipo='erro',texto='oi')[0]==400 and api('recado',tipo='nota')[0]==400,'recado sem texto (ou nota sem valor) é recusado')
+    ok(api('recado',tipo='ideia',texto='texto de robô',site='x')[1]=={'ok':True} and not [k for k in get('/__cofre') if k.startswith('fb/')],'recado de robô: finge que deu certo e não grava')
+    poe(E,envios=[]);api('codigo',ip='6.6.6.6',email=E);tr=api('entrar',ip='6.6.6.6',email=E,codigo=cod(E),d='aparelho-celular-1')[1]['t']
+    n0=len(get('/__emails'))
+    ok(api('recado',t=tr,tipo='erro',texto='O mapa <b>não</b> abriu\nno celular',pg='/app/#p=-2.8,-40.4',tela='390x844')[1]=={'ok':True},'recado com conta é aceito')
+    ok(api('recado',tipo='nota',nota=3)[1]=={'ok':True} and len(get('/__emails'))==n0+1,'nota sem texto é guardada sem e-mail; relato com texto avisa a equipe')
+    fb=[v for k,v in get('/__cofre').items() if k.startswith('fb/')];rc=[x for x in fb if x['tipo']=='erro'][0]
+    ok(len(fb)==2 and rc['email']==E and rc['pg']=='/app/' and '2.8' not in json.dumps(rc),'recado guarda a conta e joga fora a localização que vier no endereço')
+    ok('<' not in rc['texto'] and '\n' in rc['texto'],'recado guarda o texto sem marcação e com as quebras de linha')
+    ok(api('adm_recado',t=tr,id=rc['id'])[0]==403 and len(api('adm_lista',t=ta)[1]['recados'])==2,'só administrador vê e resolve recados')
+    ok(api('adm_recado',t=ta,id=rc['id'])[1]['recado']['feito']['por']=='admin@teste.dev' and api('adm_recado',t=ta,id=rc['id'],feito=False)[1]['recado']['feito'] is None and api('adm_recado',t=ta,id='../u/x')[0]==400,'administrador marca como resolvido e reabre')
+    r=[api('recado',ip='9.9.9.9',tipo='ideia',texto='ideia número %d'%i)[0] for i in range(17)]
+    ok(r.count(429)==2,'recados em série param no limite por endereço de rede')
     r=[api('codigo',ip='8.8.8.8',email='ninguem%d@exemplo.com'%i)[0] for i in range(33)]
     ok(r.count(429)>=2 and r[:30].count(429)==0,'pedidos de código em série param no limite por endereço de rede')
     poe(E,envios=[]);api('codigo',ip='5.5.5.5',email=E);c=cod(E);poe(E,erros={'d':time.strftime('%Y-%m-%d',time.gmtime()),'n':20})

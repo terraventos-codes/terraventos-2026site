@@ -55,11 +55,16 @@ async function carrega(){if(!T)return some('Entre no <a href="/app/">Raio-X</a> 
   CT=r.contatos||[];IN=r.indicacoes||[];const novo=a=>a.some(p=>Date.now()-Date.parse(p.em)<7*864e5);
   $('#sCont').textContent=`Compradores e vendedores que pediram contato (${CT.length})`;$('#dCont').open=novo(CT);$('#cont').innerHTML=CT.length?CT.map(contato).join(''):'<p>Nenhum pedido de contato ainda.</p>';
   $('#sInd').textContent=`Indicações de cliente e de terreno (${IN.length})`;$('#dInd').open=novo(IN);$('#ind').innerHTML=IN.length?IN.map(indicacao).join(''):'<p>Nenhuma indicação ainda.</p>';
+  const FB=r.recados||[],NT=FB.filter(x=>x.tipo==='nota'&&!x.segue),ab=FB.filter(x=>x.texto&&!x.feito),TP={erro:'Problema',ideia:'Sugestão',duvida:'Dúvida',nota:'Avaliação'},NV=['','não ajudou','ajudou em parte','ajudou'];
+  $('#sRecados').textContent=`Ajuda e feedback (${ab.length} em aberto)`;$('#dRecados').open=ab.length>0;
+  $('#recados').innerHTML=(NT.length?`<p><b>"Este Raio-X ajudou?"</b> ${NT.length} ${NT.length===1?'resposta':'respostas'}: ${NT.filter(x=>x.nota===3).length} ajudou, ${NT.filter(x=>x.nota===2).length} em parte, ${NT.filter(x=>x.nota===1).length} não ajudou.</p>`:'')+
+    (FB.filter(x=>x.texto).length?FB.filter(x=>x.texto).map(x=>`<div class="cd${x.feito?' feito':''}"><h2>${TP[x.tipo]||'Recado'}${x.nota?' · '+NV[x.nota]:''}</h2><p>${esc(x.nome||'Sem conta')}${x.email?` · <a href="mailto:${esc(x.email)}">${esc(x.email)}</a>`:''}</p><p class="rc-t">${esc(x.texto)}</p><p class="dt">${dia(x.em)} · ${esc(x.pg||'')} · tela ${esc(x.tela||'?')} · ${esc(x.nav||'')}</p><p><button type="button" class="pn-x" data-rc="${esc(x.id)}" data-feito="${x.feito?0:1}">${x.feito?'Reabrir':'Marcar como resolvido'}</button>${x.feito?` <span class="dt">resolvido em ${dia(x.feito.em)}</span>`:''}</p></div>`).join(''):'<p>Nenhum recado ainda.</p>');
   const L=r.laudos||[];$('#sLaudos').textContent=`Pedidos de laudo (${L.length})`;$('#dLaudos').open=L.length>0;
   $('#laudos').innerHTML=L.length?L.map(p=>{const t=p.terreno||{},f=String(p.fone||'').replace(/\D/g,''),m=/^https:\/\/www\.google\.com\/maps\//.test(p.mapa||'')?p.mapa:'';
     return `<div class="cd"><h2>${esc(p.nome)}</h2><p><a href="mailto:${esc(p.email)}">${esc(p.email)}</a>${f.length>=10?` · <a href="https://wa.me/${f.length<=11?'55'+f:f}" target="_blank" rel="noopener noreferrer">${esc(p.fone)}</a>`:p.fone?' · '+esc(p.fone):''}</p>
     <p>Terreno${t.mun?' em '+esc(t.mun):''}, ${Number(t.area||0).toLocaleString('pt-BR')} m² · ${esc(t.tit)}${m?` · <a href="${esc(m)}" target="_blank" rel="noopener noreferrer">ver no mapa</a>`:''}</p>${p.obs?`<p>${esc(p.obs)}</p>`:''}<p class="dt">Pedido em ${dia(p.em)}${p.conta?' · tem conta no Raio-X':''}</p></div>`}).join(''):'<p>Nenhum pedido de laudo ainda.</p>';
   pinta()}
+$('#recados').onclick=async e=>{const b=e.target.closest('[data-rc]');if(!b)return;b.disabled=true;const r=await api('adm_recado',{id:b.dataset.rc,feito:b.dataset.feito==='1'});if(r.ok)carrega();else b.disabled=false};
 $('#filtros').onclick=e=>{const b=e.target.closest('[data-f]');if(b){filtro=b.dataset.f;pinta()}};
 $('#busca').oninput=pinta;
 $('#vigia').onclick=async e=>{const b=e.target.closest('[data-rev]');if(!b)return;b.disabled=true;const r=await api('adm_vigia',{id:b.closest('.cd').dataset.v});if(r.ok)carrega();else b.disabled=false};

@@ -225,3 +225,25 @@ input[type=text],input[type=search],input[type=email],input[type=number],input[t
   .sem-exporta body>*{display:none!important}
   .sem-exporta body::before{content:"A impressão e o PDF deste relatório não estão liberados para esta conta. Peça a liberação à Terra Ventos: terraventos.com/app";display:block;padding:40px;font:16px/1.5 Arial,sans-serif;color:#000}
 }
+
+/* ---- ajuda e feedback (ajuda.js) ---- */
+.aj-fb{border-top:1px solid var(--line);margin-top:4px;padding-top:16px}
+.aj-fb h3,.opina h3{margin:0 0 6px;font:700 17px/1.3 var(--body);color:var(--ink)}
+.aj-fb p{margin:0 0 12px;font-size:15px;line-height:1.5}
+.aj-bt{display:flex;flex-wrap:wrap;gap:8px}
+.aj-bt[hidden],.aj-f[hidden],.op-f[hidden]{display:none}
+.aj-bt button{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--borda);background:#fff;color:var(--ink);font:600 15px var(--body);cursor:pointer}
+.aj-bt button:hover{border-color:var(--agua)}
+.aj-bt button.pri{background:var(--agua);border-color:var(--agua);color:#fff}
+.aj-bt button.pri:hover{background:var(--agua-f)}
+.aj-bt button:disabled{opacity:.6;cursor:default}
+.aj-f label,.op-f label{display:block;margin:0 0 6px;font-size:15px;font-weight:600}
+.aj-f textarea,.op-f textarea{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px;border:1px solid var(--borda);border-radius:12px;background:#fff;color:var(--ink);font:16px/1.45 var(--body);resize:vertical}
+.aj-f textarea:focus-visible,.op-f textarea:focus-visible,.aj-bt button:focus-visible{outline:2px solid var(--agua);outline-offset:2px}
+.aj-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.aj-fb .aj-n{font-size:13px;color:var(--mut)}
+.aj-s{margin:10px 0 0;font-size:14px;color:var(--ok)}
+.aj-s:empty{display:none}
+.opina{margin:22px 0 4px;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.opina .op-f{margin-top:4px}
+@media print{.opina{display:none!important}}

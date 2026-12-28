@@ -231,3 +231,10 @@ O que protege e o que não protege. Ler antes de mexer em `api/`, em `vercel.jso
 - **Formulário do site** (`api/brevo.js`): só aceita pedidos vindos do próprio site, com limite por dia, e não devolve a resposta do Brevo.
 - **O que isto não é.** A entrada é conferida no navegador e as camadas e os preços de `/app/dados` são arquivos públicos, assim como este repositório. Quem domina o navegador copia o que vê. Para fechar de verdade, a análise e os dados precisam ir para o servidor, atrás da sessão.
 - Teste: `python3 tools/raio-x/teste_seguranca.py` (sem senha): texto malicioso em todas as entradas, o app inteiro sob a política de conteúdo e as regras de sessão no servidor de teste.
+
+## Ajuda e feedback (dezembro de 2026)
+
+- `public/app/ajuda.js`, carregado nas quatro páginas do app. Completa a caixa "Como usar" com "Fale com a gente" (problema, sugestão, dúvida), põe "Ajuda e feedback" no menu e, depois de um Raio-X, pergunta se ajudou (uma vez a cada 14 dias por aparelho).
+- Servidor: `api/conta.js`, ação `recado`. Grava em `fb/` no cofre e avisa os administradores por e-mail quando há texto. Vão a página (só o caminho, nunca o trecho depois de `#`, que leva a localização do terreno), o tamanho da tela e o navegador.
+- Painel de acessos: bloco "Ajuda e feedback", com o placar de "Este Raio-X ajudou?" e o botão "Marcar como resolvido".
+- Teste: está dentro do `teste_seguranca.py`.

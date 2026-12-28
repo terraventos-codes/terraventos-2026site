@@ -229,6 +229,24 @@ export default async function handler(req, res) {
       return sai({ ok: true, avisado: avisos.some(Boolean) });
     }
 
+    if (c.a === 'recado') {   // ajuda do app: problema, ideia, dúvida ou a nota de "isto ajudou?". Fica no cofre (fb/) e a equipe é avisada quando há texto
+      if (c.site) return sai({ ok: true });
+      const tipo = ['erro', 'ideia', 'duvida', 'nota'].includes(c.tipo) ? c.tipo : 'ideia', texto = String(c.texto || '').replace(/[\u0000-\u0008\u000b-\u001f<>]/g, ' ').trim().slice(0, 1500), nota = [1, 2, 3].includes(+c.nota) ? +c.nota : null;
+      if (tipo === 'nota' ? !nota : texto.length < 5) return sai({ erro: 'texto' }, 400);
+      if (!(await limite(req, 'fb', 15))) return sai({ erro: 'muitos' }, 429);
+      const fr = leSessao(c.t), dono = fr && fr.i ? await le(`u/${fr.i}.json`).catch(() => null) : null;
+      const em = agora(), rid = `${em.replace(/\D/g, '').slice(0, 14)}-${randomInt(1e6)}`;
+      const r = { id: rid, em, tipo, texto, nota, segue: c.segue === true, pg: limpa(String(c.pg || '').split(/[#?]/)[0], 60).replace(/[^\w/.-]/g, ''),   // só o caminho: o que vem depois de # ou ? pode levar a localização do terreno
+        tela: limpa(c.tela, 12).replace(/[^\dx]/g, ''), nav: limpa(req.headers['user-agent'], 160), lang: lng(c.lang),
+        conta: dono ? dono.id : '', nome: dono ? dono.nome : '', email: dono ? dono.email : (EMAIL.test(mail) ? mail : '') };
+      await grava(`fb/${rid}.json`, r);
+      const NOME = { erro: 'Problema no app', ideia: 'Sugestão para o app', duvida: 'Dúvida de uso', nota: 'Avaliação do Raio-X' }[tipo], NOTA = ['', 'não ajudou', 'ajudou em parte', 'ajudou'][nota || 0];
+      if (texto) await avisaAdmins(`${NOME}${r.nome ? ': ' + r.nome : ''}`, carta(NOME,
+        `<p style="margin:0 0 6px"><b>${esc(r.nome || 'Sem conta')}</b>${r.email ? ' · ' + esc(r.email) : ''}</p>${nota ? `<p style="margin:0 0 6px"><b>Avaliação:</b> ${NOTA}</p>` : ''}<p style="margin:14px 0 0;white-space:pre-wrap">${esc(texto)}</p><p style="margin:14px 0 0;font-size:14px;color:#5f6a6c">Página: ${esc(r.pg || '?')} · tela ${esc(r.tela || '?')}<br>${esc(r.nav)}</p>`,
+        ['Abrir o painel', 'https://www.terraventos.com/app/admin/']), `${NOME}\n${r.nome || 'Sem conta'} ${r.email}\n${nota ? 'Avaliação: ' + NOTA + '\n' : ''}${texto}\nPágina: ${r.pg} · tela ${r.tela}\n${r.nav}`, r.email || undefined);
+      return sai({ ok: true });
+    }
+
     /* daqui para baixo, só com sessão */
     const fs = leSessao(c.t), id = fs && fs.i, u = id ? await le(`u/${id}.json`) : null;
     if (!u || u.status === 'novo') return sai({ erro: 'sessao' }, 401);
@@ -285,9 +303,14 @@ export default async function handler(req, res) {
 
     if (!admin(u) || u.status !== 'aprovado') return sai({ erro: 'sem_permissao' }, 403);
     if (c.a === 'adm_lista') {
-      const [us, eq, pd, ct, ins, vg] = await Promise.all([todos('u'), todos('e'), todos('p'), todos('ct'), todos('in'), le('g/estado.json').catch(() => null)]);
+      const [us, eq, pd, ct, ins, fbs, vg] = await Promise.all([todos('u'), todos('e'), todos('p'), todos('ct'), todos('in'), todos('fb'), le('g/estado.json').catch(() => null)]);
       const rec = (a) => a.sort((x, y) => String(y.em).localeCompare(String(x.em))).slice(0, 300);
-      return sai({ vigia: vg ? { ultima: vg.ultima, itens: Object.entries(vg.itens).map(([id, x]) => ({ id, n: x.n, u: x.u, manual: !!x.manual, visto: x.visto || null, mudou: x.mudou || null, pendente: !!x.pendente, falhas: x.falhas || 0, erro: x.erro || '', novo: x.novo || [] })) } : null, laudos: pd.sort((a, b) => String(b.em).localeCompare(String(a.em))).slice(0, 200), contatos: rec(ct), indicacoes: rec(ins), usuarios: us.filter((x) => x.status !== 'novo' || Date.now() - Date.parse(x.criado) < 7 * 864e5).map(paraPainel), equipe: eq.map((x) => ({ email: x.email, visitas: x.visitas || 0, ultimo: x.ultimo || null })) });
+      return sai({ vigia: vg ? { ultima: vg.ultima, itens: Object.entries(vg.itens).map(([id, x]) => ({ id, n: x.n, u: x.u, manual: !!x.manual, visto: x.visto || null, mudou: x.mudou || null, pendente: !!x.pendente, falhas: x.falhas || 0, erro: x.erro || '', novo: x.novo || [] })) } : null, laudos: pd.sort((a, b) => String(b.em).localeCompare(String(a.em))).slice(0, 200), contatos: rec(ct), indicacoes: rec(ins), recados: rec(fbs), usuarios: us.filter((x) => x.status !== 'novo' || Date.now() - Date.parse(x.criado) < 7 * 864e5).map(paraPainel), equipe: eq.map((x) => ({ email: x.email, visitas: x.visitas || 0, ultimo: x.ultimo || null })) });
+    }
+    if (c.a === 'adm_recado') {   // marca um recado como resolvido (ou reabre)
+      const rid = String(c.id || ''); if (!/^\d{14}-\d{1,6}$/.test(rid)) return sai({ erro: 'id' }, 400);
+      const r = await le(`fb/${rid}.json`); if (!r) return sai({ erro: 'nao_achei' }, 404);
+      r.feito = c.feito === false ? null : { em: agora(), por: u.email }; await grava(`fb/${rid}.json`, r); return sai({ ok: true, recado: r });
     }
     if (c.a === 'adm_vigia') {   // marca uma fonte como revisada depois que alguém conferiu a mudança
       const vg = await le('g/estado.json'), it = vg && vg.itens && Object.hasOwn(vg.itens, String(c.id || '')) ? vg.itens[String(c.id)] : null;
