@@ -60,6 +60,15 @@ with sync_playwright() as p:
                 pg.click('[data-visao=ano]');d=pg.locator('#sNums .num b').nth(1).inner_text();confere(abs(num(d)-12*num(c))<=12,f'{larg}: visão anual = 12 × mensal ({c} → {d})');foto(pg,f'simulador_{larg}')
         confere(pg.evaluate('document.documentElement.scrollWidth')<=larg+1,f'{larg}: Simulador com rolagem lateral')
         confere(pg.locator('#sFontes li a').count()>=6,f'{larg}: fontes com link')
+        # ---- gráfico de preços: só o anúncio da Terra Ventos abre ao clicar; os de terceiros ficam só em números
+        pg.goto(B+'/app/precos/index.html');pg.wait_for_selector('svg circle[data-i]');pg.evaluate("void(window.__ab=[],window.open=u=>{window.__ab.push(u)})")
+        def ponto(cor,quer):
+            for c in pg.locator(f'svg circle[fill="{cor}"]').all()[:40]:
+                c.scroll_into_view_if_needed();b=c.bounding_box();x,y=b['x']+b['width']/2,b['y']+b['height']/2;pg.mouse.move(x,y)
+                if ('Anúncio da Terra Ventos' in pg.inner_text('.dica-g'))==quer and not pg.locator('.dica-g').is_hidden():pg.mouse.click(x,y);return True
+            return False
+        confere(ponto('#15242f',False) and pg.evaluate('window.__ab.length')==0,f'{larg}: ponto de terceiro no gráfico não abre nada')
+        confere(ponto('#c4803d',True) and pg.evaluate("window.__ab.length==1&&window.__ab[0].startsWith('https://www.terraventos.com/propriedade/')"),f'{larg}: ponto da Terra Ventos no gráfico abre o anúncio '+str(pg.evaluate('window.__ab')))
         # ---- Top picks na página inicial
         pg.goto(B+'/app/index.html');pg.wait_for_selector('#btTopMapa:not([hidden])',timeout=20000)
         confere(pg.locator('.abas a[aria-current=page]').inner_text().startswith('Mapa'),f'{larg}: menu na página inicial');foto(pg,f'home_{larg}')

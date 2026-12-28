@@ -48,12 +48,15 @@ function dispersao(P){const el=$('#gDisp');
     ${O.map((p,i)=>`<circle data-i="${i}" cx="${X(p.a).toFixed(1)}" cy="${Y(p.m).toFixed(1)}" r="${p.tv?5.5:3.5}" fill="${p.tv?'#c4803d':'#15242f'}" fill-opacity="${p.tv?.95:.42}" ${p.tv?'stroke="#fff"':''}/>`).join('')}
   </svg><div class="dica-g" hidden></div>`;
   const svg=$('svg',el),dica=$('.dica-g',el);
+  let atual=null,antes=null,toque=false;   // o ponto mostrado na dica; só anúncio da Terra Ventos abre ao clicar (os outros aparecem só como números). No toque, o primeiro mostra os números e o segundo abre
   const mostra=ev=>{const c=el.getBoundingClientRect(),k=W/svg.getBoundingClientRect().width,px=(ev.clientX-c.left)*k,py=(ev.clientY-c.top)*k;
     let m=null,dm=30;O.forEach(p=>{const d=Math.hypot(X(p.a)-px,Y(p.m)-py);if(d<dm){dm=d;m=p}});
+    atual=m;svg.style.cursor=m&&m.tv&&m.u?'pointer':'';
     if(!m){dica.hidden=true;return}
-    dica.innerHTML=`<b>${esc(m.tv?m.n:(m.t==='casa'?'Casa':'Terreno')+' em '+m.v)}</b>${esc(curto(m.p))} · ${esc(tam(m.a))} · ${esc(rs(m.m))}/m²${m.tv?'<br>Anúncio da Terra Ventos':''}`;dica.hidden=false;
+    dica.innerHTML=`<b>${esc(m.tv?m.n:(m.t==='casa'?'Casa':'Terreno')+' em '+m.v)}</b>${esc(curto(m.p))} · ${esc(tam(m.a))} · ${esc(rs(m.m))}/m²${m.tv?'<br>Anúncio da Terra Ventos'+(m.u?(ev.pointerType==='touch'?' · toque de novo para abrir':' · clique para abrir'):''):''}`;dica.hidden=false;
     const cx=X(m.a)/k,cy=Y(m.m)/k;dica.style.left=Math.max(0,Math.min(c.width-dica.offsetWidth,cx-dica.offsetWidth/2))+'px';dica.style.top=(cy-dica.offsetHeight-12<0?cy+14:cy-dica.offsetHeight-12)+'px'};
-  svg.onpointermove=mostra;svg.onpointerdown=mostra;svg.onpointerleave=()=>{dica.hidden=true}}
+  svg.onpointermove=mostra;svg.onpointerdown=ev=>{antes=atual;toque=ev.pointerType==='touch';mostra(ev)};svg.onpointerleave=ev=>{if(ev.pointerType!=='touch'){dica.hidden=true;atual=null}};
+  svg.onclick=()=>{if(toque&&antes!==atual)return;if(atual&&atual.tv&&/^https:\/\/www\.terraventos\.com\//.test(atual.u||''))window.open(atual.u,'_blank','noopener')}}
 
 /* nossos anúncios do filtro, com a comparação com a mediana da vila e o atalho para simular */
 function nossos(L){const el=$('#tNossos');
