@@ -238,3 +238,10 @@ O que protege e o que não protege. Ler antes de mexer em `api/`, em `vercel.jso
 - Servidor: `api/conta.js`, ação `recado`. Grava em `fb/` no cofre e avisa os administradores por e-mail quando há texto. Vão a página (só o caminho, nunca o trecho depois de `#`, que leva a localização do terreno), o tamanho da tela e o navegador.
 - Painel de acessos: bloco "Ajuda e feedback", com o placar de "Este Raio-X ajudou?" e o botão "Marcar como resolvido".
 - Teste: está dentro do `teste_seguranca.py`.
+
+## Medição de uso (Google Analytics 4)
+
+- `public/medir.js`, carregado no site (`index.html`), no mapa público e nas páginas do app. **Enquanto `ID` estiver vazio, não faz nada.** Para ligar: criar a propriedade GA4, pôr o código `G-...` em `ID` e publicar.
+- Só mede depois do aceite da pessoa (aviso próprio, escolha guardada no aparelho). Site, mapa e app ficam na mesma propriedade, separados por grupo de conteúdo.
+- Manda só o caminho da página. Nunca o que vem depois de `#` ou `?`, nem e-mail, nome, telefone ou coordenada. Evento novo: `window.Medir('nome_do_evento')`, sem dado pessoal.
+- Os domínios do Google já estão na política de conteúdo do `vercel.json`. Teste: dentro do `teste_seguranca.py`.

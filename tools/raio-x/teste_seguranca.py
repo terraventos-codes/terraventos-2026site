@@ -99,6 +99,17 @@ with sync_playwright() as p:
     abre('/app/');pg.set_input_files('#arq',os.path.join(RAIZ,'app/dados/mapa-prea-2022.jpg'));pg.wait_for_timeout(20000)
     for u in ('/app/precos/','/app/simulador/','/app/consulta/','/app/termos/','/app/admin/'):
         pg.goto(B+u);pg.wait_for_timeout(1800)
+    # medição: sem código não faz nada; com código, só fala com o Google depois do aceite e sem levar a localização
+    g=[];pg.on('request',lambda q:g.append(q.url) if 'google' in q.url and 'fonts.g' not in q.url else None)
+    abre('/app/#p=-2.8196,-40.4061&n=Teste%205','#res .verd');ok(not g and pg.locator('#tvMedir').count()==0,'medição sem código: nenhum aviso e nenhum pedido ao Google')
+    fonte=open(os.path.join(RAIZ,'medir.js')).read();assert fonte.count("const ID = '';")==1
+    pg.route('**/medir.js',lambda r:r.fulfill(body=fonte.replace("const ID = '';","const ID = 'G-TESTE00000';"),content_type='text/javascript'))
+    pg.route('**googletagmanager.com/**',lambda r:r.fulfill(body='',content_type='text/javascript'))
+    abre('/app/precos/');abre('/app/#p=-2.8196,-40.4061&n=Teste%206','#res .verd');ok(pg.locator('#tvMedir').count()==1 and not g,'medição com código: pede antes e não chama o Google sem o aceite')
+    pg.click('#tvMedir button >> nth=0');pg.wait_for_timeout(800)
+    dl=json.dumps(pg.evaluate('JSON.parse(JSON.stringify(Array.from(window.dataLayer||[]).map(a=>Array.from(a))))'))
+    ok(len(g)==1 and 'G-TESTE00000' in g[0] and '2.8196' not in dl and '/app/' in dl and '"app"' in dl,'medição aceita: carrega o Google e manda só o caminho da página, no grupo app')
+    pg.unroute('**/medir.js')
     v=pg.evaluate('window.__csp||[]');ok(not csp and not v,'política de conteúdo: nenhuma recusa no app inteiro '+str((csp+v)[:4]))
     ok("'unsafe-inline'" not in CSP.split('script-src')[1].split(';')[0] and "'unsafe-eval'" not in CSP,'a política não aceita script embutido nem eval')
     b.close()
