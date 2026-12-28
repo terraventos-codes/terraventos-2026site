@@ -7,7 +7,7 @@
 //   p/<data>-<n>.json  pedidos de laudo ao advogado recomendado
 //   g/estado.json e g/t/  última leitura de cada fonte oficial (vigia das fontes, api/vigia.js)
 // Quando houver acesso ao banco, o caminho natural é passar isto para tabelas.
-import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
 export const B = 'raiox-contas';
 const U = () => process.env.VITE_SUPABASE_URL, K = () => process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -62,9 +62,15 @@ const seg = () => createHash('sha256').update('raio-x-sessao|' + K()).digest();
 export const marca = (s) => createHmac('sha256', seg()).update(String(s)).digest('hex');
 export const igual = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
 export const idDe = (email) => createHash('sha256').update('raio-x-conta|' + email).digest('hex').slice(0, 32);
-export function ficha(id, dias = 30) {   // sessão assinada pelo servidor: guarda só o id e o vencimento
-  const p = Buffer.from(JSON.stringify({ i: id, e: Date.now() + dias * 864e5 })).toString('base64url');
+export function ficha(id, dias = 30, s = '') {   // sessão assinada pelo servidor: guarda o id, o vencimento e o número da sessão (um por aparelho)
+  const p = Buffer.from(JSON.stringify({ i: id, e: Date.now() + dias * 864e5, ...(s ? { s } : {}) })).toString('base64url');
   return `${p}.${marca('ficha|' + p)}`;
+}
+export const novaSessao = () => randomBytes(9).toString('base64url');
+export function leSessao(t) {   // { i, s } de uma ficha válida; a conta decide se a sessão ainda está na lista dela
+  const [p, s] = String(t || '').split('.');
+  if (!p || !s || !igual(s, marca('ficha|' + p))) return null;
+  try { const d = JSON.parse(Buffer.from(p, 'base64url').toString()); return /^[0-9a-f]{32}$/.test(d.i) && d.e > Date.now() ? { i: d.i, s: typeof d.s === 'string' ? d.s : '' } : null; } catch { return null; }
 }
 export function leFicha(t) {
   const [p, s] = String(t || '').split('.');
@@ -80,6 +86,11 @@ export async function limite(req, tipo, max) {   // quantas vezes por dia o mesm
   await grava(c, { n: d.n + 1 });
   return true;
 }
+// Tentativas erradas por endereço de rede (senha da equipe, consultas pagas): bloqueado() só lê, falha() soma uma.
+const vagaL = (req, tipo) => `l/${new Date().toISOString().slice(0, 10)}/${tipo}-${createHash('sha256').update(ipDe(req)).digest('hex').slice(0, 20)}.json`;
+export async function bloqueado(req, tipo, max) { const d = await le(vagaL(req, tipo)).catch(() => null); return !!d && d.n >= max; }
+export async function falha(req, tipo) { const c = vagaL(req, tipo), d = (await le(c).catch(() => null)) || { n: 0 }; await grava(c, { n: d.n + 1 }).catch(() => {}); }
+export const redeDe = (req) => createHash('sha256').update('rede|' + ipDe(req)).digest('hex').slice(0, 12);
 export function anota(u, req, pg, ev) {   // conta a visita na própria ficha: total, última data e as 30 mais recentes
   const em = new Date().toISOString();
   u.visitas = (u.visitas || 0) + 1; u.ultimo = em;

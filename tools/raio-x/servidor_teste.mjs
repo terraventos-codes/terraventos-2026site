@@ -61,6 +61,10 @@ http.createServer(async (req, res) => {
   if (u.pathname === '/__emails') return j(res, 200, emails);
   if (u.pathname === '/__crm') return j(res, 200, Object.fromEntries(crm));
   if (u.pathname === '/__lei-nova') { leiNova = true; return j(res, 200, {}); }
+  if (u.pathname === '/__cofre' && req.method === 'POST') {   // só no teste: grava fichas direto no cofre falso (para pular esperas de tempo)
+    const m = baldes.get('raiox-contas') || baldes.set('raiox-contas', new Map()).get('raiox-contas'); let d = {}; try { d = JSON.parse(await corpo(req)); } catch {}
+    for (const [k, v] of Object.entries(d)) m.set(k, JSON.stringify(v)); return j(res, 200, { ok: true });
+  }
   if (u.pathname === '/__cofre') return j(res, 200, Object.fromEntries([...(baldes.get('raiox-contas') || new Map())].map(([k, v]) => [k, JSON.parse(v)])));
   if (u.pathname === '/api/conta' || (u.pathname === '/api/raiox' && req.method === 'POST')) {
     const b = await corpo(req); let d = {}; try { d = JSON.parse(b); } catch {}

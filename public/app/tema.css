@@ -212,3 +212,16 @@ input[type=text],input[type=search],input[type=email],input[type=number],input[t
 .camadas>button{border-radius:22px;min-height:44px;color:var(--ink)}
 .camadas>#btBase{order:3;width:auto;padding:0 14px}
 .camadas>#btBase span{display:inline}
+
+/* ---------- Proteção do conteúdo (contas de convidado) ---------- */
+/* marca d'água com o e-mail da conta e a data sobre o resultado; sai também no PDF de quem tem exportação liberada */
+.convidado #res{position:relative}
+.convidado #res::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background-image:var(--marca);background-size:340px 230px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#res[data-marca]::before{content:none}
+.sem-exporta #res{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media print{
+  .convidado #res[data-marca]::before{content:attr(data-marca);display:block;margin:0 0 10px;font-size:11px;color:#333}
+  /* conta sem exportação: a impressão (e o "salvar como PDF" do navegador) sai em branco, só com o aviso */
+  .sem-exporta body>*{display:none!important}
+  .sem-exporta body::before{content:"A impressão e o PDF deste relatório não estão liberados para esta conta. Peça a liberação à Terra Ventos: terraventos.com/app";display:block;padding:40px;font:16px/1.5 Arial,sans-serif;color:#000}
+}

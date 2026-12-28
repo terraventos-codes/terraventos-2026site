@@ -5,6 +5,8 @@
 const GS='tv-raiox-sessao',GR='tv-raiox-ref',GA='tv-raiox-aceite',$=s=>document.querySelector(s),P=$('#porta'),F=$('#portaF');
 if(!P||!F)return;
 const le=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},poe=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
+/* número deste aparelho: nasce aqui, fica só no navegador e vai junto na entrada. Serve para a conta valer em poucos aparelhos (não identifica a pessoa). */
+const GD='tv-raiox-aparelho',aparelho=()=>{let d=le(GD);if(!/^[A-Za-z0-9_-]{8,40}$/.test(d)){d=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(15)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');poe(GD,d)}return d};
 const api=(a,d={})=>fetch('/api/conta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a,...d}),signal:AbortSignal.timeout(25000)}).then(r=>r.json()).catch(()=>({erro:'conexao'}));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const t=(k,v)=>window.Idi?window.Idi.t(k,v):k;   // textos em cinco idiomas: ver i18n.js
@@ -67,7 +69,7 @@ function mostra(id){for(const t of TELAS)$('#'+t).hidden=t!==id;
   const f=$('#'+id).querySelector(id==='portaF'?(($('#email')||{}).value?'#senha':'#email'):'input:not(.ct-mel),button');f&&f.focus({preventScroll:true})}
 const ocupa=(f,on,txt)=>{const b=f.querySelector('button:not(.ct-lk)');b.disabled=on;if(on){b.dataset.t=b.textContent;b.textContent=txt}else if(b.dataset.t)b.textContent=b.dataset.t};
 C.addEventListener('click',e=>{const b=e.target.closest('[data-vai]');if(b){for(const x of C.querySelectorAll('.ct-erro'))x.textContent='';mostra(b.dataset.vai)}});
-const sair=()=>{poe(GS,'');location.reload()};
+const sair=async()=>{const t=le(GS);poe(GS,'');if(t)await Promise.race([api('sair',{t}),new Promise(r=>setTimeout(r,1500))]);location.reload()};
 function espera(eu){$('#ctEt').textContent=t(eu.status==='pendente'?'esp.h':'esp.h2');
   $('#ctEp').textContent=eu.status==='pendente'?t('esp.p',{nome:eu.nome.split(' ')[0],email:eu.email}):t('esp.p2');
   $('#ctEspera button').hidden=eu.status!=='pendente';mostra('ctEspera')}
@@ -83,7 +85,7 @@ $('#ctEntrar').onsubmit=async e=>{e.preventDefault();const f=e.target,m=$('#ctE'
 $('#ctDeNovo').onclick=async()=>{const f=$('#ctCod');er(f,t('enviando'));const r=await api('codigo',{email:mailAtual,lang:lg});er(f,r.ok?t('cod.novo'):msg(r.erro))};
 $('#ctCod').onsubmit=async e=>{e.preventDefault();const f=e.target,c=$('#ctC').value.replace(/\D/g,'');er(f);
   if(c.length!==6){er(f,MSG.codigo);$('#ctC').focus();return}
-  ocupa(f,true,t('conferindo'));const r=await api('entrar',{email:mailAtual,codigo:c});ocupa(f,false);
+  ocupa(f,true,t('conferindo'));const r=await api('entrar',{email:mailAtual,codigo:c,d:aparelho()});ocupa(f,false);
   if(!r.t){er(f,msg(r.erro));$('#ctC').select();return}
   poe(GS,r.t);poe(GR,'');decide(r.eu)};
 $('#ctC').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6)});
@@ -105,7 +107,14 @@ let EU=null;
 window.ContaEu=()=>EU;   // quem está logado, para outras partes do app
 /* sinais para a equipe: terreno analisado, pedido de contato para comprar ou vender, indicação. Só para convidado aprovado; a equipe não gera sinal */
 window.ContaSinal=(tipo,d={})=>EU&&!EU.admin?api('sinal',{t:le(GS),tipo,...d}).then(r=>{if(r.ok&&d.fone)EU.fone=d.fone;return r}):Promise.resolve({erro:'sem_conta'});
-function noApp(eu){EU=eu;document.documentElement.classList.add('convidado');   // esconde o que é só da equipe (ver home.css)
+/* Proteção do conteúdo para quem entra com conta própria: a marca d'água leva o e-mail da conta e a data (quem fotografa a tela leva junto de quem veio),
+   e salvar em PDF, imprimir e baixar o KML só valem para contas liberadas no painel (eu.exporta). É barreira de uso, não cofre: quem domina o navegador ainda copia. */
+function protege(eu){const h=document.documentElement,q=new Date().toLocaleDateString('pt-BR'),tx=`${eu.email} · ${q}`;
+  h.classList.toggle('sem-exporta',!eu.exporta);
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="340" height="230"><text x="14" y="128" transform="rotate(-24 170 115)" font-family="Arial,sans-serif" font-size="13" fill="#0f1e28" fill-opacity=".085">${esc(tx)}</text></svg>`;
+  h.style.setProperty('--marca',`url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+  const r=$('#res');if(r)r.dataset.marca=`Relatório gerado para ${eu.email} em ${q}. Uso pessoal: é proibido repassar, revender ou publicar. terraventos.com/app`}
+function noApp(eu){protege(eu);EU=eu;document.documentElement.classList.add('convidado');   // esconde o que é só da equipe (ver home.css)
   const s=$('#btSair');if(!s||$('#ctMenu'))return;
   /* caminhos de quem vende e de quem é corretor: sempre no menu, com o WhatsApp da Terra Ventos e a regra da parceria */
   s.insertAdjacentHTML('beforebegin',(eu.admin?'':`<a id="mnVender" target="_blank" rel="noopener" href="https://wa.me/5585985572807?text=${encodeURIComponent('Olá! Quero vender ou anunciar um imóvel no litoral. Vim pelo Raio-X.')}">Vender ou anunciar um imóvel</a><a href="#" id="mnParceria">Parceria para corretores</a>`)+'<a href="#" id="ctMenu" data-faz="conta">'+t('mc.menu')+'</a>'+(eu.admin?'<a href="/app/admin/">Painel de acessos</a>':''));
@@ -158,6 +167,7 @@ document.addEventListener('click',e=>{if(e.target.id==='btSair'||e.target.closes
     for(let i=0;i<60&&tr()&&le('tv-raiox-chave');i++)await new Promise(r=>setTimeout(r,250));
     if(!tr()||le('tv-raiox-chave'))return;return mostra('portaF')}
   if(t){const r=await api('eu',{t});
-    if(r.eu)return decide(r.eu);if(r.erro!=='conexao')poe(GS,'');else{mostra('ctEntrar');er($('#ctEntrar'),MSG.conexao);return}}
+    if(r.eu)return decide(r.eu);if(r.erro!=='conexao')poe(GS,'');else{mostra('ctEntrar');er($('#ctEntrar'),MSG.conexao);return}
+    if(r.motivo==='outro_aparelho'){mostra('ctEntrar');er($('#ctEntrar'),t('ent.outro'));return}}
   mostra(le(GR)?'ctPedir':'ctEntrar')})();
 })();

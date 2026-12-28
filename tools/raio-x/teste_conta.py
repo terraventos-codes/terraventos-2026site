@@ -39,7 +39,7 @@ u=[v for k,v in get('/__cofre').items() if k.startswith('u/')][0]
 ok(u['status']=='novo' and u['rede']=='https://www.instagram.com/maria.silva' and 'login' in u and len(u['cod'])==6,'ficha gravada: '+u['rede'])
 ok(u['fone']=='(85) 98888-7777' and u['q']=={'onde':['tatajuba','prea'],'tipo':'terreno','valor':'de500a1'} and get('/__crm')=={},'ficha guarda o WhatsApp e só as respostas da lista; antes de confirmar o e-mail nada vai para o CRM')
 c=cod('maria@exemplo.com');errado='000000' if c!='000000' else '111111'
-with cf.ThreadPoolExecutor(30) as ex:r=list(ex.map(lambda i:api('entrar',email='maria@exemplo.com',codigo=errado)[1].get('erro'),range(30)))
+with cf.ThreadPoolExecutor(30) as ex:r=list(ex.map(lambda i:api('entrar',ip='7.7.7.%d'%(i%4),email='maria@exemplo.com',codigo=errado)[1].get('erro'),range(30)))   # endereços variados: o limite por endereço de rede é testado à parte
 ok(r.count('codigo')==5 and r.count('tentativas')==25,f'30 palpites ao mesmo tempo: {r.count("codigo")} conferidos, {r.count("tentativas")} barrados')
 ok(api('entrar',email='maria@exemplo.com',codigo=c)[1].get('erro')=='tentativas','código certo depois de estourar as tentativas não entra')
 # segunda pessoa, fluxo normal

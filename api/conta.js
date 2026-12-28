@@ -6,7 +6,8 @@
 // Quem tem e-mail de administrador entra aprovado. Os demais ficam pendentes até alguém aprovar no painel.
 // Não há plano pago nem cobrança: o acesso é gratuito nesta fase. Nenhuma chave ou dado de cliente fica neste repositório.
 import { randomInt } from 'node:crypto';
-import { temCofre, le, grava, vaga, apaga, lista, todos, marca, igual, idDe, ficha, leFicha, limite, anota } from './_cofre.js';
+import { createHash } from 'node:crypto';
+import { temCofre, le, grava, vaga, apaga, lista, todos, marca, igual, idDe, ficha, leFicha, leSessao, novaSessao, limite, anota, aparelho, redeDe } from './_cofre.js';
 import { crm, crmApaga, crmOk, qualifica, busca, fone as limpaFone, PRAIAS, FAIXAS, DOCS } from './_crm.js';
 
 const SITE = 'https://www.terraventos.com';
@@ -17,6 +18,12 @@ const agora = () => new Date().toISOString();
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const limpa = (s, n = 80) => String(s || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+// Cada conta vale em poucos aparelhos ao mesmo tempo (RAIOX_APARELHOS, padrão 2; equipe 6). Entrar em mais um desconecta o mais antigo:
+// é o que desestimula emprestar o acesso. O aparelho é reconhecido por um número que o navegador guarda (não identifica a pessoa).
+const MAX_AP = (u) => (admin(u) ? 6 : Math.min(6, Math.max(1, +(process.env.RAIOX_APARELHOS || 2) || 2)));
+const MAX_ERROS = 20;   // códigos errados por conta, por dia: acima disso só no dia seguinte
+const hoje = () => new Date().toISOString().slice(0, 10);
+const apDe = (d) => (typeof d === 'string' && /^[A-Za-z0-9_-]{8,40}$/.test(d) ? createHash('sha256').update('ap|' + d).digest('hex').slice(0, 16) : '');
 
 function rede(s) {   // aceita @perfil do Instagram ou link do Instagram ou do LinkedIn; devolve sempre um link seguro
   s = String(s || '').trim().slice(0, 200);
@@ -34,14 +41,19 @@ function rede(s) {   // aceita @perfil do Instagram ou link do Instagram ou do L
 const LG = ['pt', 'en', 'es', 'fr', 'it'], lng = (x) => (LG.includes(x) ? x : 'pt');
 const EM = {
   pt: { rodape: 'O Raio-X é uma triagem com dados públicos. Não é laudo, parecer jurídico nem certidão.', cod_a: '{cod} é o seu código do Raio-X', cod_t: 'Seu código de entrada', cod_1: 'Use este código para entrar no Raio-X do litoral. Ele vale por 15 minutos.', cod_2: 'Se você não pediu este código, ignore este e-mail.',
+    nov_a: 'Novo acesso à sua conta do Raio-X', nov_t: 'Novo aparelho na sua conta', nov_1: 'Sua conta do Raio-X do litoral foi aberta em um novo aparelho ({ap}) em {quando}.', nov_2: 'Se foi você, não precisa fazer nada. Se não foi, responda a este e-mail e encerramos os acessos. A conta é pessoal e vale em até {n} aparelhos: entrar em outro desconecta o mais antigo.',
     apr_a: 'Seu acesso ao Raio-X do litoral está liberado', apr_t: 'Seu acesso está liberado', apr_1: 'Olá, {nome}. A luz está acesa: você já pode usar o Raio-X do litoral para ver além da vista antes de comprar.', apr_2: 'Para entrar, informe este e-mail e digite o código que enviamos na hora. Não há senha.', apr_3: 'Quer convidar alguém? Seu link:', apr_4: '', apr_b: 'Abrir o Raio-X' },
   en: { rodape: 'Raio-X is a screening tool built on public data. It is not a report, a legal opinion or a certificate.', cod_a: '{cod} is your Raio-X code', cod_t: 'Your sign-in code', cod_1: 'Use this code to sign in to Raio-X do litoral. It is valid for 15 minutes.', cod_2: "If you didn't ask for this code, ignore this email.",
+    nov_a: 'New sign-in to your Raio-X account', nov_t: 'New device on your account', nov_1: 'Your Raio-X do litoral account was opened on a new device ({ap}) on {quando}.', nov_2: 'If it was you, there is nothing to do. If not, reply to this email and we will end all sessions. The account is personal and works on up to {n} devices: signing in on another one disconnects the oldest.',
     apr_a: 'Your access to Raio-X do litoral is ready', apr_t: "You're in", apr_1: 'Hi {nome}. The light is on: you can now use Raio-X do litoral to see beyond the view before you buy.', apr_2: 'To sign in, enter this email and type the code we send you on the spot. No password.', apr_3: 'Want to invite someone? Your link:', apr_4: 'The analysis and the laws are in Portuguese for now.', apr_b: 'Open Raio-X' },
   es: { rodape: 'Raio-X es un filtro hecho con datos públicos. No es un informe, un dictamen jurídico ni un certificado.', cod_a: '{cod} es tu código de Raio-X', cod_t: 'Tu código de entrada', cod_1: 'Usa este código para entrar en Raio-X do litoral. Vale por 15 minutos.', cod_2: 'Si no pediste este código, ignora este correo.',
+    nov_a: 'Nuevo acceso a tu cuenta de Raio-X', nov_t: 'Nuevo dispositivo en tu cuenta', nov_1: 'Tu cuenta de Raio-X do litoral se abrió en un nuevo dispositivo ({ap}) el {quando}.', nov_2: 'Si fuiste tú, no hace falta hacer nada. Si no, responde a este correo y cerramos los accesos. La cuenta es personal y funciona en hasta {n} dispositivos: entrar en otro desconecta el más antiguo.',
     apr_a: 'Tu acceso a Raio-X do litoral está listo', apr_t: 'Ya tienes acceso', apr_1: 'Hola, {nome}. La luz está encendida: ya puedes usar Raio-X do litoral para mirar más allá de la vista antes de comprar.', apr_2: 'Para entrar, escribe este correo y el código que te enviamos al instante. Sin contraseña.', apr_3: '¿Quieres invitar a alguien? Tu enlace:', apr_4: 'El análisis y las leyes están en portugués por ahora.', apr_b: 'Abrir Raio-X' },
   fr: { rodape: "Raio-X est un outil de premier tri fondé sur des données publiques. Ce n'est ni un rapport, ni un avis juridique, ni un certificat.", cod_a: '{cod} est votre code Raio-X', cod_t: 'Votre code de connexion', cod_1: 'Utilisez ce code pour vous connecter à Raio-X do litoral. Il est valable 15 minutes.', cod_2: "Si vous n'avez pas demandé ce code, ignorez cet e-mail.",
+    nov_a: 'Nouvelle connexion à votre compte Raio-X', nov_t: 'Nouvel appareil sur votre compte', nov_1: 'Votre compte Raio-X do litoral a été ouvert sur un nouvel appareil ({ap}) le {quando}.', nov_2: "Si c'était vous, rien à faire. Sinon, répondez à cet e-mail et nous fermerons les accès. Le compte est personnel et fonctionne sur {n} appareils au maximum : se connecter sur un autre déconnecte le plus ancien.",
     apr_a: 'Votre accès à Raio-X do litoral est ouvert', apr_t: 'Votre accès est ouvert', apr_1: "Bonjour {nome}. La lumière est allumée : vous pouvez maintenant utiliser Raio-X do litoral pour voir au-delà de la vue avant d'acheter.", apr_2: 'Pour vous connecter, indiquez cet e-mail puis le code que nous vous envoyons aussitôt. Pas de mot de passe.', apr_3: "Envie d'inviter quelqu'un ? Votre lien :", apr_4: "L'analyse et les lois sont en portugais pour le moment.", apr_b: 'Ouvrir Raio-X' },
   it: { rodape: 'Raio-X è uno strumento di prima verifica basato su dati pubblici. Non è una perizia, un parere legale né un certificato.', cod_a: '{cod} è il tuo codice Raio-X', cod_t: 'Il tuo codice di accesso', cod_1: 'Usa questo codice per entrare in Raio-X do litoral. Vale 15 minuti.', cod_2: 'Se non hai chiesto questo codice, ignora questa e-mail.',
+    nov_a: 'Nuovo accesso al tuo account Raio-X', nov_t: 'Nuovo dispositivo sul tuo account', nov_1: 'Il tuo account Raio-X do litoral è stato aperto su un nuovo dispositivo ({ap}) il {quando}.', nov_2: "Se eri tu, non devi fare nulla. Altrimenti rispondi a questa e-mail e chiuderemo gli accessi. L'account è personale e funziona su un massimo di {n} dispositivi: accedere da un altro scollega il più vecchio.",
     apr_a: 'Il tuo accesso a Raio-X do litoral è attivo', apr_t: 'Il tuo accesso è attivo', apr_1: 'Ciao {nome}. La luce è accesa: ora puoi usare Raio-X do litoral per guardare oltre la vista prima di comprare.', apr_2: 'Per entrare, inserisci questa e-mail e il codice che ti inviamo subito. Nessuna password.', apr_3: 'Vuoi invitare qualcuno? Il tuo link:', apr_4: "L'analisi e le leggi sono per ora in portoghese.", apr_b: 'Apri Raio-X' },
 };
 export const carta = (titulo, corpo, botao, lang = 'pt') => `<!doctype html><html lang="${lng(lang)}"><body style="margin:0;background:#f5f0e7;font-family:Arial,Helvetica,sans-serif;color:#1c2a33">
@@ -75,9 +87,11 @@ async function novoCodigo(id) {   // código de indicação: 6 letras e números
   throw Error('banco');
 }
 const admin = (u) => ADMINS().includes(u.email);
-const publico = (u) => ({ nome: u.nome, email: u.email, fone: u.fone || '', perfil: u.perfil, status: u.status, cod: u.cod, ind: u.ind || { cad: 0, apr: 0 }, admin: admin(u) });
+// exporta: quem pode salvar o relatório em PDF, imprimir e baixar o KML. A equipe sempre; os demais só quando liberados no painel.
+const publico = (u) => ({ nome: u.nome, email: u.email, fone: u.fone || '', perfil: u.perfil, status: u.status, cod: u.cod, ind: u.ind || { cad: 0, apr: 0 }, admin: admin(u), exporta: admin(u) || !!u.exporta, aparelhos: MAX_AP(u) });
 const paraPainel = (u) => ({ id: u.id, nome: u.nome, email: u.email, fone: u.fone || '', busca: busca(u), sinais: (u.ev || []).slice(-5).reverse(), rede: u.rede, perfil: PERFIS[u.perfil] || u.perfil, status: u.status, cod: u.cod, ref: u.ref || '', ind: u.ind || { cad: 0, apr: 0 },
-  lang: u.lang || 'pt', criado: u.criado, confirmado: u.confirmado || null, aprovado: u.aprovado || null, ultimo: u.ultimo || null, visitas: u.visitas || 0, admin: admin(u) });
+  lang: u.lang || 'pt', criado: u.criado, confirmado: u.confirmado || null, aprovado: u.aprovado || null, ultimo: u.ultimo || null, visitas: u.visitas || 0, admin: admin(u), exporta: admin(u) || !!u.exporta,
+  aparelhos: (u.sess || []).map((x) => ({ ap: x.ap, em: x.em, ult: x.ult })), entradas30: (u.ent || []).filter((x) => Date.now() - Date.parse(x.em) < 30 * 864e5).length, redes30: new Set((u.ent || []).filter((x) => Date.now() - Date.parse(x.em) < 30 * 864e5).map((x) => x.r)).size });
 const zap = (f) => { const d = String(f || '').replace(/\D/g, ''); return d.length >= 10 ? `https://wa.me/${d.length <= 11 ? '55' + d : d}` : ''; };
 const SINAIS = { analise: 'analisou um terreno', pesquisa: 'está só pesquisando', comprar: 'quer comprar', vender: 'quer vender', indica_cliente: 'indicou um cliente', indica_terreno: 'indicou um terreno' };
 function terrenoDe(x) {   // só município, vila, área, centro e o título do resultado; nada de nome de pessoa ou documento
@@ -151,6 +165,7 @@ export default async function handler(req, res) {
 
     if (c.a === 'codigo') {
       if (!EMAIL.test(mail)) return sai({ erro: 'email_invalido' }, 400);
+      if (!(await limite(req, 'cod', 30))) return sai({ erro: 'muitos' }, 429);   // por endereço de rede: segura quem testa e-mails em série ou dispara códigos para os outros
       const id = idDe(mail);
       let u = await le(`u/${id}.json`);
       if (!u && ADMINS().includes(mail)) u = { id, email: mail, nome: 'Equipe Terra Ventos', rede: '', perfil: 'equipe', status: 'novo', cod: await novoCodigo(id), ref: '', ind: { cad: 0, apr: 0 }, criado: agora() };
@@ -162,15 +177,25 @@ export default async function handler(req, res) {
 
     if (c.a === 'entrar') {
       const cod = String(c.codigo || '').replace(/\D/g, ''), id = idDe(mail), u = EMAIL.test(mail) ? await le(`u/${id}.json`) : null;
+      if (!(await limite(req, 'ent', 60))) return sai({ erro: 'muitos' }, 429);
       if (!u || !u.login || cod.length !== 6) { await espera(400); return sai({ erro: 'codigo' }); }
       if (Date.now() > u.login.ate) return sai({ erro: 'expirou' });
+      if (u.erros && u.erros.d === hoje() && u.erros.n >= MAX_ERROS) return sai({ erro: 'tentativas' });
       let k = 0;   // cada tentativa ocupa uma de 5 vagas; acabaram as vagas, só com código novo
       for (; k < 5; k++) if (await vaga(`t/${id}-${u.login.n}-${k}.json`)) break;
       if (k === 5) return sai({ erro: 'tentativas' });
-      if (!igual(marca(`cod|${id}|${u.login.n}|${cod}`), u.login.h)) return sai({ erro: 'codigo' });
+      if (!igual(marca(`cod|${id}|${u.login.n}|${cod}`), u.login.h)) {
+        u.erros = { d: hoje(), n: (u.erros && u.erros.d === hoje() ? u.erros.n : 0) + 1 }; await grava(`u/${id}.json`, u).catch(() => {});
+        return sai({ erro: 'codigo' });
+      }
       apaga([0, 1, 2, 3, 4].map((x) => `t/${id}-${u.login.n}-${x}.json`));
       const primeira = u.status === 'novo';
-      delete u.login; u.ultimo = agora();
+      delete u.login; delete u.erros; u.ultimo = agora();
+      // sessão deste aparelho: o mesmo aparelho troca a sessão antiga pela nova; aparelho novo entra na lista e, passando do limite, sai o mais antigo
+      const sx = novaSessao(), ap = apDe(c.d), antes = u.sess || [], jaTinha = !!ap && antes.some((x) => x.d === ap);
+      u.sess = [...antes.filter((x) => !ap || x.d !== ap), { s: sx, d: ap, em: agora(), ult: agora(), ap: aparelho(req), r: redeDe(req) }].sort((a, b) => String(a.ult).localeCompare(String(b.ult))).slice(-MAX_AP(u));
+      u.ent = [...(u.ent || []).slice(-39), { em: agora(), r: redeDe(req), ap: aparelho(req) }];
+      const avisaNovo = !primeira && !jaTinha && antes.length > 0;
       if (primeira) { u.status = admin(u) ? 'aprovado' : 'pendente'; u.confirmado = agora(); if (admin(u)) u.aprovado = agora(); if (!admin(u)) u.ev = [{ em: agora(), t: 'cadastro' }]; }
       await grava(`u/${id}.json`, u);
       if (primeira) await crm(u);
@@ -180,7 +205,11 @@ export default async function handler(req, res) {
           `<p style="margin:0 0 6px"><b>${esc(u.nome)}</b> (${esc(PERFIS[u.perfil])})</p><p style="margin:0 0 6px">${esc(u.email)}${u.fone ? ' · ' + (zap(u.fone) ? `<a href="${zap(u.fone)}" style="color:#15242f">${esc(u.fone)}</a>` : esc(u.fone)) : ''}</p>${busca(u) ? `<p style="margin:0 0 6px">${esc(busca(u))}</p>` : ''}${u.perfil === 'corretor' ? '<p style="margin:0 0 6px"><b>Corretor:</b> aprove só como parceiro (comissão em 50/50).</p>' : ''}<p style="margin:0 0 6px"><a href="${esc(u.rede)}" style="color:#15242f">${esc(u.rede)}</a></p>${u.ref ? `<p style="margin:0 0 6px">Veio pelo link de indicação ${esc(u.ref)}.</p>` : ''}<p style="margin:14px 0 0">Confira o perfil e aprove ou recuse no painel.</p>`,
           ['Abrir o painel de acessos', `${SITE}/app/admin/`]), `Novo pedido de acesso ao Raio-X\n${u.nome} (${PERFIS[u.perfil]})\n${u.email}${u.fone ? ' · ' + u.fone : ''}\n${busca(u) ? busca(u) + '\n' : ''}${u.rede}\n${u.ref ? 'Indicação: ' + u.ref + '\n' : ''}Painel: ${SITE}/app/admin/`, u.email);
       }
-      return sai({ ok: true, t: ficha(id), eu: publico(u) });
+      if (avisaNovo) {   // a dona da conta fica sabendo quando ela é aberta em outro aparelho
+        const m = EM[lng(u.lang)], quando = new Date().toLocaleString(lng(u.lang) === 'pt' ? 'pt-BR' : lng(u.lang), { timeZone: 'America/Fortaleza', dateStyle: 'short', timeStyle: 'short' }), l1 = m.nov_1.replace('{ap}', aparelho(req)).replace('{quando}', quando), l2 = m.nov_2.replace('{n}', MAX_AP(u));
+        await email(u.email, m.nov_a, carta(m.nov_t, `<p style="margin:0 0 12px">${esc(l1)}</p><p style="margin:0;font-size:14px;color:#5f6a6c">${esc(l2)}</p>`, null, u.lang), `${l1}\n${l2}`, 'info@terraventos.com');
+      }
+      return sai({ ok: true, t: ficha(id, 30, sx), eu: publico(u) });
     }
 
     if (c.a === 'laudo') {   // pedido de laudo ao advogado recomendado: fica salvo no cofre (p/) e a equipe é avisada por e-mail
@@ -201,11 +230,15 @@ export default async function handler(req, res) {
     }
 
     /* daqui para baixo, só com sessão */
-    const id = leFicha(c.t), u = id ? await le(`u/${id}.json`) : null;
+    const fs = leSessao(c.t), id = fs && fs.i, u = id ? await le(`u/${id}.json`) : null;
     if (!u || u.status === 'novo') return sai({ erro: 'sessao' }, 401);
+    const ss = (u.sess || []).find((x) => x.s === fs.s);
+    if (!fs.s || !ss) return sai({ erro: 'sessao', motivo: fs.s ? 'outro_aparelho' : 'renovar' }, 401);   // a sessão saiu da lista: a conta foi aberta em outro aparelho, ou alguém encerrou os acessos
+
+    if (c.a === 'sair') { u.sess = u.sess.filter((x) => x.s !== fs.s); await grava(`u/${id}.json`, u); return sai({ ok: true }); }
 
     if (c.a === 'eu') {
-      if (c.v && u.status === 'aprovado') { anota(u, req, c.pg, c.ev); if (typeof c.aceite === 'string' && c.aceite) u.aceite = c.aceite.slice(0, 40); await grava(`u/${id}.json`, u); }
+      if (c.v && u.status === 'aprovado') { anota(u, req, c.pg, c.ev); ss.ult = agora(); ss.ap = aparelho(req); if (typeof c.aceite === 'string' && c.aceite) u.aceite = c.aceite.slice(0, 40); await grava(`u/${id}.json`, u); }
       return sai({ eu: publico(u) });
     }
 
@@ -257,7 +290,7 @@ export default async function handler(req, res) {
       return sai({ vigia: vg ? { ultima: vg.ultima, itens: Object.entries(vg.itens).map(([id, x]) => ({ id, n: x.n, u: x.u, manual: !!x.manual, visto: x.visto || null, mudou: x.mudou || null, pendente: !!x.pendente, falhas: x.falhas || 0, erro: x.erro || '', novo: x.novo || [] })) } : null, laudos: pd.sort((a, b) => String(b.em).localeCompare(String(a.em))).slice(0, 200), contatos: rec(ct), indicacoes: rec(ins), usuarios: us.filter((x) => x.status !== 'novo' || Date.now() - Date.parse(x.criado) < 7 * 864e5).map(paraPainel), equipe: eq.map((x) => ({ email: x.email, visitas: x.visitas || 0, ultimo: x.ultimo || null })) });
     }
     if (c.a === 'adm_vigia') {   // marca uma fonte como revisada depois que alguém conferiu a mudança
-      const vg = await le('g/estado.json'), it = vg && vg.itens[String(c.id || '')];
+      const vg = await le('g/estado.json'), it = vg && vg.itens && Object.hasOwn(vg.itens, String(c.id || '')) ? vg.itens[String(c.id)] : null;
       if (!it) return sai({ erro: 'sem_cadastro' }, 404);
       it.pendente = false; it.revisado = agora(); it.novo = []; await grava('g/estado.json', vg);
       return sai({ ok: true });
@@ -285,6 +318,10 @@ export default async function handler(req, res) {
       } else if (c.o === 'recusar' || c.o === 'bloquear') {
         if (admin(alvo)) return sai({ erro: 'sem_permissao' }, 403);
         alvo.status = c.o === 'recusar' ? 'recusado' : 'bloqueado'; await grava(`u/${alvo.id}.json`, alvo); await crm(alvo);
+      } else if (c.o === 'exporta_sim' || c.o === 'exporta_nao') {   // libera ou tira o direito de salvar o relatório em PDF, imprimir e baixar o KML
+        alvo.exporta = c.o === 'exporta_sim'; await grava(`u/${alvo.id}.json`, alvo);
+      } else if (c.o === 'encerrar') {   // desconecta a conta de todos os aparelhos; a pessoa entra de novo com um código
+        alvo.sess = []; await grava(`u/${alvo.id}.json`, alvo);
       } else return sai({ erro: 'acao' }, 400);
       return sai({ ok: true, usuario: paraPainel(alvo) });
     }

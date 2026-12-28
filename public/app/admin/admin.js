@@ -27,11 +27,14 @@ function cartao(u){const quem=u.ref?US.find(x=>x.cod===u.ref):null,ac=[];
   if(u.status!=='aprovado')ac.push(['aprovar','Aprovar','ok']);
   if(u.status==='pendente')ac.push(['recusar','Recusar','nao']);
   if(u.status==='aprovado'&&!u.admin)ac.push(['bloquear','Bloquear','nao']);
+  if(u.status==='aprovado'&&!u.admin)ac.push(u.exporta?['exporta_nao','Tirar exportação','ne']:['exporta_sim','Liberar exportação (PDF e KML)','ok']);
+  if((u.aparelhos||[]).length)ac.push(['encerrar','Desconectar aparelhos','ne']);
   if(!u.admin)ac.push(['apagar','Apagar cadastro','ne']);
   return `<li class="cd" data-id="${esc(u.id)}"><h2>${esc(u.nome)} <span class="st ${esc(u.status)}">${ROT[u.status]||esc(u.status)}</span>${u.admin?'<span class="st">Administrador</span>':''}</h2>
   <p>${esc(u.perfil)} · <a href="mailto:${esc(u.email)}">${esc(u.email)}</a>${u.fone?' · '+zap(u.fone):''}${u.rede?' · '+rede(u.rede):''}</p>${u.busca?`<p>${esc(u.busca)}</p>`:''}${u.perfil==='Corretor'&&u.status==='pendente'?'<p><b>Corretor:</b> aprove só como parceiro, com comissão em 50/50.</p>':''}${(u.sinais||[]).some(e=>e.t!=='cadastro')?`<p class="dt">Últimos sinais: ${u.sinais.filter(e=>e.t!=='cadastro').map(e=>esc(`${dia(e.em)} ${SN[e.t]||e.t}${e.mun?' em '+(e.vila||e.mun):''}`)).join(' · ')}</p>`:''}
   <p class="dt">Cadastro em ${dia(u.criado)}${u.aprovado?' · aprovado em '+dia(u.aprovado):''}${u.ultimo?' · última visita em '+dia(u.ultimo):''} · ${u.visitas} ${u.visitas===1?'visita':'visitas'}</p>
   <p class="dt">Código de convite ${esc(u.cod)} · convidou ${u.ind.cad} (${u.ind.apr} ${u.ind.apr===1?'aprovada':'aprovadas'})${u.ref?' · veio pelo convite de '+esc(quem?quem.nome:u.ref):''}</p>
+  <p class="dt">${u.exporta?'Pode exportar o relatório':'Sem exportação'} · ${(u.aparelhos||[]).length?(u.aparelhos.length===1?'1 aparelho conectado':u.aparelhos.length+' aparelhos conectados')+' ('+u.aparelhos.map(a=>esc(a.ap)).join(', ')+')':'nenhum aparelho conectado'} · ${u.entradas30||0} ${u.entradas30===1?'entrada':'entradas'} em 30 dias${(u.entradas30||0)>=8||(u.redes30||0)>=6?' · <b>muitas entradas: pode estar emprestando o acesso</b>':''}</p>
   <div class="pn-ac">${ac.map(a=>`<button type="button" class="${a[2]}" data-o="${a[0]}">${a[1]}</button>`).join('')}</div></li>`}
 function pinta(){const q=$('#busca').value.trim().toLowerCase(),n=s=>US.filter(u=>s==='todos'||u.status===s).length;
   $('#filtros').innerHTML=[['pendente','Aguardando'],['aprovado','Aprovados'],['recusado','Recusados'],['bloqueado','Bloqueados'],['todos','Todos']].map(f=>`<button type="button" data-f="${f[0]}" aria-pressed="${filtro===f[0]}">${f[1]} (${n(f[0])})</button>`).join('');
@@ -61,13 +64,13 @@ $('#filtros').onclick=e=>{const b=e.target.closest('[data-f]');if(b){filtro=b.da
 $('#busca').oninput=pinta;
 $('#vigia').onclick=async e=>{const b=e.target.closest('[data-rev]');if(!b)return;b.disabled=true;const r=await api('adm_vigia',{id:b.closest('.cd').dataset.v});if(r.ok)carrega();else b.disabled=false};
 $('#lista').onclick=async e=>{const b=e.target.closest('[data-o]');if(!b)return;const li=b.closest('.cd'),u=US.find(x=>x.id===li.dataset.id),o=b.dataset.o;
-  const PERG={apagar:`Apagar o cadastro de ${u.nome}? Não dá para desfazer.`,recusar:`Recusar o pedido de ${u.nome}?`,bloquear:`Bloquear o acesso de ${u.nome}?`};
+  const PERG={apagar:`Apagar o cadastro de ${u.nome}? Não dá para desfazer.`,recusar:`Recusar o pedido de ${u.nome}?`,bloquear:`Bloquear o acesso de ${u.nome}?`,encerrar:`Desconectar ${u.nome} de todos os aparelhos? A pessoa entra de novo com um código.`};
   if(PERG[o]&&!confirm(PERG[o]))return;
   for(const x of li.querySelectorAll('button'))x.disabled=true;diz('Gravando…');
   const r=await api('adm_muda',{id:u.id,o});
   if(!r.ok){for(const x of li.querySelectorAll('button'))x.disabled=false;return diz('Não consegui gravar. Tente de novo.',true)}
   if(r.apagado)US=US.filter(x=>x.id!==r.apagado);else US[US.indexOf(u)]=r.usuario;
-  diz({aprovar:`${u.nome} aprovado. Enviamos o e-mail de liberação.`,recusar:'Pedido recusado.',bloquear:'Acesso bloqueado.',apagar:'Cadastro apagado.'}[o]);pinta()};
+  diz({aprovar:`${u.nome} aprovado. Enviamos o e-mail de liberação.`,recusar:'Pedido recusado.',bloquear:'Acesso bloqueado.',apagar:'Cadastro apagado.',exporta_sim:'Exportação liberada para esta conta.',exporta_nao:'Exportação retirada.',encerrar:'Aparelhos desconectados.'}[o]);pinta()};
 const cel=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
 const baixa=(nome,linhas)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+linhas.map(l=>l.map(cel).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 $('#btCsv').onclick=()=>{const c=['nome','email','fone','rede','perfil','busca','status','cod','ref','criado','aprovado','ultimo','visitas'];baixa('raio-x-cadastros.csv',[c,...US.map(u=>c.map(k=>u[k]))])};

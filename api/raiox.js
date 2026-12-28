@@ -9,7 +9,12 @@
 //   VITE_SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY  já usadas pelo blog; aqui gravam o registro de visitas (tabela raiox_visitas)
 // Nunca escreva as chaves neste arquivo.
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { visitaEquipe } from './_cofre.js';
+import { visitaEquipe, temCofre, bloqueado, falha, limite } from './_cofre.js';
+
+// Senha errada: no máximo 12 por dia por endereço de rede (a contagem fica no cofre). Sem cofre, vale só a espera de 1,5 s.
+const MAX_ERRADAS = 12;
+const travado = async (req, tipo) => temCofre() && (await bloqueado(req, tipo, MAX_ERRADAS).catch(() => false));
+const errou = async (req, tipo) => { if (temCofre()) await falha(req, tipo).catch(() => {}); await new Promise((r) => setTimeout(r, 1500)); };
 
 const busca = (url, opt = {}, ms = 15000) => fetch(url, { ...opt, signal: AbortSignal.timeout(ms) });
 const dia = (v) => { if (!v) return null; const d = new Date(v); return isNaN(d) ? null : d.toLocaleDateString('pt-BR', { timeZone: 'America/Fortaleza' }); };
@@ -137,6 +142,7 @@ export default async function handler(req, res) {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return res.status(400).json({ erro: 'email' });
       const conf = tem && typeof c.p === 'string' && c.p.length === 64 && timingSafeEqual(h(c.p), Buffer.from(v, 'hex'));
       if (tem && !conf) return res.status(401).json({ erro: 'senha' });   // com o conferidor no ar, só registra quem abriu a porta
+      if (!tem && temCofre() && !(await limite(req, 'vis0', 60).catch(() => true))) return res.status(429).json({ erro: 'muitos' });   // sem conferidor, qualquer um poderia encher o registro
       const ua = String(req.headers['user-agent'] || ''), ap = /iPhone|iPad/.test(ua) ? 'iPhone ou iPad' : /Android/.test(ua) ? 'Android' : /Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : 'outro';
       const U = process.env.VITE_SUPABASE_URL, K = process.env.SUPABASE_SERVICE_ROLE_KEY;
       if (!U || !K) return res.status(200).json({ ok: false, erro: 'sem_banco' });
@@ -151,11 +157,13 @@ export default async function handler(req, res) {
     if (c.a === 'interno') {   // lista interna do mapa: só sai para quem abriu a porta com a senha da equipe
       const v = process.env.RAIOX_INTERNO_V || '', d = process.env.RAIOX_INTERNO || '';
       if (!/^[0-9a-f]{64}$/.test(v) || !d) return res.status(200).json({ erro: 'sem_lista' });
-      if (typeof c.p !== 'string' || c.p.length !== 64 || !timingSafeEqual(h(c.p), Buffer.from(v, 'hex'))) { await new Promise((r) => setTimeout(r, 1500)); return res.status(401).json({ erro: 'senha' }); }
+      if (await travado(req, 'porta')) return res.status(429).json({ erro: 'muitos' });
+      if (typeof c.p !== 'string' || c.p.length !== 64 || !timingSafeEqual(h(c.p), Buffer.from(v, 'hex'))) { await errou(req, 'porta'); return res.status(401).json({ erro: 'senha' }); }
       return res.status(200).json({ b: d });
     }
     if (!process.env.RAIOX_SENHA) return res.status(200).json({ erro: 'sem_senha' });
-    if (!senhaOk(c.senha)) { await new Promise((r) => setTimeout(r, 1500)); return res.status(401).json({ erro: 'senha' }); }
+    if (await travado(req, 'paga')) return res.status(429).json({ erro: 'muitos' });
+    if (!senhaOk(c.senha)) { await errou(req, 'paga'); return res.status(401).json({ erro: 'senha' }); }
     try { const [st, d] = await paga(c); return res.status(st).json(d); }
     catch { return res.status(200).json({ erro: 'fonte', msg: 'A fonte demorou demais para responder.' }); }
   }

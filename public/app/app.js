@@ -423,7 +423,7 @@ function mostra(R){
   ${window.Advogados?Advogados.cartao():''}
   <div class="acoes"><a class="pri" id="wa" target="_blank" rel="noopener">Falar com a Terra Ventos</a><button id="pdf">Salvar em PDF</button><button id="kml">Baixar KML</button><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${T.c[1].toFixed(6)},${T.c[0].toFixed(6)}">Abrir no Google Maps</a></div>`;
   if($('#corrir'))$('#corrir').onclick=()=>{const R2=Leitor.le($('#corr').value);if(!R2.anel){$('#corrmsg').textContent='Preciso de pelo menos 3 linhas com E e N.';return}usaDoc({...T.doc,...R2,areaDoc:T.doc.areaDoc,areas:T.doc.areas,tipo:T.doc.tipo,matricula:T.doc.matricula,ladosErr:null,lados:null,avisos:T.doc.avisos,confere:T.doc.areaDoc?Math.abs(T.doc.areaDoc-R2.areaCalc)/T.doc.areaDoc<.02:undefined},T.nome)};
-  $('#kml').onclick=()=>baixaKML(T);
+  $('#kml').onclick=()=>podeExportar()?baixaKML(T):pedeExporta();
   $('#pdfTopo').onclick=()=>$('#pdf').click();
   /* enviar o resumo: a folha de compartilhar do aparelho quando existe; senão, o WhatsApp para a pessoa escolher o contato */
   $('#envia').onclick=()=>{const tx=`Raio-X do litoral${vl||R.mun?': '+[vl,R.mun].filter(Boolean).join(', '):''}. ${tit}${/\.$/.test(tit)?'':'.'} Local: https://www.google.com/maps/search/?api=1&query=${T.c[1].toFixed(6)},${T.c[0].toFixed(6)} . Triagem com dados públicos, não substitui advogado. Feito em https://www.terraventos.com/app`;
@@ -447,7 +447,7 @@ function mostra(R){
     b.setAttribute('aria-expanded',String(!a));b.nextElementSibling.classList.toggle('ab',!a)};
   const conta=()=>$('#res').querySelectorAll('.grp-n').forEach(n=>{const c=$('#'+n.dataset.n).querySelectorAll('input[type=checkbox]'),f=[...c].filter(x=>x.checked).length;n.textContent=`${f} de ${c.length}`;n.classList.toggle('ok',c.length>0&&f===c.length)});conta();
   $('#grpAbre').onclick=()=>$('#res').querySelectorAll('.grp').forEach(d=>d.open=true);$('#grpFecha').onclick=()=>$('#res').querySelectorAll('.grp').forEach(d=>d.open=false);
-  $('#pdf').onclick=()=>{document.querySelectorAll('.it,.grp').forEach(d=>d.open=true);map.invalidateSize();if(contorno)map.fitBounds(contorno.getBounds(),{padding:[30,30],maxZoom:18,animate:false});setTimeout(()=>print(),900)};
+  $('#pdf').onclick=()=>{if(!podeExportar())return pedeExporta();document.querySelectorAll('.it,.grp').forEach(d=>d.open=true);map.invalidateSize();if(contorno)map.fitBounds(contorno.getBounds(),{padding:[30,30],maxZoom:18,animate:false});setTimeout(()=>print(),900)};
   $('#seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;tipo=b.dataset.t;[...$('#seg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));$('#chk').innerHTML=checklist(R);conta()};
   $('#res').querySelectorAll('.copia').forEach(b=>b.onclick=async()=>{const t=pedido(R,b.dataset.q),o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Pedido copiado';setTimeout(()=>b.textContent=o,2500)}catch(e){let x=b.nextElementSibling;if(x?.tagName!=='TEXTAREA'){x=document.createElement('textarea');x.rows=12;x.readOnly=true;x.className='ped';x.setAttribute('aria-label','Texto do pedido');b.after(x)}x.value=t;x.focus();x.select()}});
   $('#chk').onchange=$('#crt').onchange=$('#spuc').onchange=$('#prf').onchange=e=>{const s=new Set(marcados(R));e.target.checked?s.add(e.target.dataset.d):s.delete(e.target.dataset.d);R.mem=[...s];try{localStorage.setItem(chave(R),JSON.stringify(R.mem))}catch(x){}conta()};
@@ -574,6 +574,13 @@ function leitura(D){const I=[],T=atual.T,a=(s,t,r,d)=>I.push({s,t,r,d:d||''});
   if(D.matricula)a('na',`Matrícula ${esc(D.matricula)} citada`,'Peça a certidão atualizada dela no cartório.');
   else if(D.posse)a('amb','O documento é de posse','Ele transfere a posse, não a propriedade.','<p>Peça a cadeia completa de cessões e a consulta ao Idace.</p>');
   return `<h3>Leitura do documento</h3>${I.map(item).join('')}`}
+/* Exportar (PDF, impressão, KML) é liberado por conta, no painel de acessos. A equipe sempre pode. */
+const podeExportar=()=>!document.documentElement.classList.contains('sem-exporta');
+function pedeExporta(){let d=$('#semExp');
+  if(!d){d=document.createElement('dialog');d.id='semExp';d.className='parc';d.setAttribute('aria-labelledby','semExpT');
+    d.innerHTML=`<h2 id="semExpT">Exportar o relatório</h2><p>Salvar em PDF, imprimir e baixar o KML são liberados conta a conta pela Terra Ventos.</p><p>Você pode seguir consultando na tela e enviar o resumo pelo WhatsApp. Para levar o relatório completo, peça a liberação.</p><div class="parc-a"><a class="pri" target="_blank" rel="noopener" href="https://wa.me/5585985572807?text=${encodeURIComponent('Olá! Quero liberar a exportação do relatório do Raio-X na minha conta.')}">Pedir liberação no WhatsApp</a><button type="button" data-x>Fechar</button></div>`;
+    document.body.appendChild(d);d.querySelector('[data-x]').onclick=()=>d.close()}
+  d.showModal()}
 function baixaKML(T){const x=`<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${esc(T.nome)}</name><Placemark><name>${esc(T.nome)}</name><Style><LineStyle><color>ff8ad5ff</color><width>3</width></LineStyle><PolyStyle><color>388ad5ff</color></PolyStyle></Style><Polygon><outerBoundaryIs><LinearRing><coordinates>${[...T.anel,T.anel[0]].map(p=>p[0].toFixed(8)+','+p[1].toFixed(8)+',0').join(' ')}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></Document></kml>`;
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:'application/vnd.google-earth.kml+xml'}));a.download=T.nome.normalize('NFD').replace(/[^\w -]/g,'').trim().slice(0,60)+'.kml';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}
 
