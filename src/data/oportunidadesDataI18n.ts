@@ -4290,6 +4290,39 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
     category: "venda"
   },
   {
+    id: "terreno-barrinha-760m-300m-praia",
+    slug: "terreno-barrinha-760m-300m-praia",
+    unlisted: true, // só por link direto até o Bernardo aprovar (28/12/2026)
+    title: "FOR SALE",
+    searchTitle: "760 sqm Lot in Barrinha, 300 m from the Beach — Acaraú, CE",
+    image: "/imoveis/terreno-barrinha-760m-300m-praia-01-lote-760m2-a-300m-da-praia.webp",
+    badge: "300 m from the Beach",
+    propertyTitle: "760 SQM LOT IN BARRINHA, 300 M FROM THE BEACH — ACARAÚ, CE",
+    location: "Barrinha de Baixo, Aranaú, Acaraú - CE",
+    rating: 5,
+    exclusiveText: "760 sqm | 300 m from the Beach | Direct Access | Possession with IDACE Titling Process",
+    summaryDescription: "For sale: 760 sqm lot in Barrinha de Baixo (Aranaú, Acaraú), 300 m from the beach, with direct access. Possession rights with a titling process at IDACE.",
+    about: [
+      "A 760 sqm lot in Barrinha de Baixo, Aranaú (Acaraú, Ceará), about 300 m from Barrinha Beach, with direct access.",
+      "It sits in an area of homes and guesthouses, close to the beach and the kite spots.",
+      "Next door there is another lot, 1,278 sqm, owned by the same family, and both can be negotiated together.",
+      "Barrinha is on the west coast of Ceará, next to Preá, with steady wind most of the year for kitesurfing. The documentation is possession rights, with a titling process at IDACE. Contact Terra Ventos for the exact location and more information."
+    ],
+    infra: [
+      "Total area: 760 sqm",
+      "About 300 m from Barrinha Beach",
+      "Direct access",
+      "Can be negotiated together with the 1,278 sqm lot next door",
+      "Possession rights with a titling process at IDACE",
+      "Barrinha de Baixo, Aranaú, Acaraú - CE"
+    ],
+    facilities: ["760 sqm", "300 m from the Beach", "Direct Access", "IDACE Process"],
+    priceTag: "Price",
+    price: "R$ 760,000.00",
+    installments: "Contact us for terms",
+    category: "venda"
+  },
+  {
     id: "terreno-50x50-matricula-prea",
     slug: "terreno-50x50-matricula-prea",
     title: "FOR SALE",
@@ -6924,6 +6957,39 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
     facilities: ["1.278 m²", "300 m de la Playa", "Acceso Directo", "Arbolado", "Proceso en el IDACE"],
     priceTag: "Precio",
     price: "R$ 1.750.000,00",
+    installments: "Consulte condiciones",
+    category: "venda"
+  },
+  {
+    id: "terreno-barrinha-760m-300m-praia",
+    slug: "terreno-barrinha-760m-300m-praia",
+    unlisted: true, // só por link direto até o Bernardo aprovar (28/12/2026)
+    title: "EN VENTA",
+    searchTitle: "Terreno de 760 m² en Barrinha, a 300 m de la Playa — Acaraú, CE",
+    image: "/imoveis/terreno-barrinha-760m-300m-praia-01-lote-760m2-a-300m-da-praia.webp",
+    badge: "300 m de la Playa",
+    propertyTitle: "TERRENO DE 760 m² EN BARRINHA, A 300 m DE LA PLAYA — ACARAÚ, CE",
+    location: "Barrinha de Baixo, Aranaú, Acaraú - CE",
+    rating: 5,
+    exclusiveText: "760 m² | 300 m de la Playa | Acceso Directo | Posesión con Proceso en el IDACE",
+    summaryDescription: "En venta: terreno de 760 m² en Barrinha de Baixo (Aranaú, Acaraú), a 300 m de la playa, con acceso directo. Posesión con proceso de titulación en el IDACE.",
+    about: [
+      "Terreno de 760 m² en Barrinha de Baixo, en Aranaú (Acaraú, Ceará), a unos 300 m de la Playa de Barrinha y con acceso directo.",
+      "Está en una zona de casas y posadas, cerca de la playa y del kite.",
+      "Al lado hay otro terreno, de 1.278 m², de la misma familia, y los dos pueden negociarse juntos.",
+      "Barrinha está en la costa oeste de Ceará, vecina del Preá, con viento constante la mayor parte del año para el kitesurf. La documentación es de posesión, con proceso de titulación en el IDACE. Hable con Terra Ventos para recibir la ubicación exacta y más información."
+    ],
+    infra: [
+      "Superficie total: 760 m²",
+      "A unos 300 m de la Playa de Barrinha",
+      "Acceso directo",
+      "Puede negociarse junto con el terreno vecino, de 1.278 m²",
+      "Posesión con proceso de titulación en el IDACE",
+      "Barrinha de Baixo, Aranaú, Acaraú - CE"
+    ],
+    facilities: ["760 m²", "300 m de la Playa", "Acceso Directo", "Proceso en el IDACE"],
+    priceTag: "Precio",
+    price: "R$ 760.000,00",
     installments: "Consulte condiciones",
     category: "venda"
   },
