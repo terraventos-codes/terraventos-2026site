@@ -44,11 +44,12 @@ function aceite(raw){let ok=null;try{ok=localStorage.getItem(GA)}catch(e){}
     d.querySelector('.te-ok').onclick=()=>{try{localStorage.setItem(GA,TV+'|'+new Date().toISOString())}catch(e){}registra(raw,'aceite do aviso v'+TV);d.close();d.remove();segue()};
     d.querySelector('.te-nao').onclick=()=>{try{localStorage.removeItem(G)}catch(e){}location.reload()};
     d.showModal?d.showModal():d.setAttribute('open','');d.querySelector('.te-ok').focus()})}
+setTimeout(()=>{const h=document.documentElement;if(h.classList.contains('trancado')&&!document.querySelector('dialog[open]'))h.classList.add('porta-on')},20000);   // se a conferência não responder, mostra a entrada em vez de girar para sempre
 window.Porta=new Promise(async entra=>{
   const libera=async(d,raw,ev)=>{await aceite(raw);registra(raw,ev);document.documentElement.classList.remove('trancado');entra(d)};
   /* quem entra com conta própria (conta.js) não tem a chave da equipe: abre o app sem a lista interna */
   window.PortaConta=async eu=>{await aceite(null);document.documentElement.classList.remove('trancado');entra({pendente:true,terrenos:[],ocultos:[],conta:eu})};
-  try{await carrega()}catch(e){$('#portaErro').textContent='Não consegui carregar. Verifique a conexão e recarregue a página.';return}
+  try{await carrega()}catch(e){document.documentElement.classList.add('porta-on');$('#portaErro').textContent='Não consegui carregar. Verifique a conexão e recarregue a página.';return}
   let salva=null;try{salva=localStorage.getItem(G)}catch(e){}
   if(salva&&email())try{const raw=de(salva);return libera(await abre(raw),raw,'visita')}catch(e){try{localStorage.removeItem(G)}catch(x){}}
   const E=$('#email');E.value=email();(E.value?$('#senha'):E).focus();

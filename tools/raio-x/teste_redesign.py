@@ -73,6 +73,11 @@ try:
             while pg.locator('.tour').count() and len(tt)<9:tt.append(pg.inner_text('.tour-b h3'));pg.click('.tour [data-t=mais]');pg.wait_for_timeout(350)
             ok(len(tt)>=5 and tt[0]=='Comece por aqui' and 'Melhores escolhas' in tt and pg.evaluate("localStorage.getItem('tv-raiox-tour')")=='1',T+'tour de boas-vindas passa pelas funções principais e fica marcado como visto '+str(tt))
             ok(pg.inner_text('#btTopMapa').strip()=='Melhores escolhas' and 'brilho' in pg.evaluate("getComputedStyle(document.querySelector('#btTopMapa')).animationName") and pg.locator('#btTopMapa').bounding_box()['y']<h/2,T+'Melhores escolhas: botão dourado com brilho na parte de cima do mapa')
+            pg.goto(B+'/app/precos/');pg.wait_for_function("!document.documentElement.classList.contains('trancado')")   # ao trocar de página, quem já entrou vê o cabeçalho e um ícone girando, não a tela de entrada
+            pg.evaluate("void(document.documentElement.classList.add('trancado'),document.documentElement.classList.remove('porta-on'))")
+            ok(not pg.locator('.porta-capa').is_visible() and not pg.locator('#conta').is_visible() and pg.locator('.top').is_visible() and 'gira' in pg.evaluate("getComputedStyle(document.querySelector('.porta'),'::after').animationName") and pg.evaluate("getComputedStyle(document.querySelector('main')).visibility")=='hidden',T+'carregando: só cabeçalho e ícone, sem a tela de entrada inteira e sem conteúdo')
+            pg.evaluate("void document.documentElement.classList.add('porta-on')");ok(pg.locator('#conta').is_visible() and not pg.locator('.top').is_visible(),T+'tela de entrada inteira só quando é preciso entrar')
+            pg.evaluate("void document.documentElement.classList.remove('trancado')")
             for u in ('/app/precos/','/app/simulador/','/app/consulta/'):   # páginas de leitura rolam inteiras, também no computador (o corpo de altura fixa é só do início com mapa)
                 pg.goto(B+u);pg.wait_for_timeout(1200);pg.mouse.move(w/2,h/2)
                 if cel:pg.evaluate('scrollTo(0,500)')

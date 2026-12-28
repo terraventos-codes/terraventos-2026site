@@ -66,7 +66,8 @@ P.appendChild(C);C.appendChild(F);F.hidden=true;
 F.insertAdjacentHTML('beforeend','<p class="ct-links"><button type="button" class="ct-lk" data-vai="ctEntrar">'+t('eq.voltar')+'</button></p>');
 const TELAS=['ctAbre','ctEntrar','ctCod','ctPedir','ctEspera','portaF'],er=(f,t)=>{f.querySelector('.ct-erro').textContent=t||''};
 let mailAtual='';
-function mostra(id){if(id==='ctEntrar')ligaGoogle();for(const t of TELAS)$('#'+t).hidden=t!==id;
+function mostra(id){document.documentElement.classList.add('porta-on');   // só agora a tela de entrada aparece inteira; até aqui, quem já entrou vê apenas o ícone de carregando
+  if(id==='ctEntrar')ligaGoogle();for(const t of TELAS)$('#'+t).hidden=t!==id;
   if(id==='ctPedir'){const r=le(GR),e=$('#ctRef');e.hidden=!r;e.textContent=r?t('ped.ref',{cod:r}):'';if(mailAtual&&!$('#ctM').value)$('#ctM').value=mailAtual}
   if(id==='ctEntrar'&&mailAtual)$('#ctE').value=mailAtual;
   const f=$('#'+id).querySelector(id==='portaF'?(($('#email')||{}).value?'#senha':'#email'):'input:not(.ct-mel),button');f&&f.focus({preventScroll:true})}
@@ -184,8 +185,17 @@ document.addEventListener('click',e=>{if(e.target.id==='btSair'||e.target.closes
   if(le('tv-raiox-chave')&&le('tv-raiox-email')){   // a equipe já entrou neste aparelho: o porta.js abre sozinho; se a chave não servir mais, mostra a senha
     for(let i=0;i<60&&tr()&&le('tv-raiox-chave');i++)await new Promise(r=>setTimeout(r,250));
     if(!tr()||le('tv-raiox-chave'))return;return mostra('portaF')}
-  if(t){const r=await api('eu',{t});
-    if(r.eu)return decide(r.eu);if(r.erro!=='conexao')poe(GS,'');else{mostra('ctEntrar');er($('#ctEntrar'),MSG.conexao);return}
+  if(t){
+    /* conta conferida nesta aba há menos de 10 minutos: abre na hora e confere de novo em segundo plano, para a troca de página não esperar o servidor */
+    const KE='tv-raiox-eu',marca=t.slice(-12),guarda=eu=>{try{sessionStorage.setItem(KE,JSON.stringify({m:marca,q:Date.now(),eu}))}catch(e){}},limpa=()=>{try{sessionStorage.removeItem(KE)}catch(e){}};
+    let rec=null;try{rec=JSON.parse(sessionStorage.getItem(KE)||'null')}catch(e){}
+    if(rec&&rec.m===marca&&Date.now()-rec.q<6e5&&rec.eu&&rec.eu.status==='aprovado'){
+      decide(rec.eu);
+      api('eu',{t}).then(r=>{if(r.eu){guarda(r.eu);if(r.eu.status!=='aprovado'||!!r.eu.exporta!==!!rec.eu.exporta)location.reload()}
+        else if(r.erro!=='conexao'){poe(GS,'');limpa();location.reload()}});   // sessão encerrada ou aberta em outro aparelho: fecha
+      return}
+    const r=await api('eu',{t});
+    if(r.eu){guarda(r.eu);return decide(r.eu)}limpa();if(r.erro!=='conexao')poe(GS,'');else{mostra('ctEntrar');er($('#ctEntrar'),MSG.conexao);return}
     if(r.motivo==='outro_aparelho'){mostra('ctEntrar');er($('#ctEntrar'),t('ent.outro'));return}}
   mostra(le(GR)?'ctPedir':'ctEntrar')})();
 })();
