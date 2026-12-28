@@ -274,3 +274,15 @@ input[type=text],input[type=search],input[type=email],input[type=number],input[t
 .top-dica[hidden]{display:none}
 @media(max-width:959px){.top-mapa{top:76px;height:42px;font-size:15px}.top-dica{top:128px}}   /* no celular fica logo abaixo da busca, que flutua no topo do mapa */
 @media print{.top-dica{display:none!important}}
+
+/* ---- tour de boas-vindas (ajuda.js) ---- */
+.tour{position:fixed;inset:0;z-index:9500;cursor:pointer}
+.tour-foco{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(15,30,40,.62),0 0 0 3px var(--gold);transition:left .25s,top .25s,width .25s,height .25s;pointer-events:none}
+.tour-b{position:fixed;box-sizing:border-box;padding:16px 18px 14px;border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 14px 40px rgba(15,30,40,.35);cursor:default;transition:left .25s,top .25s}
+.tour-b h3{margin:0 0 6px;font:700 18px/1.25 var(--body)}
+.tour-n{margin:0 0 4px;font-size:12.5px;font-weight:700;color:var(--agua)}
+.tour-x{margin:0 0 14px;font-size:15px;line-height:1.5}
+.tour-b .aj-bt button{min-height:42px;font-size:14.5px}
+.aj-tour{display:block;margin:6px 0 14px;padding:0;border:0;background:none;color:var(--agua-f);font:600 15px var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px}
+@media(prefers-reduced-motion:reduce){.tour-foco,.tour-b{transition:none}}
+@media print{.tour{display:none!important}}

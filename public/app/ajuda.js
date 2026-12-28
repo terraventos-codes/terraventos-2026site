@@ -78,4 +78,46 @@
     });
   };
   if (res) { new MutationObserver(pergunta).observe(res, { childList: true, subtree: true }); pergunta(); }
+
+  /* ---- tour de boas-vindas: na primeira entrada no mapa, mostra as funções principais, uma por vez; cada toque fecha a atual e abre a próxima ---- */
+  const KT = 'tv-raiox-tour';
+  const PASSOS = [
+    ['#busca', 'Comece por aqui', 'Cole o link do Google Maps, uma coordenada ou o nome do lugar. O Raio-X abre o terreno no mapa e analisa.'],
+    ['#drop', 'Ou envie um arquivo', 'KMZ, PDF ou foto do documento do terreno. O arquivo é lido no seu aparelho e não sai dele.'],
+    ['#btTopMapa', 'Melhores escolhas', 'Um toque mostra os imóveis à venda mais bem colocados em documentação, preço e localização.'],
+    ['#btCamadas', 'Camadas do mapa', 'Ligue e desligue zoneamento, áreas protegidas, terrenos da União e as outras bases.'],
+    ['.abas', 'Mais ferramentas', 'Preços de mercado, Simulador de retorno e Leis por município ficam nesta barra.'],
+    ['.top [data-faz=ajuda]', 'Ajuda e feedback', 'Dúvida, problema ou ideia? Toque no ponto de interrogação a qualquer momento.'],
+  ];
+  const visivel = (e) => { if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(e).visibility !== 'hidden'; };
+  function tour() {
+    const P = PASSOS.map(([s, t, x]) => { const e = [...document.querySelectorAll(s)].find(visivel); return [e, s === '#btTopMapa' && e ? e.textContent.trim() : t, x]; }).filter((p) => p[0]);   // o botão dourado leva o nome no idioma da pessoa
+    if (!P.length || $('.tour')) return;
+    const T = document.createElement('div'); T.className = 'tour'; T.setAttribute('role', 'dialog'); T.setAttribute('aria-modal', 'true'); T.setAttribute('aria-label', 'Tour de boas-vindas');
+    T.innerHTML = '<div class="tour-foco"></div><div class="tour-b"><p class="tour-n"></p><h3></h3><p class="tour-x"></p><div class="aj-bt"><button type="button" class="pri" data-t="mais"></button><button type="button" data-t="fim">Pular o tour</button></div></div>';
+    document.body.appendChild(T);
+    const foco = $('.tour-foco', T), bal = $('.tour-b', T); let i = 0;
+    const fim = () => { poe(KT, '1'); T.remove(); removeEventListener('resize', poePasso); };
+    function poePasso() {
+      const [el, t, x] = P[i], r = el.getBoundingClientRect(), m = 6;
+      Object.assign(foco.style, { left: r.left - m + 'px', top: r.top - m + 'px', width: r.width + 2 * m + 'px', height: r.height + 2 * m + 'px' });
+      $('.tour-n', T).textContent = `${i + 1} de ${P.length}`; $('h3', T).textContent = t; $('.tour-x', T).textContent = x; $('[data-t=mais]', T).textContent = i === P.length - 1 ? 'Começar a usar' : 'Entendi, próximo';
+      const bw = Math.min(340, innerWidth - 24); bal.style.width = bw + 'px'; const bh = bal.offsetHeight, embaixo = r.bottom + 14 + bh < innerHeight || r.top - 14 - bh < 0;
+      bal.style.left = Math.max(12, Math.min(innerWidth - bw - 12, r.left + r.width / 2 - bw / 2)) + 'px'; bal.style.top = Math.max(12, Math.min(innerHeight - bh - 12, embaixo ? r.bottom + 14 : r.top - 14 - bh)) + 'px';
+      $('[data-t=mais]', T).focus({ preventScroll: true });
+    }
+    T.addEventListener('click', (e) => { if (e.target.closest('[data-t=fim]')) return fim(); if (++i >= P.length) return fim(); poePasso(); });
+    T.addEventListener('keydown', (e) => { if (e.key === 'Escape') fim(); });
+    addEventListener('resize', poePasso); poePasso();
+  }
+  window.RaioXTour = () => { const a = $('#ajuda'); if (a && a.open) a.close(); scrollTo(0, 0); setTimeout(tour, 250); };
+  const h = document.documentElement, noMapa = !!$('#map') && !!$('#busca');
+  if (noMapa) {
+    const fb = $('.aj-fb', aj || document); if (fb) { const b = document.createElement('button'); b.type = 'button'; b.className = 'aj-tour'; b.textContent = 'Ver o tour de boas-vindas de novo'; b.onclick = window.RaioXTour; fb.parentNode.insertBefore(b, fb); }
+    const forca = /[?&]tour=1/.test(location.search);   // navegador de teste automático não vê o tour, a não ser com ?tour=1
+    if (forca || (!le(KT) && !navigator.webdriver)) { const espera = setInterval(() => {   // só começa com o app aberto, sem aviso legal na frente e sem um terreno já carregado pelo link
+      if (h.classList.contains('trancado') || document.querySelector('dialog[open]') || $('#tvMedir')) return;
+      clearInterval(espera); if (forca || (!location.hash && !$('.verd'))) setTimeout(tour, 600); else poe(KT, '1');
+    }, 700); }
+  }
 })();
