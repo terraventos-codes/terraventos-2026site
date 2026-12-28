@@ -23,6 +23,10 @@ med = lambda v: round(st.median(v)) if v else None
 # ---------------- preços pedidos ----------------
 B = le('base.json')
 COLETADO = max(x['coletado'] for x in B)
+# As diárias do Airbnb e os índices têm data própria: a coleta de anúncios roda mais vezes do que eles.
+try: AIRBNB_EM = open(os.path.join(ORIG, 'airbnb', '_data.txt')).read().strip()
+except OSError: AIRBNB_EM = '2026-12-27'
+INDICES_LIDO = '2026-12-27'   # atualizar junto com os valores dos índices, mais abaixo
 FAIXAS = ['frente mar (até 100 m)', '100 a 500 m', '500 m a 1 km', '1 a 3 km', 'mais de 3 km', 'sem informação']
 vale = lambda x: x['tipo'] in ('terreno', 'casa') and x['moeda'] == 'BRL' and x['preco']
 def periodo(d):
@@ -75,7 +79,7 @@ linhas_t = []
 for r in baixa:
     v, c = vila_de(r['lat'], r['lon']), classe(r)
     if v and c and r['n'] and 60 <= r['n'] <= 20000: linhas_t.append({'v': v, 'c': c, 'b': r['n'], 'a': alta.get(str(r['id'])), 'id': str(r['id'])})
-HOJE = datetime.date.fromisoformat(COLETADO) + datetime.timedelta(1)
+HOJE = datetime.date.fromisoformat(AIRBNB_EM) + datetime.timedelta(1)
 def tomadas(c, dias):
     ds = [d for d in c if HOJE <= datetime.date.fromisoformat(d['date']) < HOJE + datetime.timedelta(dias)]
     return sum(1 for d in ds if not d['available']) / len(ds) if ds else None
@@ -93,7 +97,7 @@ o30 = [tomadas(c, 30) for c in cal.values()]; o90 = [tomadas(c, 90) for c in cal
 pares = [x['a'] / x['b'] for x in linhas_t if x['a'] and x['b']]
 todos = {c: resumo([x for x in linhas_t if x['c'] == c]) for c in ('1', '2', '3', '4', 'q')}
 grava('temporada.json', {
-    'coletado': COLETADO, 'fonte': 'Airbnb, busca pública para 2 hóspedes e 5 noites',
+    'coletado': AIRBNB_EM, 'fonte': 'Airbnb, busca pública para 2 hóspedes e 5 noites',
     'janelas': {'baixa': '22 a 27 de fevereiro de 2027', 'alta': '16 a 21 de agosto de 2027'},
     'n': len(linhas_t), 'altaSobreBaixa': {'n': len(pares), 'mediana': round(st.median(pares), 2)} if len(pares) >= 5 else None,
     'ocupacao': {'d30': quartis([x for x in o30 if x is not None]), 'd90': quartis([x for x in o90 if x is not None])},
@@ -102,7 +106,7 @@ grava('temporada.json', {
 
 # ---------------- índices de referência ----------------
 # Atualize à mão a cada coleta: valor, mês de referência e link da fonte. O app mostra a data e o link de cada um.
-grava('indices.json', {'lido': COLETADO, 'itens': [
+grava('indices.json', {'lido': INDICES_LIDO, 'itens': [
     {'id': 'ipca', 'nome': 'IPCA, inflação em 12 meses', 'valor': 4.22, 'un': '% a.a.', 'ref': 'até agosto de 2026', 'fonte': 'Banco Central, Relatório de Política Monetária', 'url': 'https://www.bcb.gov.br/content/ri/inflationreport/202609/rpm202609i.pdf'},
     {'id': 'fipezap_br', 'nome': 'FipeZap, venda residencial no Brasil, 12 meses', 'valor': 5.74, 'un': '% a.a.', 'ref': 'fevereiro de 2026', 'fonte': 'Fipe, Informe FipeZap', 'url': 'https://downloads.fipe.org.br/indices/fipezap/fipezap-202602-residencial-venda.pdf'},
     {'id': 'fipezap_for', 'nome': 'FipeZap, venda residencial em Fortaleza, 12 meses', 'valor': 12.27, 'un': '% a.a.', 'ref': 'fevereiro de 2026', 'fonte': 'Fipe, Informe FipeZap', 'url': 'https://downloads.fipe.org.br/indices/fipezap/fipezap-202602-residencial-venda.pdf'},
