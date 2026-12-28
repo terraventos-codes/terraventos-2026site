@@ -218,3 +218,16 @@ Tudo o que é aparência nova está em `public/app/tema.css`, que entra por últ
 - Barra de ferramentas: é o mesmo `<nav class="abas">` do cabeçalho. Até 959 px vira barra fixa embaixo, com ícones postos por CSS.
 - Celular: o mapa abre em cima (`--mapa-h`), a busca flutua sobre ele e o painel sobe como folha.
 - Teste: `python3 tools/raio-x/teste_redesign.py` (sem senha). Os outros testes também rodam sem `RAIOX_PORTA`, como convidado de teste; com a senha conferem ainda a entrada da equipe.
+
+## Segurança (dezembro de 2026)
+
+O que protege e o que não protege. Ler antes de mexer em `api/`, em `vercel.json` ou na entrada do app.
+
+- **Contas.** A sessão vale por aparelho: cada entrada cria uma sessão guardada na ficha (`u.sess`), e uma ficha sem a sessão listada é recusada. Cada conta vale em 2 aparelhos ao mesmo tempo (`RAIOX_APARELHOS` muda o número; administrador, 6). O terceiro aparelho desconecta o que estava parado há mais tempo, e a dona da conta recebe um e-mail a cada aparelho novo. "Sair" apaga a sessão no servidor. No painel de acessos aparecem os aparelhos, as entradas dos últimos 30 dias, um aviso quando o uso parece compartilhado e o botão "Desconectar aparelhos".
+- **Tentativas.** Pedidos de código, entradas, senha da equipe e consultas pagas têm limite por endereço de rede e por dia; código errado 20 vezes no dia fecha a conta até o dia seguinte.
+- **Exportação.** Salvar em PDF, imprimir e baixar o KML são liberados conta a conta no painel (`exporta`). A equipe sempre pode. Sem liberação o app explica como pedir.
+- **Marca d'água.** Para quem entra com conta própria, o resultado leva o e-mail da conta e a data, na tela e no papel. Captura de tela não dá para impedir num site: a marca serve para saber de quem saiu.
+- **Cabeçalhos.** `vercel.json` manda política de conteúdo (CSP) nas páginas do app, sem script embutido nem `eval`. **Domínio novo de mapa, fonte, imagem ou medição precisa entrar na política, senão o navegador recusa.** Os dados de `/app/dados` só respondem para o próprio site.
+- **Formulário do site** (`api/brevo.js`): só aceita pedidos vindos do próprio site, com limite por dia, e não devolve a resposta do Brevo.
+- **O que isto não é.** A entrada é conferida no navegador e as camadas e os preços de `/app/dados` são arquivos públicos, assim como este repositório. Quem domina o navegador copia o que vê. Para fechar de verdade, a análise e os dados precisam ir para o servidor, atrás da sessão.
+- Teste: `python3 tools/raio-x/teste_seguranca.py` (sem senha): texto malicioso em todas as entradas, o app inteiro sob a política de conteúdo e as regras de sessão no servidor de teste.
