@@ -53,7 +53,7 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
         }
       ],
       priceTag: "Valor",
-      price: "R$ 2.500.000,00",
+      price: "R$ 2.200.000,00",
       installments: "Consulte condições",
       category: "venda"
     },
@@ -2362,7 +2362,7 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
         }
       ],
       priceTag: "Price",
-      price: "R$ 2,500,000.00",
+      price: "R$ 2,200,000.00",
       installments: "Consult conditions",
       category: "venda"
     },
@@ -5079,7 +5079,7 @@ export const oportunidadesDataByLang: Record<string, Partial<OportunidadeDetalhe
         }
       ],
       priceTag: "Valor",
-      price: "R$ 2.500.000,00",
+      price: "R$ 2.200.000,00",
       installments: "Consulte condiciones",
       category: "venda"
     },
