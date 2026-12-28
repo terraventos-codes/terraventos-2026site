@@ -84,14 +84,14 @@
   const PASSOS = [
     ['#busca', 'Comece por aqui', 'Cole o link do Google Maps, uma coordenada ou o nome do lugar. O Raio-X abre o terreno no mapa e analisa.'],
     ['#drop', 'Ou envie um arquivo', 'KMZ, PDF ou foto do documento do terreno. O arquivo é lido no seu aparelho e não sai dele.'],
-    ['#btTopMapa', 'Melhores escolhas', 'Um toque mostra os imóveis à venda mais bem colocados em documentação, preço e localização.'],
+    ['#btTopMapa, #btTop', 'Melhores escolhas', 'Um toque mostra os imóveis à venda mais bem colocados em documentação, preço e localização.'],
     ['#btCamadas', 'Camadas do mapa', 'Ligue e desligue zoneamento, áreas protegidas, terrenos da União e as outras bases.'],
     ['.abas', 'Mais ferramentas', 'Preços de mercado, Simulador de retorno e Leis por município ficam nesta barra.'],
     ['.top [data-faz=ajuda]', 'Ajuda e feedback', 'Dúvida, problema ou ideia? Toque no ponto de interrogação a qualquer momento.'],
   ];
   const visivel = (e) => { if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(e).visibility !== 'hidden'; };
   function tour() {
-    const P = PASSOS.map(([s, t, x]) => { const e = [...document.querySelectorAll(s)].find(visivel); return [e, s === '#btTopMapa' && e ? e.textContent.trim() : t, x]; }).filter((p) => p[0]);   // o botão dourado leva o nome no idioma da pessoa
+    const P = PASSOS.map(([s, t, x]) => { const e = [...document.querySelectorAll(s)].find(visivel); return [e, s.startsWith('#btTopMapa') && e ? (e.querySelector('b') || e).textContent.trim() : t, x]; }).filter((p) => p[0]);   // o botão dourado leva o nome no idioma da pessoa
     if (!P.length || $('.tour')) return;
     const T = document.createElement('div'); T.className = 'tour'; T.setAttribute('role', 'dialog'); T.setAttribute('aria-modal', 'true'); T.setAttribute('aria-label', 'Tour de boas-vindas');
     T.innerHTML = '<div class="tour-foco"></div><div class="tour-b"><p class="tour-n"></p><h3></h3><p class="tour-x"></p><div class="aj-bt"><button type="button" class="pri" data-t="mais"></button><button type="button" data-t="fim">Pular o tour</button></div></div>';

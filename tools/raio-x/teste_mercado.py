@@ -70,12 +70,13 @@ with sync_playwright() as p:
         confere(ponto('#15242f',False) and pg.evaluate('window.__ab.length')==0,f'{larg}: ponto de terceiro no gráfico não abre nada')
         confere(ponto('#c4803d',True) and pg.evaluate("window.__ab.length==1&&window.__ab[0].startsWith('https://www.terraventos.com/propriedade/')"),f'{larg}: ponto da Terra Ventos no gráfico abre o anúncio '+str(pg.evaluate('window.__ab')))
         # ---- Top picks na página inicial
-        pg.goto(B+'/app/index.html');pg.wait_for_selector('#btTopMapa:not([hidden])',timeout=20000)
+        BT='#btTop' if larg<960 else '#btTopMapa';NM='#btTop b' if larg<960 else '#btTopMapa'   # no celular o botão dourado fica na folha
+        pg.goto(B+'/app/index.html');pg.wait_for_selector(BT+':not([hidden])',timeout=20000)
         confere(pg.locator('.abas a[aria-current=page]').inner_text().startswith('Mapa'),f'{larg}: menu na página inicial');foto(pg,f'home_{larg}')
-        pg.click('#btTopMapa');pg.wait_for_selector('#lista .tp');n=pg.locator('#lista li button').count();confere(1<=n<=8,f'{larg}: Top picks lista {n}')
-        confere(pg.inner_text('#btTopMapa').strip() in pg.inner_text('#conta') and pg.inner_text('#btTopMapa').strip() in ('Melhores escolhas','Top picks','Mejores opciones','Meilleurs choix','Scelte migliori') and not pg.locator('#topNota').is_hidden(),f'{larg}: aviso dos Top picks')
+        pg.click(BT);pg.wait_for_selector('#lista .tp');n=pg.locator('#lista li button').count();confere(1<=n<=8,f'{larg}: Top picks lista {n}')
+        confere(pg.inner_text(NM).strip() in pg.inner_text('#conta') and pg.inner_text(NM).strip() in ('Melhores escolhas','Top picks','Mejores opciones','Meilleurs choix','Scelte migliori') and not pg.locator('#topNota').is_hidden(),f'{larg}: aviso dos Top picks')
         print(larg,'top picks:',[x.inner_text().replace('\n',' | ')[:110] for x in pg.locator('#lista li button').all()][:8]);foto(pg,f'top_{larg}')
-        pg.click('#btTopMapa');confere(pg.locator('#lista li button').count()>n,f'{larg}: desligar os Top picks devolve a lista')
+        pg.click(BT);confere(pg.locator('#lista li button').count()>n,f'{larg}: desligar os Top picks devolve a lista')
         pg.goto(B+'/app/index.html#top');pg.reload();pg.wait_for_selector('#lista .tp');confere(pg.get_attribute('#btTop','aria-pressed')=='true',f'{larg}: /app#top liga os Top picks')
         pg.goto(B+'/app/consulta/index.html#cruz');pg.wait_for_selector('#lst li');confere(pg.locator('.abas a[aria-current=page]').inner_text().startswith('Leis'),f'{larg}: menu na consulta')
         cx.close()

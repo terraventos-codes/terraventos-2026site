@@ -99,7 +99,7 @@ input[type=text],input[type=search],input[type=email],input[type=number],input[t
   .top-car img,.top-car .sem-foto{grid-row:1/span 4;height:92px;margin:0;border-radius:12px}
   .top-car em{position:static;grid-column:2;order:5;padding:0;background:none}
 }
-/* Celular e tablet: o mapa abre em cima, a busca flutua sobre ele e o resto sobe como uma folha */
+/* Celular e tablet: o mapa abre em cima, limpo (só camadas e tela cheia sobre ele); busca, praias e melhores escolhas ficam na folha que sobe */
 @media(max-width:959px){
   :root{--mapa-h:44vh}
   .mapa{order:1;height:var(--mapa-h);z-index:0}
@@ -109,17 +109,32 @@ input[type=text],input[type=search],input[type=email],input[type=number],input[t
   .ver-res .painel{padding-top:16px}
   .volta-geral{margin:0 -18px 12px;width:calc(100% + 36px);padding:10px 18px}
   #home>h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
-  #home #busca{position:absolute;left:12px;right:12px;top:calc(34px - var(--mapa-h));margin:0;z-index:5}
+  #home #busca{position:relative;inset:auto;margin:0 0 10px;z-index:auto}
   #home #busca label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  #home #q{border:0;height:56px;padding:0 92px 0 48px;box-shadow:0 6px 24px rgba(15,30,40,.2)}
+  #home #q{border:1px solid rgba(21,36,47,.16);height:54px;padding:0 92px 0 48px;box-shadow:none}
   #home #btCola{top:6px;bottom:6px;right:6px;height:auto}
-  body:not(.ver-res) .mapa .leaflet-top.leaflet-left{top:74px}
-  body:not(.ver-res) .camadas{top:82px}
+  .camadas,body:not(.ver-res) .camadas{top:12px}
+  body:not(.cheia) #btBase{display:none}   /* mapa claro ou satélite: só na tela cheia */
+  body:not(.cheia) .top-mapa,body:not(.cheia) .top-dica{display:none!important}   /* o botão dourado fica na folha (#btTop) */
+  .cheia .top-mapa{top:12px;left:12px;transform:none;height:42px;font-size:15px}.cheia .top-dica{display:none!important}
   .praias{bottom:30px}
+  .painel .praias{position:static;display:flex;gap:8px;margin:12px -18px 0;padding:2px 18px 6px;overflow-x:auto;scrollbar-width:none}
+  .painel .praias::-webkit-scrollbar{display:none}
+  .painel .praias button{flex:none;min-height:38px;padding:0 14px;border:1px solid rgba(21,36,47,.14);box-shadow:none;font-size:14.5px}
+  #aviso{bottom:34px}.cheia #aviso{bottom:66px}
+  /* a lista de camadas abre por cima da folha, do cabeçalho até a barra de baixo, em vez de ficar cortada na altura do mapa */
+  .mapa:has(#painelCamadas:not([hidden])){z-index:6}
+  .camadas #painelCamadas{position:fixed;left:8px;right:8px;top:60px;bottom:calc(72px + env(safe-area-inset-bottom,0px));width:auto;max-height:none;margin:0}
+  .cheia .camadas #painelCamadas{top:12px;bottom:12px}
+  #desenhoBar,#posBar{top:12px;right:64px}
   #home .drop{padding:11px 16px;column-gap:12px}#home .drop strong{font-size:16px}#home .drop span{font-size:13px}
   .dica{margin:8px 0 0;text-align:center;font-size:13.5px}
-  .top-picks{margin-top:10px}
+  .top-picks,.top-picks[aria-pressed=true]{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;margin-top:16px;min-height:58px;padding:8px 16px;border-radius:16px;color:#3a2a08;background:linear-gradient(110deg,#b98a3c 0%,#e3c47e 30%,#fff3cf 42%,#e3c47e 54%,#b98a3c 100%);background-size:240% 100%;animation:brilho 3.4s ease-in-out infinite;box-shadow:inset 0 0 0 1px rgba(255,255,255,.65),0 4px 16px rgba(185,138,60,.4)}
+  .top-picks b{font-size:18px}.top-picks b::before{content:"★ "}
+  .top-picks span{color:#3a2a08;font-size:13px;text-decoration:none;text-align:left}
+  .top-picks[aria-pressed=true]{animation:none;background:var(--navy);color:#fff;box-shadow:inset 0 0 0 2px var(--gold)}.top-picks[aria-pressed=true] span{color:#fff}
 }
+@media(max-width:959px) and (prefers-reduced-motion:reduce){.top-picks{animation:none;background-position:40% 0}}
 @supports(height:1dvh){@media(max-width:959px){:root{--mapa-h:44dvh}}}
 @media print{.top-car{display:none!important}}
 
@@ -271,7 +286,6 @@ input[type=text],input[type=search],input[type=email],input[type=number],input[t
 @media(prefers-reduced-motion:reduce){.top-mapa{animation:none;background-position:40% 0}}
 .top-dica{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:641;width:min(320px,calc(100% - 28px));margin:0;padding:12px 14px;border-radius:14px;background:var(--navy);color:#fff;font-size:14px;line-height:1.45;box-shadow:0 8px 26px rgba(15,30,40,.35)}
 .top-dica[hidden]{display:none}
-@media(max-width:959px){.top-mapa{top:76px;height:42px;font-size:15px}.top-dica{top:128px}}   /* no celular fica logo abaixo da busca, que flutua no topo do mapa */
 @media print{.top-dica{display:none!important}}
 
 /* ---- tour de boas-vindas (ajuda.js) ---- */

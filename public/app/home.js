@@ -239,6 +239,11 @@ map.on('moveend',()=>{const c=map.getCenter(),z=map.getZoom();let m=-1,d=1e9;PRA
 
 /* ---------- tela cheia: botão e celular deitado ---------- */
 const deitado=matchMedia('(orientation:landscape) and (max-height:520px)'),bt=$('#btCheia');
+/* No celular as praias saem de cima do mapa e vão para a folha, depois da dica; na tela cheia e no computador voltam para o mapa */
+const estreito=matchMedia('(max-width:959px)'),pr=$('#praias'),casaPr=pr.parentNode,dicaPr=$('#home .dica');
+function arrumaPraias(){const naFolha=estreito.matches&&!document.body.classList.contains('cheia');
+  if(naFolha){if(pr.previousElementSibling!==dicaPr)dicaPr.after(pr)}else if(pr.parentNode!==casaPr)casaPr.appendChild(pr)}
+estreito.addEventListener('change',arrumaPraias);new MutationObserver(arrumaPraias).observe(document.body,{attributes:true,attributeFilter:['class']});arrumaPraias();
 function cheia(on){document.body.classList.toggle('cheia',on);bt.setAttribute('aria-pressed',on);bt.setAttribute('aria-label',on?'Sair da tela cheia':'Mapa em tela cheia');setTimeout(()=>map.invalidateSize(),60);setTimeout(()=>map.invalidateSize(),400)}
 bt.onclick=()=>{const on=!document.body.classList.contains('cheia');cheia(on);on&&!deitado.matches&&aviso('Tela cheia. Toque de novo no botão para sair.')};
 /* O teclado do celular encolhe a tela e ela passa a "parecer" deitada. Sem este cuidado, tocar no campo de busca abria o mapa em tela cheia,
