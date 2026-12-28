@@ -1,7 +1,9 @@
 export default function handler(req, res) {
   const { slug } = req.query;
-  const host = req.headers.host || 'terraventos.com';
-  const protocol = req.headers['x-forwarded-proto'] || 'https';
+  // Host e protocolo entram no HTML: só aceitos quando têm cara de endereço (letras, números, ponto, hífen e porta)
+  const hostCru = String(req.headers.host || '');
+  const host = /^[a-z0-9.-]{1,100}(:\d{1,5})?$/i.test(hostCru) ? hostCru : 'www.terraventos.com';
+  const protocol = req.headers['x-forwarded-proto'] === 'http' ? 'http' : 'https';
   const baseUrl = `${protocol}://${host}`;
 
   // Dados das propriedades para o preview (SEO dinâmico para bots)

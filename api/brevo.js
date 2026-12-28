@@ -1,3 +1,5 @@
+import { temCofre, limite } from './_cofre.js';
+
 /**
  * Normaliza um número de telefone para o formato E.164 exigido pela Brevo.
  * Aceita um DDI opcional (ex: '1' para EUA, '351' para Portugal).
@@ -32,9 +34,16 @@ function formatPhone(raw, ddi = '55') {
   return null;
 }
 
+// Segurança (dez/2026): o formulário só é aceito do próprio site, com e-mail válido, textos com tamanho limitado e
+// no máximo 20 envios por dia por endereço de rede. Os dados da pessoa não vão mais para o log nem voltam na resposta.
+const ORIGENS = /^https:\/\/((www\.)?terraventos\.com|[a-z0-9-]+\.vercel\.app)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
+const EMAIL_OK = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']{2,}$/;
+const texto = (v, n) => String(v ?? '').replace(/[\u0000-\u0008\u000b-\u001f<>]/g, ' ').trim().slice(0, n);
+
 export default async function handler(req, res) {
-  // Suporte a CORS para chamadas locais (dev)
-  res.setHeader("Access-Control-Allow-Origin", "*");
+  // CORS só para o próprio site, as prévias do Vercel e o desenvolvimento local
+  const origem = String(req.headers.origin || '');
+  if (ORIGENS.test(origem)) { res.setHeader("Access-Control-Allow-Origin", origem); res.setHeader("Vary", "Origin"); }
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 
@@ -47,8 +56,12 @@ export default async function handler(req, res) {
   }
 
   try {
-    const body = req.body || {};
-    console.log("[brevo] incoming body:", JSON.stringify(body));
+    if (origem && !ORIGENS.test(origem)) return res.status(403).json({ error: "Origem não permitida" });
+    const cru = req.body && typeof req.body === 'object' ? req.body : {};
+    if (cru.site) return res.status(200).json({ success: true });   // campo invisível: só robô preenche
+    const body = { email: texto(cru.email, 120).toLowerCase(), name: texto(cru.name, 120), mobile_phone: texto(cru.mobile_phone, 30), message: texto(cru.message, 2000), paisEstado: texto(cru.paisEstado, 80), countryDdi: texto(cru.countryDdi, 4).replace(/\D/g, '') || '55' };
+    if (body.email && !EMAIL_OK.test(body.email)) return res.status(400).json({ error: "Email inválido" });
+    if (temCofre() && !(await limite(req, 'form', 20).catch(() => true))) return res.status(429).json({ error: "Muitos envios hoje. Tente amanhã ou fale pelo WhatsApp." });
 
     const BREVO_API_KEY = process.env.BREVO_API_KEY;
     const BREVO_LIST_ID = process.env.BREVO_LIST_ID || "2";
@@ -66,7 +79,6 @@ export default async function handler(req, res) {
     }
 
     const formattedPhone = formatPhone(body.mobile_phone || '', body.countryDdi || '55');
-    console.log("[brevo] formatted phone:", formattedPhone);
 
     // Separa o nome completo em primeiro e sobrenome
     const fullName = (body.name || "").trim();
@@ -94,7 +106,6 @@ export default async function handler(req, res) {
       attributes,
     };
 
-    console.log("[brevo] payload:", JSON.stringify(payload));
 
     // Função auxiliar para chamar a API da Brevo
     const callBrevo = async (p) => {
@@ -114,7 +125,6 @@ export default async function handler(req, res) {
 
     let result = await callBrevo(payload);
     console.log("[brevo] response status:", result.status);
-    console.log("[brevo] raw response:", JSON.stringify(result.json));
 
     // Se o SMS já está vinculado a outro contato, tenta sem o SMS
     if (
@@ -130,23 +140,17 @@ export default async function handler(req, res) {
       delete payloadSemSMS.attributes.SMS;
       result = await callBrevo(payloadSemSMS);
       console.log("[brevo] retry status:", result.status);
-      console.log("[brevo] retry response:", JSON.stringify(result.json));
     }
 
     if (!result.ok) {
       console.error("[brevo] non-ok response from Brevo:", result.status);
-      return res.status(500).json({
-        error: true,
-        status: result.status,
-        body: result.json,
-      });
+      return res.status(500).json({ error: true, status: result.status });
     }
 
-    console.log("[brevo] contact created successfully", result.json);
-    return res.status(200).json({ success: true, brevo_response: result.json });
+    return res.status(200).json({ success: true });
 
   } catch (err) {
     console.error("[brevo] internal error:", err);
-    return res.status(500).json({ error: "Erro interno", message: err?.message });
+    return res.status(500).json({ error: "Erro interno" });
   }
 }

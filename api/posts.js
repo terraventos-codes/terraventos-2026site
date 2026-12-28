@@ -1,4 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
+import { createHash, timingSafeEqual } from 'node:crypto';
+
+const mesma = (a, b) => timingSafeEqual(createHash('sha256').update(String(a)).digest(), createHash('sha256').update(String(b)).digest());
 
 const ALLOWED_FIELDS = [
   'slug',
@@ -42,7 +45,7 @@ export default async function handler(req, res) {
   }
 
   const providedKey = req.headers['x-api-key'];
-  if (!providedKey || providedKey !== expectedKey) {
+  if (!providedKey || !mesma(providedKey, expectedKey)) {
     return res.status(401).json({ error: 'Não autorizado' });
   }
 
@@ -125,6 +128,6 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Método não permitido' });
   } catch (err) {
     console.error('[posts-api] internal error:', err);
-    return res.status(500).json({ error: 'Erro interno', message: err?.message });
+    return res.status(500).json({ error: 'Erro interno' });
   }
 }
