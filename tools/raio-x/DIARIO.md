@@ -2,6 +2,7 @@
 
 Uma linha por mudança, a mais nova em cima: data, quem, o que mudou, o que ficou pendente.
 
+- 2026-12-28 · Bernardo · **Rolagem no computador.** Preços, Simulador e Leis não rolavam em tela larga: o `app.css` fixa o corpo da página na altura da janela (certo só para o início com mapa). Corrigido no fim do `tema.css`; o `teste_redesign.py` agora confere a rolagem das três.
 - 2026-12-28 · Bernardo · **Entrada com Google aberta a todos.** App publicado no Google (em produção), `GOOGLE_ABERTO=true`. Página nova `/app/privacidade/` (política de privacidade), ligada a partir do aviso legal e informada ao Google junto com os termos. A aprovação de cada pedido de acesso continua igual.
 - 2026-12-28 · Bernardo · **Entrada com Google: ID de cliente criado (conta info@, projeto My First Project) e ligado em modo de teste.** O botão só aparece com `?google=1` no endereço e só entram as contas de teste cadastradas no Google. Para abrir a todos: publicar o app no Google (pede link de política de privacidade na página de branding) e passar `GOOGLE_ABERTO` a `true` em `conta.js`.
 - 2026-12-28 · Bernardo · **Entrada com Google preparada, ainda desligada.** Arquivo novo `api/_google.js`, ação `google` em `api/conta.js`, botão em `conta.js`. Falta o ID de cliente OAuth (o mesmo valor em `ID_FIXO` e em `GOOGLE_ID`). A abertura de sessão virou a função `abre`, usada pelo código e pelo Google.

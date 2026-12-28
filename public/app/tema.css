@@ -254,3 +254,11 @@ input[type=text],input[type=search],input[type=email],input[type=number],input[t
 #ctGbt{min-height:44px;display:flex;justify-content:flex-start}
 .ct-ou{display:flex;align-items:center;gap:12px;margin:14px 0 0;color:var(--mut);font-size:14px}
 .ct-ou::before,.ct-ou::after{content:"";flex:1;height:1px;background:var(--line)}
+
+
+/* ---- páginas de leitura (Preços, Simulador, Leis) rolam inteiras no computador ----
+   O app.css fixa o corpo da página na altura da janela para o início com mapa; nestas páginas isso travava a rolagem. */
+@media(min-width:960px){
+  html:not(.trancado) body.merc,html:not(.trancado) body.cons{height:auto;min-height:100vh;overflow:visible;display:block}
+  body.merc main,body.cons main{flex:none;min-height:0}
+}

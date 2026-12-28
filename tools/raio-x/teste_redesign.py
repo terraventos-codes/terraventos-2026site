@@ -69,6 +69,11 @@ try:
             pg.goto(B+'/app/simulador/?c=airbnb&v=Pre%C3%A1');pg.wait_for_selector('[data-k=precoP]');pg.fill('[data-k=precoP]','1800000');pg.fill('[data-k=areaP]','150');pg.select_option('[data-k=quartos]','3');pg.wait_for_timeout(300)
             ok(pg.input_value('[data-k=precoP]')=='1800000' and pg.input_value('[data-k=areaP]')=='150',T+'trocar os quartos não apaga preço e área digitados')
             pg.goto(B+'/app/precos/');pg.wait_for_selector('#cPreco');pg.fill('#cPreco','600000');pg.fill('#cArea','800');pg.wait_for_selector('#cEnvia',timeout=8000);ok('por m²' in pg.inner_text('#cRes'),T+'conferência de preço com botão de enviar')
+            for u in ('/app/precos/','/app/simulador/','/app/consulta/'):   # páginas de leitura rolam inteiras, também no computador (o corpo de altura fixa é só do início com mapa)
+                pg.goto(B+u);pg.wait_for_timeout(1200);pg.mouse.move(w/2,h/2)
+                if cel:pg.evaluate('scrollTo(0,500)')
+                else:pg.mouse.wheel(0,500)
+                pg.wait_for_timeout(350);ok(pg.evaluate('scrollY')>=400,T+'a página '+u+' rola')
             c.close()
     ok(not er,'sem erro de script '+str(er[:3]))
 finally:
