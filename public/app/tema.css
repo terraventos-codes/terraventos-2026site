@@ -262,3 +262,15 @@ input[type=text],input[type=search],input[type=email],input[type=number],input[t
   html:not(.trancado) body.merc,html:not(.trancado) body.cons{height:auto;min-height:100vh;overflow:visible;display:block}
   body.merc main,body.cons main{flex:none;min-height:0}
 }
+
+/* ---- Melhores escolhas: botão dourado no topo do mapa, com brilho, e dica ---- */
+.top-mapa{top:14px;bottom:auto;left:50%;transform:translateX(-50%);height:46px;padding:0 22px;font-size:16px;white-space:nowrap;color:#3a2a08;
+  background:linear-gradient(110deg,#b98a3c 0%,#e3c47e 30%,#fff3cf 42%,#e3c47e 54%,#b98a3c 100%);background-size:240% 100%;animation:brilho 3.4s ease-in-out infinite;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.65),0 6px 22px rgba(185,138,60,.55),0 1px 4px rgba(15,30,40,.3)}
+.top-mapa[aria-pressed=true]{animation:none;color:#fff}
+@keyframes brilho{0%{background-position:130% 0}55%,100%{background-position:-70% 0}}
+@media(prefers-reduced-motion:reduce){.top-mapa{animation:none;background-position:40% 0}}
+.top-dica{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:641;width:min(320px,calc(100% - 28px));margin:0;padding:12px 14px;border-radius:14px;background:var(--navy);color:#fff;font-size:14px;line-height:1.45;box-shadow:0 8px 26px rgba(15,30,40,.35)}
+.top-dica[hidden]{display:none}
+@media(max-width:959px){.top-mapa{top:76px;height:42px;font-size:15px}.top-dica{top:128px}}   /* no celular fica logo abaixo da busca, que flutua no topo do mapa */
+@media print{.top-dica{display:none!important}}

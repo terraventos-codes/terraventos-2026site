@@ -64,7 +64,7 @@ with sync_playwright() as p:
         pg.goto(B+'/app/index.html');pg.wait_for_selector('#btTopMapa:not([hidden])',timeout=20000)
         confere(pg.locator('.abas a[aria-current=page]').inner_text().startswith('Mapa'),f'{larg}: menu na página inicial');foto(pg,f'home_{larg}')
         pg.click('#btTopMapa');pg.wait_for_selector('#lista .tp');n=pg.locator('#lista li button').count();confere(1<=n<=8,f'{larg}: Top picks lista {n}')
-        confere('Top picks' in pg.inner_text('#conta') and not pg.locator('#topNota').is_hidden(),f'{larg}: aviso dos Top picks')
+        confere(pg.inner_text('#btTopMapa').strip() in pg.inner_text('#conta') and pg.inner_text('#btTopMapa').strip() in ('Melhores escolhas','Top picks','Mejores opciones','Meilleurs choix','Scelte migliori') and not pg.locator('#topNota').is_hidden(),f'{larg}: aviso dos Top picks')
         print(larg,'top picks:',[x.inner_text().replace('\n',' | ')[:110] for x in pg.locator('#lista li button').all()][:8]);foto(pg,f'top_{larg}')
         pg.click('#btTopMapa');confere(pg.locator('#lista li button').count()>n,f'{larg}: desligar os Top picks devolve a lista')
         pg.goto(B+'/app/index.html#top');pg.reload();pg.wait_for_selector('#lista .tp');confere(pg.get_attribute('#btTop','aria-pressed')=='true',f'{larg}: /app#top liga os Top picks')

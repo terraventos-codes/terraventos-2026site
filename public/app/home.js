@@ -30,6 +30,7 @@ const semAc=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
    Casa: 35 de documentação, 25 de distância e 40 de aluguel (o site não traz a área construída, então casa não entra na comparação por m²). Lançamento: 60 e 40.
    Entram os 8 de maior nota, a partir de 45 pontos. Oculto e em análise ficam de fora. Se os dados de mercado não carregarem, o botão não aparece. */
 const TOP={n:8,piso:45,ocup:.45};
+const NOME_TOP=({pt:'Melhores escolhas',en:'Top picks',es:'Mejores opciones',fr:'Meilleurs choix',it:'Scelte migliori'})[(window.Idi&&window.Idi.lang)||'pt']||'Melhores escolhas';
 async function pontua(){
   const [P,Tp]=await Promise.all([pega('precos'),pega('temporada')]);
   const porte=a=>a>0?(a<1000?0:a<5000?1:2):-1;   // o preço por m² cai com o tamanho: terreno só se compara com terreno do mesmo porte
@@ -95,7 +96,7 @@ function pinta(){
   F.g.i?grupo.i.addTo(map):map.removeLayer(grupo.i);
   const nv=visiveis.filter(x=>x.g==='v').length,na=visiveis.length-nv,filtrado=visiveis.length<IT.length;
   const nf_=[...document.querySelectorAll('#filtros select')].filter(x=>x.value).length;$('#nFiltros').textContent=nf_?`(${nf_} ${nf_>1?'ativos':'ativo'})`:'';
-  $('#conta').textContent=F.top&&visiveis.length?`Top picks: ${visiveis.length} ${visiveis.length>1?'imóveis':'imóvel'} do nosso portfólio, do mais bem colocado para baixo.`:visiveis.length?`${filtrado?'Filtro: ':''}${nv} à venda e ${na} em análise.${F.g.i?` No mapa, ${atencao.features.length} áreas com disputa de terra e ${comMat.length} imóveis com matrícula certificada.`:''}`:'Nada com esses filtros. Limpe um deles para ver mais.';
+  $('#conta').textContent=F.top&&visiveis.length?`${NOME_TOP}: ${visiveis.length} ${visiveis.length>1?'imóveis':'imóvel'} do nosso portfólio, do mais bem colocado para baixo.`:visiveis.length?`${filtrado?'Filtro: ':''}${nv} à venda e ${na} em análise.${F.g.i?` No mapa, ${atencao.features.length} áreas com disputa de terra e ${comMat.length} imóveis com matrícula certificada.`:''}`:'Nada com esses filtros. Limpe um deles para ver mais.';
   let cab='';
   $('#lista').innerHTML=visiveis.map(x=>{const h=ord||F.top?'':GRU[x.g]+(x.praia?' · '+x.praia:''),sep=h&&h!==cab?`<li class="cab cab-${x.g}">${esc(cab=h)}</li>`:'';
     return `${sep}<li><button data-id="${esc(x.id)}"><i class="pin pin-${x.g} d-${DOC[x.doc][1]}"></i><span class="nm">${esc(x.nome)}</span><span class="pr">${[ord?GRU[x.g]+', '+(x.praia||''):'',x.area?tam(x.area):'',valor(x),x.pm2?'R$ '+nf(x.pm2)+'/m²':''].filter(Boolean).map(esc).join(' · ')}</span><span class="dc s-${DOC[x.doc][1]}">${DOC[x.doc][0]}</span>${F.top&&x.mot&&x.mot.length?`<span class="tp">${x.mot.map(esc).join(' · ')}</span>`:''}</button></li>`}).join('');
@@ -115,6 +116,9 @@ function vitrine(){const c=$('#topCar'),bons=IT.filter(x=>x.top).sort((a,b)=>b.p
   c.hidden=false;c.onclick=e=>{const b=e.target.closest('button');if(b)escolhe(IT.find(x=>x.id===b.dataset.id),true)};
   const n=$('#btTop span');if(n)n.textContent=`ver os ${bons.length} no mapa e na lista`}
 pontua().then(n=>{if(!n)return;for(const b of document.querySelectorAll('#btTop,#btTopMapa')){b.hidden=false;b.onclick=()=>topPicks(!F.top)}
+  /* nome no idioma da pessoa e dica ao passar o mouse ou focar o botão do mapa */
+  $('#btTopMapa').textContent=NOME_TOP;const tb=$('#btTop b');if(tb)tb.textContent=NOME_TOP;
+  const dc=$('#topDica'),bm=$('#btTopMapa');if(dc){const liga=v=>{dc.hidden=!v};bm.addEventListener('mouseenter',()=>liga(true));bm.addEventListener('mouseleave',()=>liga(false));bm.addEventListener('focus',()=>liga(true));bm.addEventListener('blur',()=>liga(false));bm.addEventListener('click',()=>liga(false))}
   vitrine();
   if(location.hash==='#top')topPicks(true)}).catch(()=>{});
 $('#fLimpa').onclick=()=>{for(const s of document.querySelectorAll('#filtros select'))s.value='';F.q='';$('#q').value='';pinta()};
