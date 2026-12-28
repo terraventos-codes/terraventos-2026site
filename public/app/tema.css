@@ -76,7 +76,6 @@ input[type=text],input[type=search],input[type=email],input[type=number],input[t
 /* a barra de voltar gruda no topo do painel sem deixar texto aparecer por cima dela */
 .ver-res .painel{padding-top:0}
 .volta-geral{top:0;margin:0 -36px 16px;width:calc(100% + 72px);padding:14px 36px;border-bottom:1px solid var(--line)}
-.mapa:has(#btTopMapa:not([hidden])) .praias{left:132px}
 .top-mapa{bottom:28px;height:40px;padding:0 16px;box-shadow:0 1px 4px rgba(15,30,40,.3)}
 /* Top picks: título com atalho para o mapa e vitrine de cartões com foto */
 .top-picks,.top-picks[aria-pressed=true]{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:18px 0 6px;padding:0;border-radius:0;background:none;color:var(--ink);box-shadow:none}
@@ -116,7 +115,7 @@ input[type=text],input[type=search],input[type=email],input[type=number],input[t
   #home #btCola{top:6px;bottom:6px;right:6px;height:auto}
   body:not(.ver-res) .mapa .leaflet-top.leaflet-left{top:74px}
   body:not(.ver-res) .camadas{top:82px}
-  .praias{bottom:30px}.top-mapa{bottom:36px}
+  .praias{bottom:30px}
   #home .drop{padding:11px 16px;column-gap:12px}#home .drop strong{font-size:16px}#home .drop span{font-size:13px}
   .dica{margin:8px 0 0;text-align:center;font-size:13.5px}
   .top-picks{margin-top:10px}

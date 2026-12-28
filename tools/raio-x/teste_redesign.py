@@ -72,6 +72,8 @@ try:
             pg.goto(B+'/app/?tour=1');pg.wait_for_selector('.tour',timeout=20000);pg.wait_for_timeout(500);tt=[]   # tour de boas-vindas: um passo por toque, e não volta sozinho
             while pg.locator('.tour').count() and len(tt)<9:tt.append(pg.inner_text('.tour-b h3'));pg.click('.tour [data-t=mais]');pg.wait_for_timeout(350)
             ok(len(tt)>=5 and tt[0]=='Comece por aqui' and 'Melhores escolhas' in tt and pg.evaluate("localStorage.getItem('tv-raiox-tour')")=='1',T+'tour de boas-vindas passa pelas funções principais e fica marcado como visto '+str(tt))
+            if not cel:   # as praias cabem numa linha só quando há largura (o botão dourado não ocupa mais o canto de baixo)
+                ys={round(x.bounding_box()['y']) for x in pg.locator('#praias button').all()};ok(len(ys)==1 and pg.locator('#praias').bounding_box()['x']<=pg.locator('#map').bounding_box()['x']+2,T+'praias numa linha só, começando na borda do mapa '+str(ys))
             ok(pg.inner_text('#btTopMapa').strip()=='Melhores escolhas' and 'brilho' in pg.evaluate("getComputedStyle(document.querySelector('#btTopMapa')).animationName") and pg.locator('#btTopMapa').bounding_box()['y']<h/2,T+'Melhores escolhas: botão dourado com brilho na parte de cima do mapa')
             pg.goto(B+'/app/precos/');pg.wait_for_function("!document.documentElement.classList.contains('trancado')")   # ao trocar de página, quem já entrou vê o cabeçalho e um ícone girando, não a tela de entrada
             pg.evaluate("void(document.documentElement.classList.add('trancado'),document.documentElement.classList.remove('porta-on'))")
