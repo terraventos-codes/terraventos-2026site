@@ -36,7 +36,7 @@ function formatPhone(raw, ddi = '55') {
 
 // Segurança (dez/2026): o formulário só é aceito do próprio site, com e-mail válido, textos com tamanho limitado e
 // no máximo 20 envios por dia por endereço de rede. Os dados da pessoa não vão mais para o log nem voltam na resposta.
-const ORIGENS = /^https:\/\/((www\.)?terraventos\.com|[a-z0-9-]+\.vercel\.app)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
+const ORIGENS = /^https:\/\/((www\.)?terraventos\.com|(www\.)?bitupita\.com|[a-z0-9-]+\.vercel\.app)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
 const EMAIL_OK = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']{2,}$/;
 const texto = (v, n) => String(v ?? '').replace(/[\u0000-\u0008\u000b-\u001f<>]/g, ' ').trim().slice(0, n);
 
