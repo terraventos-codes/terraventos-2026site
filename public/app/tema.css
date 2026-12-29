@@ -83,7 +83,7 @@ input[type=text],input[type=search],input[type=email],input[type=number],input[t
 .top-picks span{font-size:14px;font-weight:600;color:var(--agua);text-decoration:underline;text-underline-offset:3px;text-align:right}
 .top-picks[aria-pressed=true] span{background:var(--navy);color:#fff;text-decoration:none;padding:7px 12px;border-radius:16px}
 .top-picks:focus-visible{outline:3px solid var(--agua)}
-.top-car{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px 8px;padding:2px 18px 10px;scrollbar-width:none}
+.top-car{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 18px;margin:0 -18px 8px;padding:2px 18px 10px;scrollbar-width:none}
 .top-car::-webkit-scrollbar{display:none}
 .top-car button{flex:0 0 232px;scroll-snap-align:start;position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;border:0;background:none;padding:0;color:var(--ink)}
 .top-car img,.top-car .sem-foto{display:block;width:100%;height:132px;object-fit:cover;border-radius:16px;margin-bottom:8px;background:var(--sand2)}
