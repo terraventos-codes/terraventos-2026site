@@ -4128,9 +4128,20 @@ export const oportunidadesData: OportunidadeDetalhe[] = [
   facilities: ["760 m²", "Casa Incluída", "300 m da Praia", "Acesso Direto", "Processo no IDACE"],
   gallery: {
     main: "/imoveis/terreno-barrinha-760m-300m-praia-01-lote-760m2-a-300m-da-praia.webp",
-    sideTop: "/imoveis/terreno-barrinha-760m-300m-praia-02-lote-760m2-distancia-ate-a-praia.webp",
-    sideBottom: "/imoveis/terreno-barrinha-760m-300m-praia-03-satelite-lote-destacado.webp",
-    extra: ["/imoveis/terreno-barrinha-760m-300m-praia-04-satelite-praia-da-barrinha.webp"]
+    sideTop: "/imoveis/terreno-barrinha-760m-300m-praia-05-casa-com-varanda-e-jardim.webp",
+    sideBottom: "/imoveis/terreno-barrinha-760m-300m-praia-06-varanda-com-rede.webp",
+    extra: [
+      "/imoveis/terreno-barrinha-760m-300m-praia-07-sombra-da-mangueira-no-quintal.webp",
+      "/imoveis/terreno-barrinha-760m-300m-praia-08-jardim-em-frente-a-casa.webp",
+      "/imoveis/terreno-barrinha-760m-300m-praia-09-vista-da-varanda-para-o-jardim.webp",
+      "/imoveis/terreno-barrinha-760m-300m-praia-10-jardim-e-palmeiras.webp",
+      "/imoveis/terreno-barrinha-760m-300m-praia-11-terreno-com-coqueiros.webp",
+      "/imoveis/terreno-barrinha-760m-300m-praia-12-terreno-arborizado.webp",
+      "/imoveis/terreno-barrinha-760m-300m-praia-13-lateral-da-casa.webp",
+      "/imoveis/terreno-barrinha-760m-300m-praia-02-lote-760m2-distancia-ate-a-praia.webp",
+      "/imoveis/terreno-barrinha-760m-300m-praia-03-satelite-lote-destacado.webp",
+      "/imoveis/terreno-barrinha-760m-300m-praia-04-satelite-praia-da-barrinha.webp"
+    ]
   },
   mapImage: "/mapa.avif",
   mapUrl: "https://maps.google.com/maps?q=-2.81224,-40.35413&hl=pt-BR&z=16&output=embed",
