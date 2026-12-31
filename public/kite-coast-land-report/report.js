@@ -6,6 +6,9 @@ function poe(c,guarda){
   document.querySelectorAll('.m').forEach(e=>{const v=+e.dataset.v;e.textContent=(c==='brl'?'R$ '+nf(v):S[c]+nf(arr(v/FX[c])))+(e.dataset.s||'')});
   document.querySelectorAll('.moeda button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===c)));
   const p=document.querySelector('.moeda-pdf');if(p)p.textContent=c==='eur'?'Prices in euros':c==='usd'?'Prices in US dollars':'Prices in Brazilian reais';
+  const a=document.getElementById('pdf');   // um botão só: o PDF segue a moeda escolhida (em real, sai o de euro)
+  if(a){const u=c==='usd';a.href=u?a.dataset.usd:a.dataset.eur;document.getElementById('pdf-m').textContent=u?'US dollars':'euros';
+    const t=document.getElementById('pdf-t');t.textContent=u?'Show euros instead':'Show US dollars instead';t.onclick=()=>poe(u?'eur':'usd',1)}
   if(guarda)try{localStorage.setItem(K,c)}catch(e){}}
 let c=new URLSearchParams(location.search).get('cur');
 if(!OK(c))try{c=localStorage.getItem(K)}catch(e){c=null}
@@ -29,5 +32,5 @@ f.addEventListener('submit',async e=>{e.preventDefault();const d=Object.fromEntr
   const b=f.querySelector('button');b.disabled=true;m.textContent='Sending…';
   try{const r=await fetch('/api/brevo',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({name:d.name.trim(),email:d.email.trim(),paisEstado:d.paisEstado.trim(),site:d.site,message:'[Kite Coast Land Report] downloaded the PDF. Profile: '+d.perfil})});
-    if(!r.ok)throw 0;m.textContent='Done. Your report is ready:';bx.hidden=false;b.hidden=true;if(window.Medir)window.Medir('relatorio_cadastro',{perfil:d.perfil})}
+    if(!r.ok)throw 0;m.textContent='Done. Your free report is ready:';bx.hidden=false;b.hidden=true;if(window.Medir)window.Medir('relatorio_cadastro',{perfil:d.perfil})}
   catch(x){m.textContent='That did not go through. Try again, or write to info@terraventos.com.';b.disabled=false}})})();

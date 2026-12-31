@@ -28,15 +28,15 @@
     </div>
     <form id="f" class="form" novalidate>
     <h2>Get the full report</h2>
-    <p class="peq">Free PDF, in euros or dollars. Download it as soon as you sign up.</p>
+    <p class="peq">Free PDF. Download it as soon as you sign up.</p>
     <label>Name<input name="name" autocomplete="name" required maxlength="120"></label>
     <label>Email<input name="email" type="email" autocomplete="email" required maxlength="120"></label>
     <div class="duo"><label>Country<input name="paisEstado" autocomplete="country-name" maxlength="80"></label>
     <label>I am<select name="perfil"><option value="buyer">Looking to buy</option><option value="investor">An investor</option><option value="owner">An owner or seller</option><option value="broker">A broker or adviser</option><option value="other">Just curious</option></select></label></div>
     <input name="site" class="pote" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <button class="bt ouro" type="submit">Send me the PDF</button>
+    <button class="bt ouro" type="submit">Get the free PDF</button>
     <p class="msg" id="msg" role="status"></p>
-    <p class="baixa" id="baixa" hidden><a class="bt" href="/kite-coast-land-report/kite-coast-land-report-01-eur.pdf" download>Download in euros</a><a class="bt" href="/kite-coast-land-report/kite-coast-land-report-01-usd.pdf" download>Download in dollars</a><a class="lk" href="/kite-coast-land-report/issue-01/">Read it online</a></p>
+    <p class="baixa" id="baixa" hidden><a class="bt ouro" id="pdf" href="/kite-coast-land-report/kite-coast-land-report-01-eur.pdf" data-eur="/kite-coast-land-report/kite-coast-land-report-01-eur.pdf" data-usd="/kite-coast-land-report/kite-coast-land-report-01-usd.pdf" download>Download the free report</a><span class="peq moeda-p">The report shows prices in <span id="pdf-m">euros</span>. <button type="button" class="troca" id="pdf-t">Show US dollars instead</button></span><a class="lk" href="/kite-coast-land-report/issue-01/">Read it online</a></p>
     <p class="peq fim">We email each new issue and the plots that passed X-Ray. Leave the list at any time. <a href="/app/privacidade/">Privacy policy</a> (in Portuguese).</p>
   </form>
   </div>
