@@ -94,6 +94,10 @@ thead th{font-weight:600;color:var(--mut)}
 .xray,.faixa{display:grid;gap:26px;align-items:center;padding-top:20px;padding-bottom:56px}
 .xray img,.faixa img{border-radius:20px;width:100%;aspect-ratio:16/10;object-fit:cover}
 .xray p,.faixa p{margin-bottom:16px;max-width:34em}
+.trio{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.trio img{border-radius:16px;aspect-ratio:1/1;object-fit:cover;width:100%}
+.trio img:first-child{grid-row:span 2;aspect-ratio:auto;height:100%}
+.foto.mini{aspect-ratio:16/8;margin-bottom:16px}
 .chips{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 22px}
 .chips li{background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:15px}
 footer{padding-top:24px;padding-bottom:40px;font-size:13.5px;color:var(--mut)}
@@ -116,7 +120,7 @@ input,select{display:block;width:100%;margin-top:4px;font:400 16px/1.3 var(--bod
 .baixa .lk{text-align:center;font-size:15px;padding:4px}
 
 /* ---------- página curta ---------- */
-.heroi{position:relative;color:#fff;background:linear-gradient(100deg,rgba(11,24,33,.9) 0%,rgba(11,24,33,.72) 42%,rgba(11,24,33,.28) 100%),url(img/hero.jpg) center/cover no-repeat}
+.heroi{position:relative;color:#fff;background:linear-gradient(100deg,rgba(11,24,33,.9) 0%,rgba(11,24,33,.72) 42%,rgba(11,24,33,.28) 100%),url(img/kites-tall.jpg) center 62%/cover no-repeat}
 .heroi .top,.heroi-c{max-width:1120px;margin:0 auto;padding-left:24px;padding-right:24px}
 .heroi .logo{height:38px;width:auto}
 .heroi .moeda{border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.12)}
@@ -138,6 +142,7 @@ h1{font:400 clamp(46px,8.4vw,88px)/1 var(--display);letter-spacing:.01em;margin-
 .rel .lead{margin-bottom:22px;max-width:34em}
 
 @media(min-width:900px){
+  .heroi{background-image:linear-gradient(100deg,rgba(11,24,33,.8) 0%,rgba(11,24,33,.48) 45%,rgba(11,24,33,.1) 100%),url(img/kites-wide.jpg);background-position:center 40%}
   .heroi-c{grid-template-columns:1.15fr .85fr;gap:56px;padding-top:44px;padding-bottom:76px;min-height:calc(100vh - 150px)}
   .numeros{grid-template-columns:repeat(3,1fr);gap:40px;padding-top:60px;padding-bottom:52px}
   .cols{grid-template-columns:repeat(3,1fr);gap:36px}
@@ -168,6 +173,7 @@ h1{font:400 clamp(46px,8.4vw,88px)/1 var(--display);letter-spacing:.01em;margin-
   .rel .capa{grid-template-columns:1fr;gap:14px;padding-top:0;padding-bottom:18px}
   .rel .capa h1{font-size:40px;margin-bottom:10px}
   .rel .capa .foto{display:none}
+  .foto.mini{aspect-ratio:16/6;margin-bottom:8px}
   .lead{font-size:15px}
   .cartao{border:1px solid var(--line);padding:14px 16px 8px;break-inside:avoid}
   .rola{border:1px solid var(--line);overflow:visible}.rola svg{min-width:0}

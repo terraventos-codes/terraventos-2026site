@@ -183,7 +183,7 @@ curta=cabeca("Kite Coast Land Report: land prices in Preá, Jericoacoara and Cea
 </section>
 
 <section class="faixa">
-  <img src="/kite-coast-land-report/img/lagoon.jpg" alt="A kitesurfer crossing a turquoise lagoon" width="1024" height="652" loading="lazy">
+  <div class="trio"><img src="/kite-coast-land-report/img/kite-beach.jpg" alt="Kites on the beach in Preá" width="900" height="900" loading="lazy"><img src="/kite-coast-land-report/img/house-pool.jpg" alt="Vila do Inglês, a Terra Ventos house in Preá, seen from the pool" width="1200" height="800" loading="lazy"><img src="/kite-coast-land-report/img/house-living.jpg" alt="Living room of Vila Conduru III, a Terra Ventos house in Preá" width="1200" height="800" loading="lazy"></div>
   <div>
     <h2>Also in the PDF</h2>
     <ul class="chips"><li>Every village, ranked</li><li>Distance from the sea</li><li>Plot size</li><li>Houses per built m²</li><li>Building costs</li><li>Airbnb nightly rates</li><li>Euro and dollar, ten years</li><li>How we count</li></ul>
@@ -205,7 +205,7 @@ curta=cabeca("Kite Coast Land Report: land prices in Preá, Jericoacoara and Cea
 # =============== relatório completo: vira o PDF ===============
 completo=cabeca(f'Kite Coast Land Report, issue {NN}','The full Kite Coast Land Report by Terra Ventos.','/kite-coast-land-report/','<meta name="robots" content="noindex">\n')+f'''
 <body class="rel">
-<section class="capa-pdf"><img src="/kite-coast-land-report/img/hero.jpg" alt=""><div><img src="/kite-coast-land-report/img/logo-white.png" alt="Terra Ventos" class="logo"><h1>Kite Coast Land Report</h1><p>Issue {NN} · data collected on {data(p['coletado'])}</p><p class="moeda-pdf"></p></div></section>
+<section class="capa-pdf"><img src="/kite-coast-land-report/img/kites-tall.jpg" alt=""><div><img src="/kite-coast-land-report/img/logo-white.png" alt="Terra Ventos" class="logo"><h1>Kite Coast Land Report</h1><p>Issue {NN} · data collected on {data(p['coletado'])}</p><p class="moeda-pdf"></p></div></section>
 <header class="top"><a href="/kite-coast-land-report/" aria-label="Kite Coast Land Report"><img src="/logo.avif" alt="Terra Ventos" width="132" height="44"></a>{MOEDA}</header>
 <main>
 <section class="capa">
@@ -213,7 +213,7 @@ completo=cabeca(f'Kite Coast Land Report, issue {NN}','The full Kite Coast Land 
     <p class="ed">Issue {NN}, data collected on {data(p['coletado'])}</p>
     <h1>Kite Coast Land Report</h1>
     <p class="lead">What land and houses are listed for on the west coast of Ceará, Brazil, village by village. These are asking prices from {nf(p['total'])} listings across {p['fontes']} sources, counted once each.</p>
-    <img class="foto" src="/kite-coast-land-report/img/beach.jpg" alt="Aerial view of a kite beach on the west coast of Ceará" width="1024" height="652">
+    <img class="foto" src="/kite-coast-land-report/img/kites-wide.jpg" alt="Kitesurfers off the beach in Preá" width="1449" height="880">
   </div>
   <figure class="cartao">
     <figcaption><h2>Land: median asking price per m²</h2><p>Bar: the middle listing. Dark line: the middle half of the listings. Villages with five or more listings.</p></figcaption>
@@ -254,6 +254,7 @@ completo=cabeca(f'Kite Coast Land Report, issue {NN}','The full Kite Coast Land 
 <section class="par">
   <figure class="cartao"><figcaption><h2>Houses: median asking price per built m²</h2><p>{nf(len(C))} house listings. The median asking price for a house is {rs(cp['med'])}.</p></figcaption>{barras(cv,lambda r:vila(r['k']),' per built m²')}</figure>
   <div class="texto">
+    <img class="foto mini" src="/kite-coast-land-report/img/house-pool.jpg" alt="Vila do Inglês, a Terra Ventos house in Preá, seen from the pool" width="1200" height="800">
     <h2>Building instead of buying</h2>
     <p>The state builders' union puts the cost of a high-standard house in Ceará at {rs(ix['cub_a']['valor'])} per m² ({e(ix['cub_a']['ref'].replace('novembro de','November'))}), before design, pool and outdoor areas. The median house on this coast is listed at {rs(cm['med'])} per built m², land included.</p>
     <h2>Price cuts and dollar listings</h2>
@@ -264,7 +265,7 @@ completo=cabeca(f'Kite Coast Land Report, issue {NN}','The full Kite Coast Land 
 </section>
 
 <section class="aluguel">
-  <img class="foto" src="/kite-coast-land-report/img/lagoon.jpg" alt="A kitesurfer crossing a turquoise lagoon" width="1024" height="652">
+  <img class="foto" src="/kite-coast-land-report/img/house-living.jpg" alt="Living room of Vila Conduru III, a Terra Ventos house in Preá" width="1200" height="800">
   <div>
     <h2>Holiday rental: what a night is listed for</h2>
     <p class="sub">Median asking rate on Airbnb across {nf(t['n'])} listings in the region, for two guests and five nights in late February 2027, before cleaning fees.</p>
