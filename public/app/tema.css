@@ -310,3 +310,9 @@ html.trancado:not(.porta-on) .top .tb{pointer-events:none;opacity:.4}
 @keyframes gira{to{transform:rotate(360deg)}}
 @keyframes surge{to{opacity:1}}
 @media(prefers-reduced-motion:reduce){html.trancado:not(.porta-on) .porta::after{animation:surge .2s .2s forwards}}
+
+/* ---------- textos que moram no CSS, em inglês (o resto vem do traduz.js) ---------- */
+html[lang=en] .tipos button[aria-pressed=true]:after{content:"on the map"}
+html[lang=en] .tipos button[aria-pressed=false]:after{content:"hidden"}
+@media(min-width:960px){html[lang=en] #home .drop:after{content:"or drag it here"}}
+@media print{html[lang=en].sem-exporta body::before{content:"Printing and PDF export of this report are not enabled for this account. Ask Terra Ventos to enable them: terraventos.com/app"}}

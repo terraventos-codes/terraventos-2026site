@@ -30,7 +30,7 @@ B=sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8123'
 C=B+'/app/consulta/index.html' if '8123' in B else B+'/app/consulta/'
 A=B+'/app/index.html' if '8123' in B else B+'/app'
 with sync_playwright() as p:
-    b=p.chromium.launch();pg=b.new_page(viewport={'width':420,'height':900});pg.route('**/api/raiox**',api);er=[];pg.on('pageerror',lambda e:er.append(str(e)));pg.on('response',lambda r:r.status>399 and er.append(f'{r.status} {r.url}'))
+    b=p.chromium.launch();pg=b.new_page(viewport={'width':420,'height':900},locale='pt-BR');pg.route('**/api/raiox**',api);er=[];pg.on('pageerror',lambda e:er.append(str(e)));pg.on('response',lambda r:r.status>399 and er.append(f'{r.status} {r.url}'))
     for m in('acarau','cruz','camocim','jijoca','itarema','amontada','barroquinha'):
         pg.goto(C+'#'+m);pg.reload();entra(pg);pg.wait_for_selector('#lst li');pg.wait_for_selector('#rt table');print('##',m,pg.locator('#lst li').count(),pg.inner_text('#rip p'),'largura',pg.evaluate('document.documentElement.scrollWidth'))
         pg.screenshot(path=f'/tmp/k_{m}.png',full_page=True)
@@ -38,6 +38,6 @@ with sync_playwright() as p:
             t=time.time();pg.fill('#q',q);pg.press('#q','Enter');pg.wait_for_selector('#achados .n, #achados p:has-text("Nada sobre")');print(' ',q,'|',pg.inner_text('#achados').split('\n')[0],'|',(pg.inner_text('#achados .ac') if pg.locator('#achados .ac').count() else '').replace('\n',' ')[:170],round(time.time()-t,2))
         pg.screenshot(path=f'/tmp/kb_{m}.png')
     hs=pg.evaluate("[...document.querySelectorAll('#ficha a')].map(a=>a.href)");print(len(hs))
-    d=b.new_page(viewport={'width':1200,'height':800});d.on('pageerror',lambda e:er.append(str(e)));d.route('**/api/raiox**',api)
+    d=b.new_page(viewport={'width':1200,'height':800},locale='pt-BR');d.on('pageerror',lambda e:er.append(str(e)));d.route('**/api/raiox**',api)
     d.goto(A+'?ver=-2.812,-40.350,14&camadas=mz');entra(d);d.wait_for_timeout(4000);d.screenshot(path='/tmp/k_map.png')
     print(er)

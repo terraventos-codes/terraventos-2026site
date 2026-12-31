@@ -27,7 +27,7 @@ num=lambda t:float(''.join(c for c in t.replace('.','').replace(',','.') if c.is
 with sync_playwright() as p:
     b=p.chromium.launch();er=[]
     for larg in (390,1280):
-        cx=b.new_context(viewport={'width':larg,'height':850});pg=cx.new_page();pg.route('**/api/**',api)
+        cx=b.new_context(viewport={'width':larg,'height':850},locale='pt-BR');pg=cx.new_page();pg.route('**/api/**',api)
         pg.on('pageerror',lambda e:er.append(str(e)));pg.on('response',lambda r:r.status>399 and 'api/' not in r.url and 'tile' not in r.url and er.append(f'{r.status} {r.url}'))
         # ---- Preços
         pg.goto(B+'/app/precos/index.html');entra(pg);pg.wait_for_selector('#nums .num b');pg.wait_for_selector('#gVila .barra')

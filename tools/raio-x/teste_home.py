@@ -26,7 +26,7 @@ def mapa_api(r):
 with sync_playwright() as p:
     b=p.chromium.launch()
     def nova(w,h,toque=False):
-        c=b.new_context(viewport={'width':w,'height':h},has_touch=toque,is_mobile=toque,permissions=['clipboard-read','clipboard-write']);pg=c.new_page();pg.on('pageerror',lambda e:er.append(str(e)))
+        c=b.new_context(viewport={'width':w,'height':h},has_touch=toque,is_mobile=toque,locale='pt-BR',permissions=['clipboard-read','clipboard-write']);pg=c.new_page();pg.on('pageerror',lambda e:er.append(str(e)))
         pg.on('response',lambda r:r.status>399 and '127.0.0.1' in r.url and er.append(f'{r.status} {r.url}'))
         pg.route('**/api/raiox**',mapa_api);pg.route('**/api/vigia**',lambda r:r.fulfill(json={'ultima':'2026-12-25T12:00:00Z','fontes':14,'mudaram':0,'fora':0}));pg.route('**nominatim**',lambda r:r.fulfill(json=[{'lat':'-2.8133','lon':'-40.3789','display_name':'Praia do Preá, Cruz, Ceará'}]))
         pg.goto(U)

@@ -82,6 +82,14 @@ Quem não é da equipe entra com conta própria. Arquivos: `public/app/conta.js`
 
 ## Idiomas
 `public/app/i18n.js` guarda os textos da entrada, do cadastro, da conta, do aviso resumido e da lista de advogados em português, inglês, espanhol, francês e italiano. Uso no código: `Idi.t('chave', {variavel: valor})`; chave sem tradução cai no português.
+
+**Interior do app em inglês (`public/app/traduz.js` e `public/app/dados/idi-en.json`).** O mapa, o resultado, Preços, Simulador e Leis não usam chaves: o `traduz.js`, carregado no `<head>` logo depois do `cedo.js`, troca os textos na tela depois que eles aparecem (nós de texto, `placeholder`, `title`, `aria-label`, `alt` e o título da aba) usando o dicionário `idi-en.json`, que é `"texto em português": "texto em inglês"`. Só liga quando o idioma da pessoa é inglês; em português não faz nada. Regras do dicionário:
+- Números viram `#` na chave e na tradução (`"# pontos para conferir"`), e saem no formato inglês (1.185 vira 1,185). Número colado em barra (data, número de lei) fica como está. `{1}`, `{2}` pegam um número pela posição.
+- A lista `"~"` guarda padrões com expressão regular para textos com nome de lugar (`["^(.+) no mapa$", "$1 on the map"]`).
+- Texto que mora no CSS (`content:"..."`) é traduzido no fim do `tema.css`, com `html[lang=en]`.
+- O que não está no dicionário continua em português: títulos dos anúncios, endereços e o texto das leis ficam assim de propósito.
+- **Ao criar ou mudar um texto do app**, rode `python3 tools/raio-x/teste_idioma.py --lista /tmp/falta.json`: o arquivo lista o que apareceu na tela sem tradução. Acrescente as linhas novas no `idi-en.json`. Para outro idioma, crie `idi-es.json` (ou fr, it) e ligue em `TEM` no `traduz.js`.
+- Um trecho que nunca deve ser traduzido leva o atributo `data-pt` no elemento.
 - **Qual idioma abre.** `?lang=en` (ou `es`, `fr`, `it`, `pt`) no endereço; senão, a escolha guardada no aparelho; senão, o idioma do navegador. O seletor fica na entrada e em "Minha conta".
 - **E-mails.** O código de entrada e o aviso de liberação saem no idioma da pessoa (tabela `EM` no `api/conta.js`). Os e-mails para a equipe são sempre em português.
 - **O que não foi traduzido.** A análise do terreno, as leis, a consulta por município, o painel e o aviso legal completo. Tradução de conclusão jurídica pede revisão de quem conhece os termos em cada língua.
