@@ -6,6 +6,7 @@ import VideoGallery from '../VideoGallery';
 import PropertyGallery from './PropertyGallery';
 import PropertyHeader from './PropertyHeader';
 import PropertyAbout from './PropertyAbout';
+import PropertyBeforeAfter from './PropertyBeforeAfter';
 import PropertyDocuments from './PropertyDocuments';
 import PropertySidebarCTA from './PropertySidebarCTA';
 import PropertyLocationMap from './PropertyLocationMap';
@@ -88,6 +89,8 @@ export default function PaginaIndividual({ item }: PaginaIndividualProps) {
         <div className="pi-content-grid">
           <div className="pi-content-main">
             <PropertyAbout item={activeRecord} />
+
+            <PropertyBeforeAfter slug={item.slug} />
 
             <VideoGallery
               videoSources={activeRecord.videoSources || []}
