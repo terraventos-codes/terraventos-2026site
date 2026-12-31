@@ -1,0 +1,87 @@
+/* Kite Coast Land Report. Mesmas cores e fontes do Raio-X (tema.css). O index.html é gerado pelo tools/raio-x/14_relatorio.py. */
+:root{--navy:#0f1e28;--sand:#f6f8f7;--agua:#0a6c74;--agua-f:#07555b;--gold:#c9a66b;--ink:#0f1e28;--mut:#55656f;--line:#dde3e1;
+  --display:"Alta","Poiret One",system-ui,sans-serif;--body:"Hanken Grotesk",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:400 17px/1.6 var(--body);color:var(--ink);background:var(--sand)}
+a{color:var(--agua)}
+:focus-visible{outline:2px solid var(--agua);outline-offset:3px}
+h1,h2,h3,p,ul,figure{margin:0}
+main>section,.top,footer{max-width:1120px;margin:0 auto;padding:0 24px}
+.top{display:flex;align-items:center;justify-content:space-between;padding-top:18px;padding-bottom:18px}
+.top img{display:block;height:44px;width:auto}
+.bt{display:inline-block;border:0;border-radius:999px;background:var(--navy);color:#fff;font:600 16px/1 var(--body);padding:15px 24px;text-decoration:none;cursor:pointer}
+.bt:hover{background:#1b2e3a}
+.bt.claro{background:#fff;color:var(--navy);border:1px solid #c3ccc9;padding:12px 20px}
+.bt.ouro{background:var(--gold);color:var(--navy)}
+.lk{margin-left:18px;font-weight:600}
+
+.capa{display:grid;gap:36px;padding-top:28px;padding-bottom:56px;align-items:start}
+.ed{font-size:15px;color:var(--mut);margin-bottom:10px}
+h1{font:400 clamp(44px,8vw,84px)/1.02 var(--display);letter-spacing:.01em;margin-bottom:20px}
+.lead{font-size:20px;line-height:1.5;max-width:34em;margin-bottom:26px}
+h2{font:700 21px/1.3 var(--body)}
+.cartao{background:#fff;border-radius:20px;padding:24px 24px 14px}
+.cartao figcaption{margin-bottom:14px}
+.cartao figcaption p{font-size:14.5px;color:var(--mut);margin-top:4px}
+
+/* barras: uma cor só (grandeza), ponta arredondada, valor escrito ao lado; o traço escuro é a metade central */
+.bars{list-style:none;padding:0}
+.bars li{position:relative;display:grid;grid-template-columns:minmax(96px,34%) 1fr;gap:2px 12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.bars li:first-child{border-top:0}
+.nm{font-size:15px;font-weight:600;line-height:1.25}
+.vl{grid-column:2;font-size:15px;white-space:nowrap}
+.vl small{color:var(--mut);font-size:13px;margin-left:6px}
+.tr{position:relative;height:14px;grid-column:2;grid-row:1}
+.bars li .nm{grid-row:1 / span 2}
+.tr i{position:absolute;left:0;top:3px;height:8px;border-radius:0 4px 4px 0;background:var(--agua)}
+.tr u{position:absolute;top:6px;height:2px;background:var(--navy);box-shadow:0 0 0 2px #fff}
+.dica{display:none;position:absolute;z-index:2;left:34%;bottom:calc(100% - 6px);background:var(--navy);color:#fff;font-size:13px;line-height:1.35;padding:7px 10px;border-radius:8px;max-width:260px}
+.bars li:hover .dica,.bars li:focus .dica{display:block}
+.bars li:hover .tr i,.bars li:focus .tr i{background:var(--agua-f)}
+
+.tres{padding-top:8px;padding-bottom:56px}
+.tres h2,.aluguel h2,.metodo h2{font:400 clamp(30px,4.4vw,42px)/1.1 var(--display);margin-bottom:22px}
+.cols{display:grid;gap:22px}
+.cols p{max-width:36em}
+.par{display:grid;gap:24px;padding-bottom:24px;align-items:start}
+.texto{padding:8px 4px}
+.texto h2{margin:22px 0 6px}
+.texto h2:first-child{margin-top:0}
+.aluguel{padding-top:40px;padding-bottom:48px}
+.sub{color:var(--mut);max-width:44em;margin-bottom:22px}
+.noites{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:22px}
+.noites li{background:#fff;border-radius:16px;padding:18px 18px 16px;display:flex;flex-direction:column}
+.noites b{font:400 34px/1.1 var(--display)}
+.noites small{color:var(--mut);font-size:13px}
+.aluguel>p:last-child{max-width:44em}
+.metodo{padding-bottom:56px}
+.metodo ul{padding-left:20px;max-width:46em}
+.metodo li{margin-bottom:8px}
+
+.convite{display:grid;gap:32px;background:var(--navy);color:#fff;max-width:none;padding:56px 24px}
+.convite>*{max-width:520px;width:100%;margin:0 auto}
+.convite h2{font:400 clamp(32px,4.6vw,46px)/1.08 var(--display);margin-bottom:18px}
+.convite p{margin-bottom:16px;color:#dfe7e6}
+.convite form{background:#fff;color:var(--ink);border-radius:20px;padding:24px}
+.convite h3{font:700 20px/1.3 var(--body);margin-bottom:14px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:12px}
+input,select{display:block;width:100%;margin-top:5px;font:400 17px/1.3 var(--body);padding:12px 14px;border:1px solid #c3ccc9;border-radius:12px;background:#fff;color:var(--ink)}
+.pote{position:absolute;left:-9999px;width:1px;height:1px}
+form .bt{width:100%;margin-top:6px}
+.convite form .peq{font-size:13px;color:var(--mut);margin:12px 0 0}
+.msg{font-weight:600;margin:10px 0 0!important;color:var(--ink)!important;min-height:1.4em}
+footer{padding-top:28px;padding-bottom:40px;font-size:14px;color:var(--mut)}
+footer p{margin-bottom:6px}
+
+@media(min-width:900px){
+  .capa{grid-template-columns:1fr 1.05fr;gap:56px;padding-top:44px}
+  .capa-t{position:sticky;top:28px}
+  .cols{grid-template-columns:repeat(3,1fr);gap:36px}
+  .par{grid-template-columns:1fr 1fr}
+  .noites{grid-template-columns:repeat(4,1fr)}
+  .convite{grid-template-columns:1fr 1fr;padding:80px max(24px,calc((100% - 1072px)/2))}
+  .convite>*{margin:0;max-width:none}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.top .bt,.convite form,.dica{display:none!important}.convite{background:#fff;color:#000}.convite p{color:#000}}

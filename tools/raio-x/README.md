@@ -83,6 +83,8 @@ Quem não é da equipe entra com conta própria. Arquivos: `public/app/conta.js`
 ## Idiomas
 `public/app/i18n.js` guarda os textos da entrada, do cadastro, da conta, do aviso resumido e da lista de advogados em português, inglês, espanhol, francês e italiano. Uso no código: `Idi.t('chave', {variavel: valor})`; chave sem tradução cai no português.
 
+**Kite Coast Land Report (`public/kite-coast-land-report/`).** Página pública em inglês, para compradores de fora, com os preços pedidos por vila. O `index.html` é gerado: `python3 tools/raio-x/14_relatorio.py [número da edição]` lê os três arquivos de mercado e escreve a página, com as frases acompanhando os números. Não edite o `index.html` à mão; mude o gerador. `report.css` e `report.js` não são gerados. A cada edição, atualize a linha `CAMBIO` no gerador. Só entram medianas e contagens; anúncio de terceiro nunca aparece com nome ou link.
+
 **Interior do app em inglês (`public/app/traduz.js` e `public/app/dados/idi-en.json`).** O mapa, o resultado, Preços, Simulador e Leis não usam chaves: o `traduz.js`, carregado no `<head>` logo depois do `cedo.js`, troca os textos na tela depois que eles aparecem (nós de texto, `placeholder`, `title`, `aria-label`, `alt` e o título da aba) usando o dicionário `idi-en.json`, que é `"texto em português": "texto em inglês"`. Só liga quando o idioma da pessoa é inglês; em português não faz nada. Regras do dicionário:
 - Números viram `#` na chave e na tradução (`"# pontos para conferir"`), e saem no formato inglês (1.185 vira 1,185). Número colado em barra (data, número de lei) fica como está. `{1}`, `{2}` pegam um número pela posição.
 - A lista `"~"` guarda padrões com expressão regular para textos com nome de lugar (`["^(.+) no mapa$", "$1 on the map"]`).

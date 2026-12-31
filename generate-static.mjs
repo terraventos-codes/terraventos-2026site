@@ -545,6 +545,7 @@ const standalonePages = [
   { loc: '/founders', priority: 0.5 },
   { loc: '/aboutme', priority: 0.4 },
   { loc: '/gowind.html', priority: 0.4 },
+  { loc: '/kite-coast-land-report/', priority: 0.7 }, // relatório de preços em inglês, gerado pelo tools/raio-x/14_relatorio.py
 ];
 standalonePages.forEach(({ loc, priority }) => {
   sitemap += `
