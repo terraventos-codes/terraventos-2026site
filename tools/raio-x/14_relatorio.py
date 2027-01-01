@@ -207,7 +207,7 @@ curta=cabeca("Kite Coast Land Report: land prices in Preá, Jericoacoara and Cea
 # =============== relatório completo: vira o PDF ===============
 completo=cabeca(f'Kite Coast Land Report, issue {NN}','The full Kite Coast Land Report by Terra Ventos.','/kite-coast-land-report/','<meta name="robots" content="noindex">\n')+f'''
 <body class="rel">
-<section class="capa-pdf"><img src="/kite-coast-land-report/img/kites-tall.jpg" alt=""><div><img src="/kite-coast-land-report/img/logo-white.png" alt="Terra Ventos" class="logo"><h1>Kite Coast Land Report</h1><p>Issue {NN} · data collected on {data(p['coletado'])}</p><p class="moeda-pdf"></p></div></section>
+<section class="capa-pdf"><img src="/kite-coast-land-report/img/cover.jpg" alt=""><div><img src="/kite-coast-land-report/img/logo-white.png" alt="Terra Ventos" class="logo"><h1>Kite Coast Land Report</h1><p>Issue {NN} · data collected on {data(p['coletado'])}</p><p class="moeda-pdf"></p></div></section>
 <header class="top"><a href="/kite-coast-land-report/" aria-label="Kite Coast Land Report"><img src="/logo.avif" alt="Terra Ventos" width="132" height="44"></a>{MOEDA}</header>
 <main>
 <section class="capa">
@@ -215,7 +215,7 @@ completo=cabeca(f'Kite Coast Land Report, issue {NN}','The full Kite Coast Land 
     <p class="ed">Issue {NN}, data collected on {data(p['coletado'])}</p>
     <h1>Kite Coast Land Report</h1>
     <p class="lead">What land and houses are listed for on the west coast of Ceará, Brazil, village by village. These are asking prices from {nf(p['total'])} listings across {p['fontes']} sources, counted once each.</p>
-    <img class="foto" src="/kite-coast-land-report/img/kites-wide.jpg" alt="Kitesurfers off the beach in Preá" width="1449" height="880">
+    <img class="foto" src="/kite-coast-land-report/img/hero-kites.jpg" alt="Kites on the beach in Preá" width="1449" height="800">
   </div>
   <figure class="cartao">
     <figcaption><h2>Land: median asking price per m²</h2><p>Bar: the middle listing. Dark line: the middle half of the listings. Villages with 20 or more listings. Tatajuba: coming soon.</p></figcaption>
