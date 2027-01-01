@@ -21,7 +21,9 @@ def grava(nome, obj):
 med = lambda v: round(st.median(v)) if v else None
 
 # ---------------- preços pedidos ----------------
+EM_BREVE = ['Tatajuba']   # vila em que os poucos anúncios públicos não mostram o mercado: o app e o relatório dizem "em breve" no lugar de número
 B = [x for x in le('base.json') if x.get('canal') != 'captação']   # oferta recebida direto (WhatsApp) fica só na base privada: aqui entra apenas anúncio público
+B = [x for x in B if x['vila'] not in EM_BREVE or x['fonte'] == 'Terra Ventos']   # dessas vilas só ficam os nossos anúncios, que têm página no site
 COLETADO = max(x['coletado'] for x in B)
 # As diárias do Airbnb e os índices têm data própria: a coleta de anúncios roda mais vezes do que eles.
 try: AIRBNB_EM = open(os.path.join(ORIG, 'airbnb', '_data.txt')).read().strip()
@@ -46,7 +48,7 @@ for x in linhas:
 usd = sorted(x['preco'] for x in B if x['moeda'] == 'USD')
 red = sorted((1 - x['preco'] / x['preco_anterior']) * 100 for x in B if x.get('preco_anterior') and x['preco_anterior'] > x['preco'])
 grava('precos.json', {
-    'coletado': COLETADO, 'fontes': len({x['fonte'] for x in B}), 'total': len(B), 'vilas': vilas, 'faixas': FAIXAS,
+    'coletado': COLETADO, 'fontes': len({x['fonte'] for x in B}), 'total': len(B), 'vilas': vilas, 'em_breve': EM_BREVE, 'faixas': FAIXAS,
     'mercado': mercado, 'tv': tv,
     'dolar': {'n': len(usd), 'mediana': med(usd), 'maior': usd[-1] if usd else None},
     'reducoes': {'n': len(red), 'mediana': med(red), 'maior': round(red[-1]) if red else None},

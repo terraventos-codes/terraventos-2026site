@@ -218,7 +218,7 @@ completo=cabeca(f'Kite Coast Land Report, issue {NN}','The full Kite Coast Land 
     <img class="foto" src="/kite-coast-land-report/img/kites-wide.jpg" alt="Kitesurfers off the beach in Preá" width="1449" height="880">
   </div>
   <figure class="cartao">
-    <figcaption><h2>Land: median asking price per m²</h2><p>Bar: the middle listing. Dark line: the middle half of the listings. Villages with 20 or more listings.</p></figcaption>
+    <figcaption><h2>Land: median asking price per m²</h2><p>Bar: the middle listing. Dark line: the middle half of the listings. Villages with 20 or more listings. Tatajuba: coming soon.</p></figcaption>
     {barras(tv,lambda r:vila(r['k']))}
   </figure>
 </section>
@@ -282,7 +282,8 @@ completo=cabeca(f'Kite Coast Land Report, issue {NN}','The full Kite Coast Land 
     <li>These are asking prices, not closed sales. Deals usually close lower, and this report does not measure that discount.</li>
     <li>Listings come from property portals, local agencies' websites, public Instagram posts by local brokers and our own site. A property that appears in more than one source counts once.</li>
     <li>A village needs 20 or more listings with price and area to get a median. Smaller villages are left out until there is enough data.</li>
-    <li>Not listing data: residents and local brokers told us in January 2027 that beachfront plots start at about R$ 1,500 per m² in Tatajuba and R$ 2,000 per m² in Icaraizinho. The few beachfront listings we found in both villages mostly ask less, so treat it as local word of mouth, not as a measured price.</li>
+    <li>Tatajuba: coming soon. The few public listings there do not show the local market, so we are collecting real values with residents and local brokers before publishing a number.</li>
+    <li>Not listing data: residents and local brokers told us in January 2027 that beachfront plots in Icaraizinho start at about R$ 2,000 per m². Most beachfront listings we found there ask less, so treat it as local word of mouth, not as a measured price.</li>
     <li>Areas or prices per m² outside any plausible range are left out of the medians.</li>
     <li>The village comes from the neighbourhood or the listing text. On portals, subdivisions in Jijoca often appear as Vila de Jericoacoara, which widens the Jericoacoara range.</li>
     <li>{e(cambio_txt)} Amounts in euros and dollars are rounded.</li>
