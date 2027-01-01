@@ -105,6 +105,8 @@ Quem não é da equipe entra com conta própria. Arquivos: `public/app/conta.js`
 - **No app.** "Sobre os dados" mostra a data da última conferência (`GET /api/vigia?a=estado`).
 - **Rodar fora de hora.** `GET /api/vigia` (no máximo uma vez a cada 20 horas). Com a variável `CRON_SECRET` no Vercel, só o cron dispara.
 - Página que muda sozinha a cada visita (contador, data do dia) gera alerta falso: tire do `vigia.json` ou troque por um endereço mais estável.
+- **Rodapé não conta.** Linha de direitos autorais e ano solto (`ruido()` no `api/vigia.js`) fica fora da comparação: a virada do ano não vira alerta. Alerta antigo que era só rodapé baixa sozinho na rodada seguinte.
+- **Pautas para o blog.** `GET /api/vigia?a=pautas` é público e lista as fontes que mudaram nos últimos 120 dias, com o texto novo e se já foram revisadas. O `tools/raio-x/PAUTAS-BLOG.md` diz ao agente do blog onde ler esse e os outros dados (contexto, preços, índices) e as regras de uso.
 
 ## Onde mexer no `app.js`
 - `analisa(t)`: cruza o terreno com as camadas e cria cada item com `add(situação, título, resumo, detalhe, fonte, grupo)`.

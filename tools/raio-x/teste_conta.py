@@ -101,6 +101,8 @@ get('/__lei-nova');v=get('/api/vigia');e=[m for m in get('/__emails') if m['subj
 ok(v['mudou']==['Leis de mentira'] and len(e)==1 and 'Lei 102/2026' in e[0]['htmlContent'] and 'Página fora do ar' in e[0]['htmlContent'],'vigia: lei nova na página vira alerta por e-mail, com o texto novo')
 vg=api('adm_lista',t=ta)[1]['vigia'];p=[x for x in vg['itens'] if x['pendente']]
 ok(len(p)==1 and p[0]['novo']==['Lei 102/2026 - Zoneamento ambiental novo'] and get('/api/vigia?a=estado')=={'ultima':vg['ultima'],'fontes':4,'mudaram':1,'fora':1},'vigia: painel e resumo público mostram a fonte que mudou')
+pa=get('/api/vigia?a=pautas')['mudancas'];ok(len(pa)==1 and pa[0]['fonte']=='Leis de mentira' and pa[0]['texto_novo']==['Lei 102/2026 - Zoneamento ambiental novo'] and pa[0]['revisada'] is False,'vigia: pautas para o blog trazem a fonte que mudou, com o texto novo')
+get('/__ano-novo');v2=get('/api/vigia');ok(v2['mudou']==[] and get('/api/vigia?a=estado')['mudaram']==1,'vigia: virada do ano no rodapé não vira alerta')
 ok(api('adm_vigia',t=tj,id='leis')[0]!=200 and api('adm_vigia',t=ta,id='leis')[1]=={'ok':True} and get('/api/vigia?a=estado')['mudaram']==0,'vigia: só o administrador marca a fonte como revisada')
 # pedido de laudo ao advogado recomendado
 L=dict(nome='Carla Mendes',email='carla@exemplo.com',fone='(85) 99999-0000 <x>',obs='Só tem posse. Dá para regularizar?',aceite=True,terreno=dict(nome='lote <b>',mun='Cruz',area=1250.4,tit='Atenção',lat=-2.8196,lon=-40.40605))

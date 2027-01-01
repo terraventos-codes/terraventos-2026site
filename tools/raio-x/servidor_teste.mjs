@@ -21,6 +21,7 @@ const j = (res, st, d) => { res.writeHead(st, { 'Content-Type': 'application/jso
 
 /* ---- Supabase Storage e Brevo de mentira ---- */
 const baldes = new Map(), emails = [], crm = new Map();   // crm: contatos gravados na Brevo de mentira, por e-mail
+let anoNovo = false;   // GET /__ano-novo vira o ano do rodapé das páginas de mentira: não pode virar alerta
 let leiNova = false;   // GET /__lei-nova faz a página de leis de mentira ganhar uma lei, para testar o vigia das fontes
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x'), b = await corpo(req);
@@ -36,9 +37,10 @@ http.createServer(async (req, res) => {
   }
   if (u.pathname === '/vigia-lista') return j(res, 200, [{ id: 'leis', n: 'Leis de mentira', u: `http://127.0.0.1:${FALSO}/pag/leis` }, { id: 'fixa', n: 'Página que não muda', u: `http://127.0.0.1:${FALSO}/pag/fixa` }, { id: 'api', n: 'Base em JSON', u: `http://127.0.0.1:${FALSO}/pag/api.json` }, { id: 'caida', n: 'Página fora do ar', u: `http://127.0.0.1:${FALSO}/pag/caida` }, { id: 'pasta', n: 'Pasta do Drive', u: 'https://drive.google.com/x', manual: true }]);
   if (u.pathname === '/__lei-nova') { leiNova = true; return j(res, 200, {}); }
+  if (u.pathname === '/__ano-novo') { anoNovo = true; return j(res, 200, {}); }
   if (u.pathname === '/pag/caida') return j(res, 500, {});
   if (u.pathname === '/pag/api.json') return j(res, 200, { success: true, result: { metadata_modified: '2026-12-01T10:00:00', resources: [{ name: 'usinas.csv', last_modified: '2026-12-01' }] } });
-  if (u.pathname.startsWith('/pag/')) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end(`<html><head><script>var t=${Date.now()}</script></head><body><h1>Leis</h1><p>Legislação municipal publicada</p><ul><li><a href="/1">Lei 100/2025 - Plano diretor</a></li><li>Lei 101/2025 - Uso do solo</li>${leiNova && u.pathname === '/pag/leis' ? '<li>Lei 102/2026 - Zoneamento ambiental novo</li>' : ''}</ul></body></html>`); }
+  if (u.pathname.startsWith('/pag/')) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end(`<html><head><script>var t=${Date.now()}</script></head><body><h1>Leis</h1><p>Legislação municipal publicada</p><ul><li><a href="/1">Lei 100/2025 - Plano diretor</a></li><li>Lei 101/2025 - Uso do solo</li>${leiNova && u.pathname === '/pag/leis' ? '<li>Lei 102/2026 - Zoneamento ambiental novo</li>' : ''}</ul><p>&copy; ${anoNovo ? 2027 : 2026}</p><p>Prefeitura de mentira - Todos os direitos reservados ${anoNovo ? 2027 : 2026}</p></body></html>`); }
   if (u.pathname.startsWith('/rest/v1/')) return j(res, 404, { message: 'tabela não existe' });
   if (req.headers.authorization !== `Bearer ${CHAVE}` || req.headers.apikey !== CHAVE) return j(res, 401, { error: 'sem chave' });
   let m;
@@ -70,6 +72,7 @@ http.createServer(async (req, res) => {
   if (u.pathname === '/__google') return j(res, 200, { cred: credGoogle(u.searchParams) });
   if (u.pathname === '/__crm') return j(res, 200, Object.fromEntries(crm));
   if (u.pathname === '/__lei-nova') { leiNova = true; return j(res, 200, {}); }
+  if (u.pathname === '/__ano-novo') { anoNovo = true; return j(res, 200, {}); }
   if (u.pathname === '/__cofre' && req.method === 'POST') {   // só no teste: grava fichas direto no cofre falso (para pular esperas de tempo)
     const m = baldes.get('raiox-contas') || baldes.set('raiox-contas', new Map()).get('raiox-contas'); let d = {}; try { d = JSON.parse(await corpo(req)); } catch {}
     for (const [k, v] of Object.entries(d)) m.set(k, JSON.stringify(v)); return j(res, 200, { ok: true });
