@@ -55,6 +55,8 @@ with sync_playwright() as p:
         # ---- Simulador
         pg.goto(B+'/app/simulador/index.html?c=terreno&v=Pre%C3%A1&p=900000&a=1000');pg.wait_for_selector('#sNums .num b')
         confere(pg.input_value('[data-k=precoT]')=='900000' and pg.input_value('[data-k=areaT]')=='1000',f'{larg}: simulador recebe preço e área do link')
+        pg.goto(B+'/app/simulador/index.html?c=terreno&v=Tatajuba');pg.wait_for_selector('#sNums .num b');tj=pg.inner_text('#sForm')
+        confere('Valores de Tatajuba: em breve' in tj and 'Terrenos em Tatajuba' not in tj and pg.input_value('[data-k=vila]')=='Tatajuba' and 'Tatajuba (em breve)' in pg.inner_text('[data-k=vila]'),f'{larg}: simulador diz em breve para Tatajuba')
         for caso in ('terreno','casa','airbnb','bangalos','pousada'):
             pg.check(f'input[name=caso][value={caso}]',force=True);pg.wait_for_timeout(120)
             ns=[x.inner_text() for x in pg.locator('#sNums .num b').all()];ver=pg.inner_text('#sVer')

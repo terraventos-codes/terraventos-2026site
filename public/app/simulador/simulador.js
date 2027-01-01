@@ -17,7 +17,8 @@ const S={caso:CASOS[q.get('c')]?q.get('c'):'airbnb',vila:D.p.vilas.includes(q.ge
 if(q.get('p')){const p=+q.get('p'),a=+q.get('a')||null;if(S.caso==='terreno'){S.precoT=p;tocado.add('precoT');if(a){S.areaT=a;tocado.add('areaT')}}else{S.precoP=p;tocado.add('precoP');if(a){S.areaP=a;tocado.add('areaP')}}}
 
 /* valores iniciais de cada caso, tirados do mercado da vila escolhida */
-function padrao(){const c=S.caso,rt=referencia(D,'terreno',S.vila),rc=referencia(D,'casa',S.vila),oc=ocupacao(D,S.vila);
+const BREVE=D.p.em_breve||[],breve=()=>BREVE.includes(S.vila);   // vilas sem número próprio por enquanto: a conta parte da mediana da região
+function padrao(){const c=S.caso,vr=breve()?'':S.vila,rt=referencia(D,'terreno',vr),rc=referencia(D,'casa',vr),oc=ocupacao(D,S.vila);
   const qt=tocado.has('quartos')?String(S.quartos):'2',casaM2={1:60,2:100,3:180,4:350}[qt];   // tamanho de casa que combina com o número de quartos
   const P={areaT:{terreno:1000,casa:600,airbnb:600,bangalos:1000,pousada:2000}[c],areaO:{casa:150,airbnb:casaM2,bangalos:140,pousada:450}[c]||0,obraM2:OBRA_M2,
     meses:{casa:12,airbnb:12,bangalos:10,pousada:18}[c]||0,areaP:{casa:150,airbnb:casaM2,pousada:450}[c]||0,
@@ -47,12 +48,12 @@ function calcula(){const c=CASOS[S.caso],N=+S.anos,pronto=S.modo==='pronto',terr
 const campo=(k,rot,{un='',dica='',passo='any',min=0}={})=>`<label class="campo">${rot}<span class="un"><input type="number" inputmode="decimal" data-k="${k}" value="${S[k]??''}" min="${min}" step="${passo}">${un?`<i>${un}</i>`:''}</span>${dica?`<small>${dica}</small>`:''}</label>`;
 const chips=(k,ops)=>`<div class="chips" data-chips="${k}">${ops.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${+S[k]===+v}">${t}</button>`).join('')}</div>`;
 function formulario(){const c=CASOS[S.caso],{rt,rc,oc,cl}=padrao(),dr=diaria(D,S.vila,cl),constroi=S.modo==='construir',pronto=S.modo==='pronto';
-  let h=`<div class="grupo"><label class="campo">Onde<select data-k="vila">${D.p.vilas.map(v=>`<option${v===S.vila?' selected':''}>${esc(v)}</option>`).join('')}</select></label></div>`;
+  let h=`<div class="grupo"><label class="campo">Onde<select data-k="vila">${D.p.vilas.map(v=>`<option value="${esc(v)}"${v===S.vila?' selected':''}>${esc(v)}${BREVE.includes(v)?' (em breve)':''}</option>`).join('')}</select></label></div>`;
   h+=`<div class="grupo"><h3>${S.caso==='terreno'?'O terreno':'O imóvel'}</h3>`;
   if(c.modo)h+=`<div class="seg2" role="group" aria-label="Como comprar" style="margin-bottom:12px"><button type="button" data-modo="pronto" aria-pressed="${pronto}">Comprar pronto</button><button type="button" data-modo="construir" aria-pressed="${constroi}">Comprar terreno e construir</button></div>`;
   h+='<div class="campos">';
-  if(pronto)h+=campo('precoP','Preço do imóvel',{un:'R$',passo:1000,dica:`Casas ${rc.onde==='toda a região'?'na região':'em '+esc(rc.onde)}: mediana de ${rs(rc.mediana)}/m² construído em ${nf(rc.n)} anúncios`})+campo('areaP','Área construída',{un:'m²'});
-  else{h+=campo('areaT','Área do terreno',{un:'m²'})+campo('precoT','Preço do terreno',{un:'R$',passo:1000,dica:`Terrenos ${rt.onde==='toda a região'?'na região':'em '+esc(rt.onde)}: mediana de ${rs(rt.mediana)}/m² em ${nf(rt.n)} anúncios`});
+  if(pronto)h+=campo('precoP','Preço do imóvel',{un:'R$',passo:1000,dica:breve()?`Valores de ${esc(S.vila)}: em breve. O campo começa com a mediana da região, de ${rs(rc.mediana)}/m² construído. Troque pelo preço do imóvel que você está olhando.`:`Casas ${rc.onde==='toda a região'?'na região':'em '+esc(rc.onde)}: mediana de ${rs(rc.mediana)}/m² construído em ${nf(rc.n)} anúncios`})+campo('areaP','Área construída',{un:'m²'});
+  else{h+=campo('areaT','Área do terreno',{un:'m²'})+campo('precoT','Preço do terreno',{un:'R$',passo:1000,dica:breve()?`Valores de ${esc(S.vila)}: em breve. O campo começa com a mediana da região, de ${rs(rt.mediana)}/m². Troque pelo preço do terreno que você está olhando.`:`Terrenos ${rt.onde==='toda a região'?'na região':'em '+esc(rt.onde)}: mediana de ${rs(rt.mediana)}/m² em ${nf(rt.n)} anúncios`});
     if(constroi)h+=campo('areaO','Área a construir',{un:'m²',dica:c.varios?'Soma das unidades e das áreas comuns':''})+campo('obraM2','Custo da obra por m²',{un:'R$',passo:100,dica:`Referência: ${esc(I.cub_a.nome)} a ${rs(I.cub_a.valor)}/m² em ${esc(I.cub_a.ref)}, sem projeto, piscina nem área externa`})+campo('meses','Prazo da obra',{un:'meses',passo:1})}
   if(S.caso!=='terreno')h+=campo('mobilia','Mobília e equipamentos',{un:'R$',passo:1000});
   h+='</div></div>';

@@ -1478,6 +1478,18 @@
 [
 "^Plano diretor e uso do solo de (.+), lidos das leis publicadas\\.$",
 "Master plan and land use of $1, read from the published laws."
+],
+[
+"^(.+) \\(em breve\\)$",
+"$1 (coming soon)"
+],
+[
+"^Valores de (.+): em breve\\. O campo começa com a mediana da região, de R\\$ (.+)/m² construído\\. Troque pelo preço do imóvel que você está olhando\\.$",
+"Prices for $1: coming soon. The field starts at the regional median, R$ $2/m² built. Replace it with the price of the property you are looking at."
+],
+[
+"^Valores de (.+): em breve\\. O campo começa com a mediana da região, de R\\$ (.+)/m²\\. Troque pelo preço do terreno que você está olhando\\.$",
+"Prices for $1: coming soon. The field starts at the regional median, R$ $2/m². Replace it with the price of the plot you are looking at."
 ]
 ]
 }
