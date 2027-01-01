@@ -42,6 +42,7 @@ with sync_playwright() as p:
         pg.select_option('#fVila','Acaraú (sede ou sem vila)');pg.wait_for_timeout(150)
         confere(pg.locator('#nums .aviso').count()==2 and '—' in pg.inner_text('#nums') and pg.locator('#nums .num.forte').count()==0,f'{larg}: vila com poucos anúncios não mostra mediana')
         confere('Ainda não achamos' in pg.inner_text('#ctxCorpo'),f'{larg}: vila sem dado de contexto avisa')
+        pg.select_option('#fVila','Tatajuba');pg.wait_for_timeout(150);confere(pg.locator('#ctx .ctx-i.local').count()>=1 and 'não dado de anúncio' in pg.locator('#ctx .ctx-i.local').first.inner_text() and pg.locator('#ctx .ctx-i.local a').count()==0,f'{larg}: referência local aparece marcada, sem link e dita como consulta');pg.click('#fLimpa');pg.wait_for_timeout(150)
         pg.select_option('#fVila','Preá');pg.wait_for_timeout(150);confere(pg.locator('#ctx h3').first.inner_text().startswith('Jericoacoara'),f'{larg}: contexto da vila vem primeiro');pg.click('#fLimpa');pg.wait_for_timeout(150)
         pg.locator('#gVila button.barra').first.click();v=pg.input_value('#fVila');confere(v!='',f'{larg}: toque na barra filtra a vila')
         m1=num(pg.locator('#nums .num b').first.inner_text());pg.fill('#cPreco','900000');pg.fill('#cArea','1000');pg.wait_for_selector('#cRes .veredito')

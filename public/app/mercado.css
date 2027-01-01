@@ -97,3 +97,4 @@ button.barra{cursor:pointer}button.barra:hover{background:var(--sand)}
 .ctx-i{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.42;background:#fff}
 .ctx-i b{display:block;font-size:19px;line-height:1.2;margin-bottom:3px;font-variant-numeric:tabular-nums}
 .ctx-i a{display:block;margin-top:7px;font-size:12.5px;color:var(--mut)}
+.ctx-i .ctx-f{display:block;margin-top:7px;font-size:12.5px;color:var(--mut);font-style:normal}.ctx-i.local{border-style:dashed}

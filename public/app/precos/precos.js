@@ -42,7 +42,8 @@ function pinta(){
 /* turismo, acessos e investimentos: números públicos com fonte e data (dados/contexto.json); com vila escolhida, o grupo dela vem primeiro */
 let CTX=null;fetch('/app/dados/contexto.json').then(r=>r.ok?r.json():null).then(j=>{CTX=j;contexto()}).catch(()=>{});
 function contexto(){const el=$('#ctxCorpo');if(!el||!CTX)return;const en=EN(),T=o=>esc(en?o.en:o.pt);
-  const item=i=>`<div class="ctx-i"><b>${esc(en&&i.nEn?i.nEn:i.n)}</b><span>${T(i)}</span><a href="${esc(i.u)}" target="_blank" rel="noopener nofollow">${esc(i.f)}, ${esc(i.d)}</a></div>`;
+  const fonte=i=>i.u?`<a href="${esc(i.u)}" target="_blank" rel="noopener nofollow">${esc(i.f)}, ${esc(i.d)}</a>`:`<em class="ctx-f">${esc(en&&i.fEn?i.fEn:i.f)}, ${esc(i.d)}</em>`;   /* sem link: consulta local, não é dado público nem de anúncio */
+  const item=i=>`<div class="ctx-i${i.local?' local':''}"><b>${esc(en&&i.nEn?i.nEn:i.n)}</b><span>${T(i)}</span>${fonte(i)}</div>`;
   const bloco=g=>`<div class="ctx-g"><h3>${T(g)}</h3><div class="ctx-l">${g.itens.map(item).join('')}</div></div>`;
   const G=CTX.grupos,daVila=F.v?G.filter(g=>g.vilas&&g.vilas.includes(F.v)):[],resto=G.filter(g=>!daVila.includes(g));
   const sem=F.v&&!daVila.length?`<p class="peq aviso">${en?'We have not yet found reliable public data on tourism or investment for ':'Ainda não achamos dado público confiável de turismo ou investimento para '}${esc(F.v)}.</p>`:'';
