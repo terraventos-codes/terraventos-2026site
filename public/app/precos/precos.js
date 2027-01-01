@@ -1,7 +1,8 @@
 /* Página Preços: quanto se pede por terreno e casa em cada vila, e onde um preço fica frente ao mercado.
    Depende do porta.js (window.Porta) e do mercado.js (window.Mercado). */
 (async()=>{'use strict';
-const {$,esc,nf,rs,curto,tam,data,estat,num,carrega,PORTES,porte,referencia,barras}=window.Mercado;
+const {$,esc,nf,rs,curto,tam,data,estat,num,carrega,MIN,PORTES,porte,referencia,barras}=window.Mercado;
+const EN=()=>document.documentElement.lang==='en';   // os trechos novos já saem no idioma certo e levam data-pt para o tradutor não mexer
 await window.Porta;
 let D;try{D=await carrega()}catch(e){$('#pCorpo').innerHTML='<p class="veredito">Não foi possível carregar os dados de preços. Tente de novo em instantes.</p>';return}
 const q=new URLSearchParams(location.search);
@@ -19,18 +20,33 @@ function pinta(){
   $('#fVila').value=F.v;$('#fFaixa').value=F.f;$('#fArea').value=F.a;$('#cAreaR').textContent=F.t==='casa'?'Área construída':'Área do terreno';
   const L=D.L.filter(x=>passa(x)),S=estat(L.map(x=>x.m)),P=estat(L.map(x=>x.p));
   const tv=estat(L.filter(x=>x.tv).map(x=>x.m)),ou=estat(L.filter(x=>!x.tv).map(x=>x.m));
+  // com menos de MIN anúncios com preço e área, a mediana não aparece: amostra pequena engana
+  const pouco=S.n<MIN,semMed=`<div class="num" data-pt><p class="aviso">${EN()?'Too few listings for a median':'Poucos anúncios para dar a mediana'}</p><b>—</b><p class="aviso">${EN()?`Only ${nf(S.n)} with price and area in this filter. The median appears from ${MIN} listings up.`:`Só ${nf(S.n)} com preço e área neste filtro. A mediana aparece a partir de ${MIN} anúncios.`}</p></div>`;
   $('#nums').innerHTML=`
-    <div class="num forte"><p>Mediana pedida por m²: o preço do meio</p><b>${rs(S.mediana)}</b><p>${S.q1!=null?`metade dos anúncios entre ${rs(S.q1)} e ${rs(S.q3)}`:'poucos anúncios para dar a faixa'}</p></div>
+    ${pouco?semMed:`<div class="num forte"><p>Mediana pedida por m²: o preço do meio</p><b>${rs(S.mediana)}</b><p>${S.q1!=null?`metade dos anúncios entre ${rs(S.q1)} e ${rs(S.q3)}`:'poucos anúncios para dar a faixa'}</p></div>`}
     <div class="num"><p>Anúncios de ${nomeT()}</p><b>${nf(L.length)}</b><p>${nf(S.n)} informam preço e área</p></div>
-    <div class="num"><p>Preço pedido mediano</p><b>${curto(P.mediana)}</b><p>valor total do anúncio</p></div>
-    <div class="num"><p>Terra Ventos e os outros, por m²</p><b>${rs(tv.mediana)}</b><p>${tv.n?`em ${nf(tv.n)} anúncios nossos. Nos outros, ${rs(ou.mediana)} em ${nf(ou.n)}`:'sem anúncios nossos neste filtro'}</p></div>`;
+    ${P.n<MIN?'':`<div class="num"><p>Preço pedido mediano</p><b>${curto(P.mediana)}</b><p>valor total do anúncio</p></div>`}
+    ${pouco||ou.n<MIN?'':`<div class="num"><p>Terra Ventos e os outros, por m²</p><b>${rs(tv.mediana)}</b><p>${tv.n?`em ${nf(tv.n)} anúncios nossos. Nos outros, ${rs(ou.mediana)} em ${nf(ou.n)}`:'sem anúncios nossos neste filtro'}</p></div>`}`;
   const txt=r=>`<b>${rs(r.mediana)}</b> · ${nf(r.n)} ${r.n===1?'anúncio':'anúncios'}`;
-  barras($('#gVila'),grupo(D.L.filter(x=>passa(x,'v')),'v').filter(r=>r.n>=3).sort((a,b)=>b.mediana-a.mediana),{nome:'k',atual:F.v,texto:txt,aoClicar:r=>{F.v=F.v===r.k?'':r.k;pinta()}});
-  const pf=new Map(grupo(D.L.filter(x=>passa(x,'f')),'f').map(r=>[r.k,r]));
-  barras($('#gMar'),D.p.faixas.filter(f=>pf.has(f)).map(f=>pf.get(f)),{nome:'k',atual:F.f,texto:txt,aoClicar:r=>{F.f=F.f===r.k?'':r.k;pinta()}});
+  const gv=grupo(D.L.filter(x=>passa(x,'v')),'v'),fora=gv.filter(r=>r.n<MIN).sort((a,b)=>b.n-a.n);
+  barras($('#gVila'),gv.filter(r=>r.n>=MIN).sort((a,b)=>b.mediana-a.mediana),{nome:'k',atual:F.v,texto:txt,aoClicar:r=>{F.v=F.v===r.k?'':r.k;pinta()}});
+  $('#gVilaFora').innerHTML=fora.length?`<span data-pt>${EN()?`Left out, with fewer than ${MIN} listings with price and area: `:`Fora do gráfico, com menos de ${MIN} anúncios com preço e área: `}</span>`+fora.map(r=>`<span>${esc(r.k)}</span> (${r.n})`).join(', ')+'.':'';
+  const pf=new Map(grupo(D.L.filter(x=>passa(x,'f')),'f').filter(r=>r.n>=MIN).map(r=>[r.k,r]));
+  if(pf.size)barras($('#gMar'),D.p.faixas.filter(f=>pf.has(f)).map(f=>pf.get(f)),{nome:'k',atual:F.f,texto:txt,aoClicar:r=>{F.f=F.f===r.k?'':r.k;pinta()}});
+  else $('#gMar').innerHTML=`<p class="peq aviso" data-pt>${EN()?`No distance band has ${MIN} listings in this filter.`:`Nenhuma faixa de distância tem ${MIN} anúncios neste filtro.`}</p>`;
+  contexto();
   dispersao(L.filter(x=>x.m>0&&x.a>0));
   nossos(L.filter(x=>x.tv));
   confere()}
+
+/* turismo, acessos e investimentos: números públicos com fonte e data (dados/contexto.json); com vila escolhida, o grupo dela vem primeiro */
+let CTX=null;fetch('/app/dados/contexto.json').then(r=>r.ok?r.json():null).then(j=>{CTX=j;contexto()}).catch(()=>{});
+function contexto(){const el=$('#ctxCorpo');if(!el||!CTX)return;const en=EN(),T=o=>esc(en?o.en:o.pt);
+  const item=i=>`<div class="ctx-i"><b>${esc(en&&i.nEn?i.nEn:i.n)}</b><span>${T(i)}</span><a href="${esc(i.u)}" target="_blank" rel="noopener nofollow">${esc(i.f)}, ${esc(i.d)}</a></div>`;
+  const bloco=g=>`<div class="ctx-g"><h3>${T(g)}</h3><div class="ctx-l">${g.itens.map(item).join('')}</div></div>`;
+  const G=CTX.grupos,daVila=F.v?G.filter(g=>g.vilas&&g.vilas.includes(F.v)):[],resto=G.filter(g=>!daVila.includes(g));
+  const sem=F.v&&!daVila.length?`<p class="peq aviso">${en?'We have not yet found reliable public data on tourism or investment for ':'Ainda não achamos dado público confiável de turismo ou investimento para '}${esc(F.v)}.</p>`:'';
+  el.innerHTML=sem+daVila.map(bloco).join('')+resto.map(bloco).join('')+`<p class="peq" style="margin-top:14px">${T(CTX.vendas)}</p>`}
 
 /* tamanho × R$/m², escalas logarítmicas; o toque mostra o ponto mais próximo */
 function dispersao(P){const el=$('#gDisp');
@@ -72,7 +88,7 @@ function confere(){const p=num($('#cPreco').value),a=num($('#cArea').value),el=$
   if(!p||!a){el.innerHTML=`<p class="peq">Digite o preço e ${F.t==='casa'?'a área construída':'a área do terreno'} para comparar com os anúncios de ${nomeT()}${F.v?' em '+esc(F.v):''}.</p>`;return}
   const b=F.t==='terreno'&&!F.a?porte(a):-1;   // sem filtro de tamanho, o terreno é comparado só com os do mesmo porte
   const m2=p/a,am=D.L.filter(x=>passa(x)&&x.m!=null&&(b<0||porte(x.a)===b)).map(x=>x.m),S=estat(am);
-  if(S.n<5){el.innerHTML=`<p class="veredito">Dá <b>${rs(m2)} por m²</b>. Há só ${nf(S.n)} ${S.n===1?'anúncio parecido':'anúncios parecidos'} neste filtro, pouco para comparar. Tire um filtro (vila, distância ou tamanho).</p>`;return}
+  if(S.n<MIN){el.innerHTML=`<p class="veredito">Dá <b>${rs(m2)} por m²</b>. Há só ${nf(S.n)} ${S.n===1?'anúncio parecido':'anúncios parecidos'} neste filtro, pouco para comparar. Tire um filtro (vila, distância ou tamanho).</p>`;return}
   const abaixo=am.filter(v=>v<m2).length/am.length,dif=m2/S.mediana-1;
   const fala=dif<=-.15?['bom','abaixo do mercado']:dif>=.25?['meio','acima do mercado']:['','dentro da faixa do mercado'];
   el.innerHTML=`<p class="veredito">Dá <b>${rs(m2)} por m²</b>, <b class="${fala[0]}">${fala[1]}</b>: ${dif<0?nf(-dif*100)+'% abaixo':nf(dif*100)+'% acima'} da mediana de ${rs(S.mediana)} e mais caro que ${nf(abaixo*100)}% dos ${nf(S.n)} anúncios de ${nomeT()}${b>=0?' '+PORTES[b][2]:''}${F.v?' em '+esc(F.v):' da região'}${F.f?', '+esc(F.f):''}. É preço de anúncio: a venda costuma fechar abaixo.${b>=0?' <span class="peq">A comparação usa só terrenos do mesmo porte, por isso a mediana aqui pode ser diferente da do quadro acima.</span>':''}</p>

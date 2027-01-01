@@ -216,6 +216,8 @@ O cabeçalho de todas as páginas do app tem o menu `.abas` (Raio-X, Preços, Si
 | `dados/temporada.json` | medianas de diária do Airbnb por vila e número de quartos; ocupação dos calendários | anúncio individual, anfitrião |
 | `dados/indices.json` | IPCA, FipeZap, IVG-R, INCC, Selic e CUB, com mês de referência e link | |
 
+**Amostra mínima.** Com menos de 20 anúncios com preço e área (`MIN` no `mercado.js`), vila, faixa ou filtro não mostra mediana e a referência cai para a região. **Contexto.** `public/app/dados/contexto.json` traz turismo, aeroportos e investimentos por grupo de vilas, cada item com número, texto em português e inglês, fonte, data e link; é atualizado à mão e só entra número que esteja na fonte citada.
+
 A coleta bruta (portais, sites de imobiliárias, Airbnb) **não entra no repositório**. Ela fica num pacote com data (`raio-x-coleta-AAAA-MM-DD.zip`) na pasta do projeto no Drive, junto com o plano das coletas e os programas que montam a base; o `LEIA.md` de dentro explica a ordem. As diárias do Airbnb e os índices têm data própria no `12_mercado.py` (`AIRBNB_EM`, `INDICES_LIDO`). Os índices são atualizados à mão no `12_mercado.py` a cada coleta. No site, a área de uma casa ora é do lote, ora construída: por isso as casas e os lançamentos da Terra Ventos não têm R$/m².
 
 Teste: `RAIOX_PORTA=<senha> python3 tools/raio-x/teste_mercado.py` (a última linha precisa ser `[]`).

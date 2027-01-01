@@ -728,7 +728,6 @@
 "Matrícula #, livro #-A, do Cartório de Imóveis de Cruz. Em # a Diocese vendeu # ha que pegavam quase todo o povoado do Preá; na época ficou acertada a doação de # ha, com títulos para # famílias cadastradas pelo Idace (Projeto Preá, #).": "Title #, book #-A, Cruz Land Registry. In # the Diocese sold # ha covering almost the whole village of Preá; at the time, a donation of # ha was agreed, with titles for # families registered by Idace (Projeto Preá, #).",
 "Matrícula, ônus e penhoras": "Title, liens and attachments",
 "matrículas e disputas": "titles and disputes",
-"Mediana pedida por m². O traço dourado marca a metade central dos anúncios e a barra cinza, vila com menos de cinco. Toque numa vila para filtrar.": "Median asking price per m². The gold line marks the middle half of listings and the grey bar a village with fewer than five. Tap a village to filter.",
 "Mediana pedida por m²: o preço do meio": "Median asking price per m²: the middle price",
 "Mediana é o valor do meio: metade dos anúncios pede mais, metade pede menos.": "The median is the middle value: half the listings ask more, half ask less.",
 "Meio ambiente": "Environment",
@@ -1148,7 +1147,6 @@
 "Só a certidão do cartório mostra o dono e as dívidas do imóvel.": "Only the registry certificate shows the owner and the debts on the property.",
 "Só estou pesquisando": "I'm just researching",
 "Só há linha aprovada da foz do Guriú à praia do Preá (#/#/#). Tatajuba, a sede de Camocim e Acaraú não aparecem na base pública.": "There is an approved line only from the mouth of the Guriú to Preá beach (#/#/#). Tatajuba, Camocim town and Acaraú do not appear in the public database.",
-"Só parte dos anúncios informa a distância; os portais dão apenas o município. Com poucos anúncios, vale como indicação. Toque para filtrar.": "Only some listings state the distance; portals give just the municipality. With few listings, take it as an indication. Tap to filter.",
 "Só posse": "Possession only",
 "Tamanho": "Size",
 "Tamanho e preço por m²": "Size and price per m²",
@@ -1371,6 +1369,11 @@
 "É preço de anúncio, não de venda fechada. A negociação costuma fechar abaixo, e a página não mede esse desconto.": "It is an asking price, not a closed sale. Negotiations usually close lower, and the page does not measure that discount.",
 "É área de preservação. Em regra, não se pode construir casa, pousada nem lotear: o uso segue o Código Florestal, que só admite exceções.": "It is a preservation area. As a rule, you cannot build a house or guesthouse or subdivide: use follows the Forest Code, which only allows exceptions.",
 "Índices para casa. Condomínio, pousada e outros usos têm quadros próprios na pasta.": "Indices for houses. Gated communities, guesthouses and other uses have their own tables in the folder.",
+"Mediana pedida por m². O traço dourado marca a metade central dos anúncios. Só entram vilas com 20 anúncios ou mais. Toque numa vila para filtrar.": "Median asking price per m². The gold line marks the middle half of listings. Only villages with 20 listings or more are shown. Tap a village to filter.",
+"Só parte dos anúncios informa a distância; os portais dão apenas o município. Só entram faixas com 20 anúncios ou mais. Toque para filtrar.": "Only some listings state the distance; portals give just the municipality. Only bands with 20 listings or more are shown. Tap to filter.",
+"Turismo, acessos e investimentos": "Tourism, access and investment",
+"Contexto para ler os preços: números públicos, cada um com a fonte e a data. Valor de investimento é o anunciado por quem investe. Não é previsão nem recomendação.": "Context for reading the prices: public figures, each with its source and date. Investment amounts are those announced by the investor. Not a forecast or a recommendation.",
+"Vila, faixa ou filtro com menos de 20 anúncios com preço e área não mostra mediana: com amostra pequena, um anúncio fora da curva muda o número.": "A village, band or filter with fewer than 20 listings with price and area shows no median: in a small sample, one outlier changes the number.",
 "~": [
 [
 "^(.+) no mapa$",

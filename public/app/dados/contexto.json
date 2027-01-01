@@ -1,0 +1,54 @@
+{
+  "atualizado": "2027-01-01",
+  "grupos": [
+    {
+      "pt": "Ceará",
+      "en": "Ceará state",
+      "vilas": null,
+      "itens": [
+        {"n": "3,48 milhões", "nEn": "3.48 million", "pt": "de turistas no Ceará em 2025, 8,35% a mais que em 2024, segundo a Secretaria do Turismo do estado.", "en": "tourists in Ceará in 2025, 8.35% more than in 2024, according to the state tourism office.", "f": "Setur-CE · Portal IN", "d": "2026", "u": "https://www.portalin.com.br/negocios/turismo-cearense-fecha-2025-com-alta-de-835-e-gera-r-242-bilhoes-em-renda/"},
+        {"n": "115.735", "nEn": "115,735", "pt": "estrangeiros chegaram em voos diretos em 2025, recorde da série e 19,46% acima dos 96.882 de 2024.", "en": "foreign visitors arrived on direct flights in 2025, a record and 19.46% above the 96,882 of 2024.", "f": "O Povo", "d": "12/01/2026", "u": "https://mais.opovo.com.br/jornal/economia/2026/01/12/ceara-registra-recorde-historico-de-turistas-internacionais-em-2025.html"},
+        {"n": "97.693", "nEn": "97,693", "pt": "turistas estrangeiros de janeiro a setembro de 2026, 23% a mais que no mesmo período de 2025.", "en": "foreign tourists from January to September 2026, 23% more than in the same months of 2025.", "f": "Ministério do Turismo · O Povo", "d": "16/10/2026", "u": "https://mais.opovo.com.br/jornal/economia/2026/10/16/ceara-bate-recorde-historico-ao-receber-quase-100-mil-turistas-estrangeiros.html"},
+        {"n": "Portugal e França", "nEn": "Portugal and France", "pt": "lideram a origem dos estrangeiros em 2026, seguidos de Argentina, Itália, Alemanha e Estados Unidos.", "en": "lead the origin of foreign visitors in 2026, followed by Argentina, Italy, Germany and the United States.", "f": "O Povo", "d": "19/09/2026", "u": "https://mais.opovo.com.br/jornal/economia/2026/09/19/turismo-internacional-no-ceara-cresce-235-e-supera-86-mil-visitantes.html"},
+        {"n": "R$ 1,4 bilhão", "nEn": "R$ 1.4 billion", "pt": "movimentados pelos esportes náuticos no estado em 2025, em levantamento da Setur-CE.", "en": "moved by water sports in the state in 2025, in a survey by the state tourism office.", "f": "Setur-CE · O Povo", "d": "19/09/2026", "u": "https://mais.opovo.com.br/jornal/economia/2026/09/19/turismo-internacional-no-ceara-cresce-235-e-supera-86-mil-visitantes.html"},
+        {"n": "10,3% do PIB", "nEn": "10.3% of GDP", "pt": "é o peso estimado do turismo na economia do Ceará em 2025, com receita de cerca de R$ 13,8 bilhões. É estimativa de especialista, não dado oficial.", "en": "is the estimated weight of tourism in Ceará's economy in 2025, with revenue of about R$ 13.8 billion. An expert's estimate, not an official figure.", "f": "O Povo", "d": "09/09/2026", "u": "https://www.opovo.com.br/noticias/economia/2026/09/09/turismo-representa-103-do-pib-cearense-aponta-especialista.html"}
+      ]
+    },
+    {
+      "pt": "Jericoacoara, Jijoca, Preá e Cruz",
+      "en": "Jericoacoara, Jijoca, Preá and Cruz",
+      "vilas": ["Jericoacoara", "Jijoca (sede e lagoas)", "Preá", "Cruz (sede ou sem vila)", "Barrinha", "Guriú"],
+      "itens": [
+        {"n": "cerca de 260 mil", "nEn": "about 260,000", "pt": "passageiros no Aeroporto de Jericoacoara, em Cruz, em 2025: 23% a mais que em 2024. A Fraport assumiu a operação em 1º de setembro de 2026, com concessão até 2047.", "en": "passengers at Jericoacoara Airport, in Cruz, in 2025: 23% more than in 2024. Fraport took over operations on 1 September 2026, with a concession until 2047.", "f": "Fraport", "d": "01/09/2026", "u": "https://www.fraport.com/en/newsroom/press-releases/2026/q3/fraport-brasil-s-a--aeroporto-de-fortaleza-assumes-operations-at.html"},
+        {"n": "R$ 101,1 milhões", "nEn": "R$ 101.1 million", "pt": "previstos no contrato para o aeroporto: ampliação do pátio, áreas de segurança nas cabeceiras da pista e reforma do terminal.", "en": "set in the contract for the airport: a larger apron, runway-end safety areas and a refurbished terminal.", "f": "Ministério de Portos e Aeroportos", "d": "10/03/2026", "u": "https://www.gov.br/portos-e-aeroportos/pt-br/assuntos/noticias/2026/03/aeroporto-de-jericoacoara-ce-passa-a-integrar-concessao-da-fraport-e-tera-r-101-milhoes-em-melhorias-1"},
+        {"n": "4 voos por dia", "nEn": "4 flights a day", "pt": "de Azul, Gol e Latam, ligando a região principalmente a São Paulo e Belo Horizonte. O governo do estado apresentou estudos para receber voos internacionais.", "en": "by Azul, Gol and Latam, mainly to São Paulo and Belo Horizonte. The state government has submitted studies to receive international flights.", "f": "Movimento Econômico", "d": "26/07/2026", "u": "https://movimentoeconomico.com.br/turismo-3/2026/07/26/internacionalizacao-de-aeroporto-impulsiona-negocios-em-jericoacoara/"},
+        {"n": "mais de 1,3 milhão", "nEn": "over 1.3 million", "pt": "de visitas ao Parque Nacional de Jericoacoara em 2025, o terceiro parque nacional mais visitado do país. Foi o único dos dez primeiros com queda no ano: 10,6% menos que em 2024.", "en": "visits to Jericoacoara National Park in 2025, the third most visited national park in Brazil. It was the only one in the top ten to fall that year: 10.6% fewer than in 2024.", "f": "Ministério do Turismo · O Eco", "d": "05/2026", "u": "https://www.gov.br/turismo/pt-br/assuntos/noticias/parques-nacionais-registram-recorde-de-turistas-confira-o-top-10"},
+        {"n": "94% e 74,3%", "nEn": "94% and 74.3%", "pt": "de ocupação hoteleira prevista para o feriado de Finados de 2026 em Jijoca de Jericoacoara e em Preá/Cruz, em levantamento da Setur-CE.", "en": "forecast hotel occupancy for the early-November 2026 holiday in Jijoca de Jericoacoara and in Preá/Cruz, in a survey by the state tourism office.", "f": "Setur-CE · Economic News Brasil", "d": "22/12/2026", "u": "https://economicnewsbrasil.com.br/2026/12/22/novo-resort-em-jericoacoara/"},
+        {"n": "R$ 150 milhões", "nEn": "R$ 150 million", "pt": "no Anantara Preá Ceará Resort, com 70 suítes: obras iniciadas em 25 de junho de 2026 e abertura prevista para o segundo semestre de 2028.", "en": "in the Anantara Preá Ceará Resort, with 70 suites: works began on 25 June 2026 and opening is planned for the second half of 2028.", "f": "Movimento Econômico", "d": "26/06/2026", "u": "https://movimentoeconomico.com.br/estados/ceara/2026/06/26/kitesurf-e-luxo-anantara-aposta-r-150-mi-no-litoral-cearense/"},
+        {"n": "mais de R$ 4 bilhões", "nEn": "over R$ 4 billion", "pt": "é o investimento que o Grupo Carnaúba anuncia para o Preá até 2034. É plano divulgado pela empresa, não valor já aplicado.", "en": "is the investment Grupo Carnaúba announces for Preá up to 2034. A plan published by the company, not money already spent.", "f": "Melhores Destinos", "d": "08/05/2026", "u": "https://www.melhoresdestinos.com.br/vila-carnauba-ceara.html"},
+        {"n": "300 acomodações", "nEn": "300 units", "pt": "no Jeriquiá Lagoa Resort, em frente à Lagoa do Paraíso, em Cruz: investimento informado de R$ 250 milhões e abertura em 26 de dezembro de 2026.", "en": "at Jeriquiá Lagoa Resort, facing Lagoa do Paraíso, in Cruz: a reported investment of R$ 250 million, opened on 26 December 2026.", "f": "Brasilturis · Economic News Brasil", "d": "12/2026", "u": "https://brasilturis.com.br/2026/12/18/gav-inaugura-jeriquia-lagoa-resort-ceara/"}
+      ]
+    },
+    {
+      "pt": "Icaraizinho",
+      "en": "Icaraizinho",
+      "vilas": ["Icaraizinho", "Amontada (sede ou sem vila)", "Moitas", "Caetanos"],
+      "itens": [
+        {"n": "cerca de 70 acomodações", "nEn": "about 70 units", "pt": "no Carmel Icaraizinho Resort, em terreno de cerca de 26 mil m² de frente para o mar, com abertura gradual marcada para 18 de dezembro de 2026. O valor do investimento não foi divulgado.", "en": "at Carmel Icaraizinho Resort, on a seafront plot of about 26,000 m², with a gradual opening set for 18 December 2026. The investment amount was not disclosed.", "f": "Bens de Luxo", "d": "28/11/2026", "u": "https://bensdeluxo.com.br/carmel-icaraizinho-resort-ceara-abertura/"},
+        {"n": "cerca de R$ 22 milhões", "nEn": "about R$ 22 million", "pt": "no Aqua de Mar, hotel à beira-mar no modelo de condo-hotel, entregue em junho de 2026.", "en": "in Aqua de Mar, a seafront condo-hotel delivered in June 2026.", "f": "Brasilturis", "d": "29/06/2026", "u": "https://brasilturis.com.br/2026/06/29/aqua-de-mar-e-entregue-em-icaraizinho-de-amontada-com-investimento-de-r-22-milhoes"}
+      ]
+    },
+    {
+      "pt": "Camocim e Tatajuba",
+      "en": "Camocim and Tatajuba",
+      "vilas": ["Camocim (sede e praias)", "Tatajuba"],
+      "itens": [
+        {"n": "sem voo regular", "nEn": "no scheduled flights", "pt": "no aeródromo de Camocim. O aeroporto com voos comerciais mais perto é o de Jericoacoara, a cerca de 90 km, entre 1h20 e 1h30 de carro.", "en": "at Camocim airfield. The nearest airport with commercial flights is Jericoacoara, about 90 km away, 1h20 to 1h30 by car.", "f": "Rota Insider", "d": "07/2026", "u": "https://rotainsider.com/pt/destinos/camocim"}
+      ]
+    }
+  ],
+  "vendas": {
+    "pt": "Volume de vendas de imóveis: não existe número público por vila. Cartórios e prefeituras não divulgam as vendas, por isso esta página trabalha com preço de anúncio.",
+    "en": "Property sales volume: there is no public figure by village. Registries and town halls do not publish sales, which is why this page works with asking prices."
+  }
+}

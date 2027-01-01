@@ -19,15 +19,17 @@ function carrega(){return pronto??=Promise.all(['precos','temporada','indices'].
   const L=p.mercado.map(m=>({t:m[0]?'casa':'terreno',v:p.vilas[m[1]],p:m[2],a:m[3],m:m[4],f:p.faixas[m[5]],e:m[6],tv:false})).concat(p.tv.map(x=>({...x,tv:true})));
   const ind=Object.fromEntries(i.itens.map(x=>[x.id,x]));
   return {p,t,i,ind,L}})}
+/* com menos de MIN anúncios, a vila não tem mediana própria: nem nas páginas, nem nas comparações */
+const MIN=20;
 /* porte do terreno: o preço por m² cai muito com o tamanho, então terreno só se compara com terreno do mesmo porte */
 const PORTES=[[0,1000,'até 1.000 m²'],[1000,5000,'de 1.000 a 5.000 m²'],[5000,Infinity,'acima de 5.000 m²']],porte=a=>a>0?PORTES.findIndex(p=>a>=p[0]&&a<p[1]):-1;
-/* mediana do R$/m² de um tipo numa vila; com menos de 5 anúncios cai para a região inteira.
+/* mediana do R$/m² de um tipo numa vila; com menos de 20 anúncios (MIN) cai para a região inteira.
    Com a área de um terreno, compara só com o mesmo porte: primeiro na vila, depois na região. */
 function referencia(D,tipo,vila,area){const b=tipo==='terreno'?porte(area):-1,de=(v,bb)=>estat(D.L.filter(x=>x.t===tipo&&x.m!=null&&(!v||x.v===v)&&(bb<0||porte(x.a)===bb)).map(x=>x.m));
-  for(const [v,bb] of [[vila,b],['',b],[vila,-1]]){if((bb<0&&b>=0&&v!==vila)||(!v&&bb<0))continue;const a=de(v,bb);if(a.n>=5&&(v||bb>=0))return {...a,onde:v||'toda a região',porte:bb>=0?PORTES[bb][2]:''}}
+  for(const [v,bb] of [[vila,b],['',b],[vila,-1]]){if((bb<0&&b>=0&&v!==vila)||(!v&&bb<0))continue;const a=de(v,bb);if(a.n>=MIN&&(v||bb>=0))return {...a,onde:v||'toda a região',porte:bb>=0?PORTES[bb][2]:''}}
   return {...de('',-1),onde:'toda a região',porte:''}}
-/* diária de referência: vila e classe (1 a 4 quartos, 'q' = quarto de pousada); com menos de 8 anúncios na vila, a região */
-function diaria(D,vila,classe){const v=D.t.vilas.find(x=>x.v===vila),a=v&&v.por[classe];return a&&a.n>=8?{...a,onde:vila}:{...(D.t.todos[classe]||{n:0,diaria:null}),onde:'toda a região'}}
+/* diária de referência: vila e classe (1 a 4 quartos, 'q' = quarto de pousada); com menos de 20 anúncios na vila, a região */
+function diaria(D,vila,classe){const v=D.t.vilas.find(x=>x.v===vila),a=v&&v.por[classe];return a&&a.n>=MIN?{...a,onde:vila}:{...(D.t.todos[classe]||{n:0,diaria:null}),onde:'toda a região'}}
 const ocupacao=(D,vila)=>{const v=D.t.vilas.find(x=>x.v===vila);return v&&v.oc30?{...v.oc30,onde:vila}:{n:D.t.ocupacao.d30.n,mediana:D.t.ocupacao.d30.mediana,onde:'toda a região'}};
 
 function barras(el,linhas,{nome,valor='mediana',atual='',aoClicar,texto}){
@@ -41,4 +43,4 @@ function barras(el,linhas,{nome,valor='mediana',atual='',aoClicar,texto}){
 /* taxa interna de retorno de uma série anual de caixa (o primeiro é a saída), por bisseção */
 function tir(fl){const vpl=t=>fl.reduce((s,c,i)=>s+c/Math.pow(1+t,i),0);let a=-.95,b=3;if(vpl(a)*vpl(b)>0)return null;
   for(let i=0;i<80;i++){const m=(a+b)/2;vpl(a)*vpl(m)<=0?b=m:a=m}return (a+b)/2}
-return {$,esc,nf,rs,curto,tam,pct,data,quantil,estat,num,carrega,PORTES,porte,referencia,diaria,ocupacao,barras,tir}})();
+return {$,esc,nf,rs,curto,tam,pct,data,quantil,estat,num,carrega,MIN,PORTES,porte,referencia,diaria,ocupacao,barras,tir}})();
