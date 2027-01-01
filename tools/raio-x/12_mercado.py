@@ -21,7 +21,7 @@ def grava(nome, obj):
 med = lambda v: round(st.median(v)) if v else None
 
 # ---------------- preços pedidos ----------------
-B = le('base.json')
+B = [x for x in le('base.json') if x.get('canal') != 'captação']   # oferta recebida direto (WhatsApp) fica só na base privada: aqui entra apenas anúncio público
 COLETADO = max(x['coletado'] for x in B)
 # As diárias do Airbnb e os índices têm data própria: a coleta de anúncios roda mais vezes do que eles.
 try: AIRBNB_EM = open(os.path.join(ORIG, 'airbnb', '_data.txt')).read().strip()

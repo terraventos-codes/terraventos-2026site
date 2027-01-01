@@ -64,6 +64,7 @@ T=[x for x in L if x['t']=='terreno'];C=[x for x in L if x['t']=='casa']
 tm=est([x['m'] for x in T]);cm=est([x['m'] for x in C]);cp=est([x['p'] for x in C])
 MIN=20   # mesma régua da página Preços do app: vila com menos anúncios não ganha mediana
 tv=sorted(grupo(T,'v',MIN),key=lambda r:-r['med']);cv=sorted(grupo(C,'v',MIN),key=lambda r:-r['med'])
+NOMES3=[v for v in ('Preá','Jericoacoara','Tatajuba','Icaraizinho','Ilha do Guajiru','Barrinha') if any(r['k']==v for r in tv)][:3]   # a chamada só cita vila que está no ranking
 fx={r['k']:r for r in grupo(T,'f',3)};tf=[dict(fx[f],k=FAIXA[f]) for f in p['faixas'] if f in fx and f in FAIXA];ndist=sum(r['n'] for r in tf)
 TA=[x for x in T if x['m'] is not None and x['a']]
 pt=[dict(k=n,**est([x['m'] for x in TA if a<=x['a']<b])) for a,b,n in ((0,1000,'Up to 1,000 m²'),(1000,5000,'1,000 to 5,000 m²'),(5000,1e15,'Above 5,000 m²'))]
@@ -160,7 +161,7 @@ curta=cabeca("Kite Coast Land Report: land prices in Preá, Jericoacoara and Cea
     <div class="heroi-t">
       <p class="ed">Issue {NN}, {mesano(p['coletado'])}</p>
       <h1>Kite Coast Land Report</h1>
-      <p class="lead">What land really lists for in Preá, Jericoacoara, Tatajuba and {len(tv)-3} more villages of Brazil's kite coast. {nf(p['total'])} listings, in euros and dollars.</p>
+      <p class="lead">What land really lists for in {', '.join(NOMES3[:-1])} and {len(tv)-len(NOMES3)+1} more villages of Brazil's kite coast. {nf(p['total'])} listings, in euros and dollars.</p>
     </div>
     {FORM}
   </div>
@@ -224,7 +225,7 @@ completo=cabeca(f'Kite Coast Land Report, issue {NN}','The full Kite Coast Land 
 
 <section class="litoral">
   <h2>The coast at a glance</h2>
-  <p class="sub">Median asking price for land per m², from Bitupitá in the west to Icaraizinho in the east: about 200 km of coast. Larger dots ask more. Village positions are approximate.</p>
+  <p class="sub">The coast from Bitupitá in the west to Icaraizinho in the east, about 200 km, with the median asking price for land per m² where there are 20 or more listings. Larger dots ask more. Village positions are approximate.</p>
   <div class="rola">{mapa()}</div>
 </section>
 
