@@ -32,7 +32,7 @@ vale = lambda x: x['tipo'] in ('terreno', 'casa') and x['moeda'] == 'BRL' and x[
 def periodo(d):
     if not d: return ''
     a, m = int(d[:4]), int(d[5:7])
-    return 'Até 2024' if a <= 2024 else '2025' if a == 2025 else ('1º semestre de 2026' if m <= 6 else '2º semestre de 2026')
+    return 'Até 2024' if a <= 2024 else '2025' if a == 2025 else ('1º' if m <= 6 else '2º') + f' semestre de {a}'
 linhas = [x for x in B if vale(x)]
 vilas = [v for v, _ in collections.Counter(x['vila'] for x in linhas).most_common()]
 mercado, tv = [], []
