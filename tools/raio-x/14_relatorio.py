@@ -62,7 +62,8 @@ def barras(linhas,rotulo,un='/m²',topo=None):
     return '<ul class="bars">'+''.join(o)+'</ul>'
 T=[x for x in L if x['t']=='terreno'];C=[x for x in L if x['t']=='casa']
 tm=est([x['m'] for x in T]);cm=est([x['m'] for x in C]);cp=est([x['p'] for x in C])
-tv=sorted(grupo(T,'v'),key=lambda r:-r['med']);cv=sorted(grupo(C,'v'),key=lambda r:-r['med'])
+MIN=20   # mesma régua da página Preços do app: vila com menos anúncios não ganha mediana
+tv=sorted(grupo(T,'v',MIN),key=lambda r:-r['med']);cv=sorted(grupo(C,'v',MIN),key=lambda r:-r['med'])
 fx={r['k']:r for r in grupo(T,'f',3)};tf=[dict(fx[f],k=FAIXA[f]) for f in p['faixas'] if f in fx and f in FAIXA];ndist=sum(r['n'] for r in tf)
 TA=[x for x in T if x['m'] is not None and x['a']]
 pt=[dict(k=n,**est([x['m'] for x in TA if a<=x['a']<b])) for a,b,n in ((0,1000,'Up to 1,000 m²'),(1000,5000,'1,000 to 5,000 m²'),(5000,1e15,'Above 5,000 m²'))]
@@ -216,7 +217,7 @@ completo=cabeca(f'Kite Coast Land Report, issue {NN}','The full Kite Coast Land 
     <img class="foto" src="/kite-coast-land-report/img/kites-wide.jpg" alt="Kitesurfers off the beach in Preá" width="1449" height="880">
   </div>
   <figure class="cartao">
-    <figcaption><h2>Land: median asking price per m²</h2><p>Bar: the middle listing. Dark line: the middle half of the listings. Villages with five or more listings.</p></figcaption>
+    <figcaption><h2>Land: median asking price per m²</h2><p>Bar: the middle listing. Dark line: the middle half of the listings. Villages with 20 or more listings.</p></figcaption>
     {barras(tv,lambda r:vila(r['k']))}
   </figure>
 </section>
@@ -278,7 +279,9 @@ completo=cabeca(f'Kite Coast Land Report, issue {NN}','The full Kite Coast Land 
   <h2>How we count</h2>
   <ul>
     <li>These are asking prices, not closed sales. Deals usually close lower, and this report does not measure that discount.</li>
-    <li>Listings come from property portals, local agencies' websites and our own site. A property that appears in more than one source counts once.</li>
+    <li>Listings come from property portals, local agencies' websites, public Instagram posts by local brokers and our own site. A property that appears in more than one source counts once.</li>
+    <li>A village needs 20 or more listings with price and area to get a median. Smaller villages are left out until there is enough data.</li>
+    <li>Not listing data: residents and local brokers told us in January 2027 that beachfront plots start at about R$ 1,500 per m² in Tatajuba and R$ 2,000 per m² in Icaraizinho. The few beachfront listings we found in both villages mostly ask less, so treat it as local word of mouth, not as a measured price.</li>
     <li>Areas or prices per m² outside any plausible range are left out of the medians.</li>
     <li>The village comes from the neighbourhood or the listing text. On portals, subdivisions in Jijoca often appear as Vila de Jericoacoara, which widens the Jericoacoara range.</li>
     <li>{e(cambio_txt)} Amounts in euros and dollars are rounded.</li>
