@@ -62,6 +62,12 @@ with sync_playwright() as p:
             ns=[x.inner_text() for x in pg.locator('#sNums .num b').all()];ver=pg.inner_text('#sVer')
             confere(len(ns)>=3 and all('NaN' not in x and 'undefined' not in x and x.strip() not in ('','—') for x in ns),f'{larg}: {caso} números {ns}')
             confere('renda fixa' in ver and 'NaN' not in ver,f'{larg}: {caso} veredito')
+            mt=float(pg.input_value('[data-k=manut]'));confere(mt>0 and pg.locator('[data-k=cond]').count()==1 and pg.locator('[data-k=iptu]').count()==1 and pg.locator('[data-k=outros]').count()==1,f'{larg}: {caso} custo de manter com manutenção ({mt}), condomínio, IPTU e outros')
+            if caso in('terreno','casa'):
+                cm=lambda:num(pg.locator('#sNums .num b').nth(1).inner_text());c0=cm();confere(abs(c0-mt)<=1,f'{larg}: {caso} custo de manter = manutenção ({c0} x {mt})')
+                pg.fill('[data-k=cond]','500');pg.fill('[data-k=iptu]','1200');confere(abs(cm()-mt-600)<=1 and 'de condomínio' in pg.inner_text('#sNums') and 'de IPTU' in pg.inner_text('#sNums'),f'{larg}: {caso} condomínio e IPTU somam no custo ({cm()})')
+                pg.fill('[data-k=cond]','');pg.fill('[data-k=iptu]','');confere(abs(cm()-mt)<=1,f'{larg}: {caso} custo volta sem condomínio e IPTU')
+            confere(pg.locator('#sPdf').is_visible(),f'{larg}: {caso} botão de exportar em PDF')
             confere('Valorização do imóvel, por' in pg.inner_text('#sNums') and '% ao ano sobre' in pg.inner_text('#sNums'),f'{larg}: {caso} mostra a valorização em reais')
             pg.select_option('[data-k=anos]','5');pg.wait_for_timeout(80);confere(pg.input_value('[data-k=anos]')=='5' and 'Em 5 anos' in pg.inner_text('#sVer'),f'{larg}: {caso} prazo de 5 anos fica escolhido');pg.select_option('[data-k=anos]','10');pg.wait_for_timeout(80)
             confere(pg.locator('#sGraf path').count()==2 and pg.locator('#sCen tbody tr').count()==3,f'{larg}: {caso} gráfico e cenários')
@@ -75,6 +81,9 @@ with sync_playwright() as p:
                 pg.fill('[data-k=revPac]','30000');e1=(30000-di*7*.6)*(1-op/100);confere(abs(sob()-base-e1)<=3 and 'Réveillon e dos feriados' in pg.inner_text('#sNums'),f'{larg}: pacote do Réveillon entra na conta ({base} → {sob()}, esperado +{e1:.0f})')
                 pg.fill('[data-k=ferDiaria]','1500');e2=e1+(1500*12-di*12*.6)*(1-op/100);confere(abs(sob()-base-e2)<=3,f'{larg}: diária de feriado entra na conta ({sob()}, esperado +{e2:.0f})');foto(pg,f'simulador_feriados_{larg}')
                 pg.fill('[data-k=revPac]','');pg.fill('[data-k=ferDiaria]','');confere(abs(sob()-base)<=1 and 'Réveillon e dos feriados' not in pg.inner_text('#sNums'),f'{larg}: campos de feriado vazios voltam à conta normal')
+        pg.evaluate("()=>{window.print=()=>{window.__imp=(window.__imp||0)+1}}");pg.click('#sPdf');pg.wait_for_timeout(350)
+        confere(pg.evaluate('window.__imp||0')==1 and 'Simulação feita em' in pg.inner_text('#sCabQ',timeout=2000) if not pg.locator('#semExp[open]').count() else True,f'{larg}: exportar em PDF chama a impressão ou avisa que a conta não tem exportação')
+        if pg.locator('#semExp[open]').count():pg.click('#semExp [data-x]')
         confere(pg.evaluate('document.documentElement.scrollWidth')<=larg+1,f'{larg}: Simulador com rolagem lateral')
         confere(pg.locator('#sFontes li a').count()>=6,f'{larg}: fontes com link')
         # ---- gráfico de preços: só o anúncio da Terra Ventos abre ao clicar; os de terceiros ficam só em números

@@ -89,6 +89,15 @@ button.barra{cursor:pointer}button.barra:hover{background:var(--sand)}
 @media(max-width:979px){.sim-fixo:not([hidden]){display:flex;position:fixed;left:0;right:0;bottom:0;z-index:900;gap:10px;align-items:center;justify-content:space-between;background:var(--navy);color:#fff!important;text-decoration:none;padding:11px 16px calc(11px + env(safe-area-inset-bottom));font-size:14.5px;line-height:1.3;box-shadow:0 -4px 18px rgba(0,0,0,.25)}
   .sim-fixo i{font-style:normal;text-decoration:underline;white-space:nowrap;color:var(--gold)}.merc .cx{padding-bottom:110px}}
 @media print{.sim-fixo{display:none!important}}
+/* exportar a simulação em PDF: botão na tela, e a folha impressa só com o caso escolhido, os números e as contas */
+.so-imp{display:none}
+.exp{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}.exp .peq{margin:0;flex:1 1 170px}.exp .bt{cursor:pointer;font-family:inherit}
+@page{margin:13mm 12mm}
+@media print{.so-imp{display:block;margin:0 0 12px;font-size:14px}.exp,.merc .lead,.passo i,#barra,#sCaso,#sCorpo>.passo,.seg2 button[aria-pressed=false]{display:none!important}
+  .merc .sim{display:flex;flex-direction:column;gap:14px}.merc .sim-res{position:static;order:-1}   /* o resultado abre a folha; as premissas vêm depois */
+  .num,.veredito,.grupo,.tabela tr,.sim-res .cartao{break-inside:avoid}.merc .cx{padding-bottom:0;zoom:.86}.merc h1{font-size:34px;margin-bottom:4px}
+  #sNums{grid-template-columns:repeat(3,1fr)!important}#sNums .num{padding:12px 14px}#sGraf{max-width:100mm}#sNums .seg2{display:none}
+  #sForm .campos{grid-template-columns:repeat(4,1fr)}.merc details>summary{list-style:none}.merc details>summary::-webkit-details-marker{display:none}}
 
 /* aviso de amostra pequena e bloco de contexto (turismo, acessos, investimentos) */
 .merc .peq.aviso,.num p.aviso{color:var(--red)}
