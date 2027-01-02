@@ -1374,6 +1374,22 @@
 "Turismo, acessos e investimentos": "Tourism, access and investment",
 "Contexto para ler os preços: números públicos, cada um com a fonte e a data. Valor de investimento é o anunciado por quem investe. Não é previsão nem recomendação.": "Context for reading the prices: public figures, each with its source and date. Investment amounts are those announced by the investor. Not a forecast or a recommendation.",
 "Vila, faixa ou filtro com menos de 20 anúncios com preço e área não mostra mediana: com amostra pequena, um anúncio fora da curva muda o número.": "A village, band or filter with fewer than 20 listings with price and area shows no median: in a small sample, one outlier changes the number.",
+"Réveillon e feriados": "New Year's Eve and holidays",
+"Opcional. Se você aluga a virada por um valor fechado ou cobra mais nos feriados, informe aqui. Em branco, essas noites entram pela diária média.": "Optional. If you rent New Year's Eve for a flat price or charge more on holidays, enter it here. Left blank, those nights count at the average nightly rate.",
+"Pacote do Réveillon": "New Year's Eve package",
+"Pacote do Réveillon por unidade": "New Year's Eve package per unit",
+"Valor fechado da virada, somando todas as noites do pacote": "Flat price for the New Year stay, all package nights added together",
+"Noites do pacote": "Nights in the package",
+"noites": "nights",
+"Diária nos outros feriados": "Nightly rate on other holidays",
+"Diária nos outros feriados por unidade": "Nightly rate on other holidays, per unit",
+"Carnaval, Semana Santa e feriados prolongados": "Carnival, Easter week and long weekends",
+"Noites de feriado no ano": "Holiday nights per year",
+"A conta trata essas noites e as do pacote como vendidas": "The simulation treats these nights and the package nights as sold",
+"R$ # vêm do Réveillon e dos feriados": "R$ # come from New Year's Eve and holidays",
+"Réveillon e feriados: não coletamos preço para essas datas, então os campos começam vazios. Quando você preenche, essas noites saem das noites normais e entram pelo valor informado, contadas como vendidas. O reajuste da diária vale para elas também.": "New Year's Eve and holidays: we do not collect prices for these dates, so the fields start empty. When you fill them in, those nights leave the regular nights and count at the price you entered, treated as sold. The yearly rate increase applies to them too.",
+"Valorização do imóvel, por mês": "Property appreciation, per month",
+"Valorização do imóvel, por ano": "Property appreciation, per year",
 "~": [
 [
 "^(.+) no mapa$",
@@ -1490,6 +1506,14 @@
 [
 "^Valores de (.+): em breve\\. O campo começa com a mediana da região, de R\\$ (.+)/m²\\. Troque pelo preço do terreno que você está olhando\\.$",
 "Prices for $1: coming soon. The field starts at the regional median, R$ $2/m². Replace it with the price of the plot you are looking at."
+],
+[
+"^(.+)% ao ano sobre (.+)\\. Somada ao aluguel, (.+)% ao ano antes de vender$",
+"$1% a year on $2. Added to the rent, $3% a year before selling"
+],
+[
+"^(.+)% ao ano sobre (.+), antes de corretagem e imposto na venda$",
+"$1% a year on $2, before broker's fee and tax on the sale"
 ]
 ]
 }

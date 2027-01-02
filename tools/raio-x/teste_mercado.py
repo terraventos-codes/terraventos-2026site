@@ -62,6 +62,8 @@ with sync_playwright() as p:
             ns=[x.inner_text() for x in pg.locator('#sNums .num b').all()];ver=pg.inner_text('#sVer')
             confere(len(ns)>=3 and all('NaN' not in x and 'undefined' not in x and x.strip() not in ('','—') for x in ns),f'{larg}: {caso} números {ns}')
             confere('renda fixa' in ver and 'NaN' not in ver,f'{larg}: {caso} veredito')
+            confere('Valorização do imóvel, por' in pg.inner_text('#sNums') and '% ao ano sobre' in pg.inner_text('#sNums'),f'{larg}: {caso} mostra a valorização em reais')
+            pg.select_option('[data-k=anos]','5');pg.wait_for_timeout(80);confere(pg.input_value('[data-k=anos]')=='5' and 'Em 5 anos' in pg.inner_text('#sVer'),f'{larg}: {caso} prazo de 5 anos fica escolhido');pg.select_option('[data-k=anos]','10');pg.wait_for_timeout(80)
             confere(pg.locator('#sGraf path').count()==2 and pg.locator('#sCen tbody tr').count()==3,f'{larg}: {caso} gráfico e cenários')
             if caso in('casa','airbnb','pousada'):
                 pg.click('[data-modo=construir]');confere(pg.locator('[data-k=obraM2]').count()==1,f'{larg}: {caso} modo construir');pg.click('[data-modo=pronto]')
@@ -69,6 +71,10 @@ with sync_playwright() as p:
             if caso=='airbnb':
                 a=pg.locator('#sNums .num b').nth(1).inner_text();pg.click('[data-chips=ocup] button[data-v="60"]');c=pg.locator('#sNums .num b').nth(1).inner_text();confere(num(c)>num(a),f'{larg}: ocupação maior rende mais ({a} → {c})')
                 pg.click('[data-visao=ano]');d=pg.locator('#sNums .num b').nth(1).inner_text();confere(abs(num(d)-12*num(c))<=12,f'{larg}: visão anual = 12 × mensal ({c} → {d})');foto(pg,f'simulador_{larg}')
+                sob=lambda:num(pg.locator('#sNums .num b').nth(1).inner_text());di=float(pg.input_value('[data-k=diaria]'));op=float(pg.input_value('[data-k=opex]'));base=sob()
+                pg.fill('[data-k=revPac]','30000');e1=(30000-di*7*.6)*(1-op/100);confere(abs(sob()-base-e1)<=3 and 'Réveillon e dos feriados' in pg.inner_text('#sNums'),f'{larg}: pacote do Réveillon entra na conta ({base} → {sob()}, esperado +{e1:.0f})')
+                pg.fill('[data-k=ferDiaria]','1500');e2=e1+(1500*12-di*12*.6)*(1-op/100);confere(abs(sob()-base-e2)<=3,f'{larg}: diária de feriado entra na conta ({sob()}, esperado +{e2:.0f})');foto(pg,f'simulador_feriados_{larg}')
+                pg.fill('[data-k=revPac]','');pg.fill('[data-k=ferDiaria]','');confere(abs(sob()-base)<=1 and 'Réveillon e dos feriados' not in pg.inner_text('#sNums'),f'{larg}: campos de feriado vazios voltam à conta normal')
         confere(pg.evaluate('document.documentElement.scrollWidth')<=larg+1,f'{larg}: Simulador com rolagem lateral')
         confere(pg.locator('#sFontes li a').count()>=6,f'{larg}: fontes com link')
         # ---- gráfico de preços: só o anúncio da Terra Ventos abre ao clicar; os de terceiros ficam só em números

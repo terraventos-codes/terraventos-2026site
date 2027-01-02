@@ -13,7 +13,7 @@ const CASOS={
   bangalos:{n:'Bangalôs',s:'construir e alugar',aluga:true,varios:true},
   pousada:{n:'Pousada',s:'construir ou comprar e operar',modo:true,aluga:true,varios:true}};
 const q=new URLSearchParams(location.search);
-const S={caso:CASOS[q.get('c')]?q.get('c'):'airbnb',vila:D.p.vilas.includes(q.get('v'))?q.get('v'):'Preá',modo:'pronto',visao:'mes'},tocado=new Set;
+const S={caso:CASOS[q.get('c')]?q.get('c'):'airbnb',vila:D.p.vilas.includes(q.get('v'))?q.get('v'):'Preá',modo:'pronto',visao:'mes'},tocado=new Set,OPC=new Set(['revPac','ferDiaria']);   // OPC: campos que podem ficar vazios
 if(q.get('p')){const p=+q.get('p'),a=+q.get('a')||null;if(S.caso==='terreno'){S.precoT=p;tocado.add('precoT');if(a){S.areaT=a;tocado.add('areaT')}}else{S.precoP=p;tocado.add('precoP');if(a){S.areaP=a;tocado.add('areaP')}}}
 
 /* valores iniciais de cada caso, tirados do mercado da vila escolhida */
@@ -24,7 +24,7 @@ function padrao(){const c=S.caso,vr=breve()?'':S.vila,rt=referencia(D,'terreno',
     meses:{casa:12,airbnb:12,bangalos:10,pousada:18}[c]||0,areaP:{casa:150,airbnb:casaM2,pousada:450}[c]||0,
     mobilia:{casa:80000,airbnb:120000,bangalos:100000,pousada:300000}[c]||0,itbi:3,
     un:{bangalos:4,pousada:10}[c]||1,quartos:qt,ocup:45,proprio:c==='airbnb'?30:0,extra:c==='pousada'?20:0,opex:{airbnb:40,bangalos:50,pousada:55}[c]||0,
-    fixo:c==='terreno'?.5:1.5,valoriz:I.fipezap_br.valor,reaj:I.ipca.valor,anos:10,corret:5,ganho:15,rf:I.selic.valor,rfIr:15};
+    fixo:c==='terreno'?.5:1.5,valoriz:I.fipezap_br.valor,reaj:I.ipca.valor,anos:10,corret:5,ganho:15,rf:I.selic.valor,rfIr:15,revPac:null,revNoites:7,ferDiaria:null,ferNoites:12};
   P.precoT=Math.round((tocado.has('areaT')?S.areaT:P.areaT)*(rt.mediana||500)/1000)*1000;
   P.precoP=Math.round((tocado.has('areaP')?S.areaP:P.areaP)*(rc.mediana||6500)/1000)*1000;
   const cl=c==='airbnb'?qt:c==='bangalos'?'1':'q';P.diaria=diaria(D,S.vila,cl).diaria||diaria(D,'',cl).diaria||400;
@@ -37,13 +37,16 @@ function calcula(){const c=CASOS[S.caso],N=+S.anos,pronto=S.modo==='pronto',terr
   const taxas=(terreno||!pronto?S.precoT:S.precoP)*S.itbi/100,mob=terreno?0:S.mobilia,inv=base+taxas+mob;
   const meses=terreno||pronto?0:+S.meses,g=S.valoriz/100,noites=Math.max(0,365-(S.proprio||0));
   const linhas=[],fl=[-inv];let caixa=0,volta=null;
-  const receita=(ano,fr=1)=>c.aluga?S.un*S.diaria*Math.pow(1+S.reaj/100,ano-1)*noites*S.ocup/100*(1+S.extra/100)*fr:0;
+  /* Réveillon e feriados: quando preenchidos, essas noites saem das noites normais e entram pelo valor informado, contadas como vendidas */
+  const nR=c.aluga&&S.revPac>0?Math.max(0,+S.revNoites||0):0,nF=c.aluga&&S.ferDiaria>0?Math.max(0,+S.ferNoites||0):0;
+  const nEsp=Math.min(noites,nR+nF),normais=noites-nEsp,esp=(nR?+S.revPac:0)+(nF?S.ferDiaria*nF:0);
+  const receita=(ano,fr=1)=>c.aluga?S.un*(S.diaria*normais*S.ocup/100+esp)*Math.pow(1+S.reaj/100,ano-1)*(1+S.extra/100)*fr:0;
   const vende=ano=>{const v=base*Math.pow(1+g,ano),liq=v*(1-S.corret/100);return {v,liq:liq-Math.max(0,liq-inv)*S.ganho/100}};
   for(let a=1;a<=N;a++){const fr=Math.max(0,Math.min(12,12*a-meses))/12,r=receita(a,fr),op=r*S.opex/100,fx=base*Math.pow(1+g,a-1)*S.fixo/100,liq=r-op-fx,V=vende(a);
     caixa+=liq;if(volta==null&&c.aluga&&caixa>=inv)volta=a;
     linhas.push({a,r,op,fx,liq,v:V.v,pat:V.liq+caixa,rf:inv*Math.pow(1+S.rf/100*(1-S.rfIr/100),a)});fl.push(liq+(a===N?V.liq:0))}
   const r1=receita(1),est=r1-r1*S.opex/100-base*S.fixo/100,fim=linhas[N-1];   // ano cheio, a preços de hoje
-  return {inv,base,taxas,mob,linhas,est,rend:c.aluga?est/inv:null,tir:tir(fl),volta,fim,custoMes:!c.aluga?base*S.fixo/100/12:null,noites,r1}}
+  return {inv,base,taxas,mob,linhas,est,rend:c.aluga?est/inv:null,tir:tir(fl),volta,fim,custoMes:!c.aluga?base*S.fixo/100/12:null,noites,r1,vend:normais*S.ocup/100+nEsp,esp:c.aluga?S.un*esp:0}}
 
 const campo=(k,rot,{un='',dica='',passo='any',min=0}={})=>`<label class="campo">${rot}<span class="un"><input type="number" inputmode="decimal" data-k="${k}" value="${S[k]??''}" min="${min}" step="${passo}">${un?`<i>${un}</i>`:''}</span>${dica?`<small>${dica}</small>`:''}</label>`;
 const chips=(k,ops)=>`<div class="chips" data-chips="${k}">${ops.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${+S[k]===+v}">${t}</button>`).join('')}</div>`;
@@ -65,7 +68,12 @@ function formulario(){const c=CASOS[S.caso],{rt,rc,oc,cl}=padrao(),dr=diaria(D,S
     if(S.caso==='airbnb')h+=campo('proprio','Noites que você vai usar',{un:'por ano',passo:1});
     if(S.caso==='pousada')h+=campo('extra','Receita extra sobre a hospedagem',{un:'%',dica:'Restaurante, aulas de kite, passeios e transfers'});
     h+=campo('opex','Custos de operação e impostos',{un:'% da receita',dica:{airbnb:'Taxa da plataforma, gestão, limpeza, consumo e imposto sobre o aluguel',bangalos:'Equipe, plataforma, limpeza, consumo e impostos',pousada:'Equipe, plataformas, consumo, manutenção e impostos'}[S.caso]});
-    h+='</div></div>'}
+    h+='</div></div>';
+    h+=`<div class="grupo"><h3>Réveillon e feriados</h3><p class="peq" style="margin:-4px 0 12px">Opcional. Se você aluga a virada por um valor fechado ou cobra mais nos feriados, informe aqui. Em branco, essas noites entram pela diária média.</p><div class="campos">`
+      +campo('revPac',c.varios?'Pacote do Réveillon por unidade':'Pacote do Réveillon',{un:'R$',passo:100,dica:'Valor fechado da virada, somando todas as noites do pacote'})
+      +campo('revNoites','Noites do pacote',{un:'noites',passo:1})
+      +campo('ferDiaria',c.varios?'Diária nos outros feriados por unidade':'Diária nos outros feriados',{un:'R$',passo:10,dica:'Carnaval, Semana Santa e feriados prolongados'})
+      +campo('ferNoites','Noites de feriado no ano',{un:'noites',passo:1,dica:'A conta trata essas noites e as do pacote como vendidas'})+'</div></div>'}
   h+=`<div class="grupo"><h3>O tempo e a valorização</h3><div class="campos">
     <label class="campo">Por quantos anos<select data-k="anos">${[3,5,10,15,20].map(n=>`<option${n===+S.anos?' selected':''}>${n}</option>`).join('')}</select></label>
     <label class="campo">Valorização do imóvel<span class="un"><input type="number" inputmode="decimal" data-k="valoriz" value="${S.valoriz}" step="0.1"><i>% ao ano</i></span>${chips('valoriz',[[I.ipca.valor,'Inflação '+nf(I.ipca.valor,1)+'%'],[I.fipezap_br.valor,'Brasil '+nf(I.fipezap_br.valor,1)+'%'],[I.fipezap_for.valor,'Fortaleza '+nf(I.fipezap_for.valor,1)+'%']])}<small>Não existe índice para estas vilas. As referências são o IPCA e o FipeZap de venda residencial.</small></label>
@@ -80,9 +88,11 @@ function formulario(){const c=CASOS[S.caso],{rt,rc,oc,cl}=padrao(),dr=diaria(D,S
 function resultado(){const c=CASOS[S.caso],R=calcula(),N=+S.anos,rfl=S.rf/100*(1-S.rfIr/100),mes=S.visao==='mes';
   const ganha=R.fim.pat>R.fim.rf,dif=Math.abs(R.fim.pat-R.fim.rf);
   let n=`<div class="num forte"><p>Você investe</p><b>${curto(R.inv)}</b><p>${[S.caso==='terreno'||S.modo==='pronto'?'imóvel':'terreno e obra',`${rs(R.taxas)} de ITBI e cartório`,R.mob?`${rs(R.mob)} de mobília`:''].filter(Boolean).join(', ')}</p></div>`;
-  if(c.aluga)n+=`<div class="num"><p>Sobra do aluguel, ${mes?'por mês':'por ano'} <span class="seg2" role="group" aria-label="Ver por mês ou por ano" style="margin-left:6px"><button type="button" data-visao="mes" aria-pressed="${mes}">mês</button><button type="button" data-visao="ano" aria-pressed="${!mes}">ano</button></span></p><b class="${R.est<0?'ruim':''}">${rs(R.est/(mes?12:1))}</b><p>de ${rs(R.r1/(mes?12:1))} de receita, em ${nf(Math.round(R.noites*S.ocup/100))} noites vendidas por ano${c.varios?' por unidade':''}</p></div>
+  if(c.aluga)n+=`<div class="num"><p>Sobra do aluguel, ${mes?'por mês':'por ano'} <span class="seg2" role="group" aria-label="Ver por mês ou por ano" style="margin-left:6px"><button type="button" data-visao="mes" aria-pressed="${mes}">mês</button><button type="button" data-visao="ano" aria-pressed="${!mes}">ano</button></span></p><b class="${R.est<0?'ruim':''}">${rs(R.est/(mes?12:1))}</b><p>de ${rs(R.r1/(mes?12:1))} de receita, em ${nf(Math.round(R.vend))} noites vendidas por ano${c.varios?' por unidade':''}</p>${R.esp?`<p>${rs(R.esp/(mes?12:1))} vêm do Réveillon e dos feriados</p>`:''}</div>
     <div class="num"><p>Rendimento do aluguel</p><b class="${R.rend>=.08?'bom':R.rend<.03?'ruim':''}">${pct(R.rend)} ao ano</b><p>${R.volta?`o aluguel paga o investimento em ${R.volta} anos`:`o aluguel sozinho não paga o investimento em ${N} anos`}</p></div>`;
   else n+=`<div class="num"><p>Custo de manter</p><b>${rs(R.custoMes)} por mês</b><p>${rs(R.custoMes*12)} por ano, subindo com o valor do imóvel</p></div>`;
+  const val=R.base*S.valoriz/100,vm=c.aluga&&mes;   // quanto o imóvel valoriza no primeiro ano, em reais
+  n+=`<div class="num"><p>Valorização do imóvel, ${vm?'por mês':'por ano'}</p><b class="${val<0?'ruim':''}">${rs(val/(vm?12:1))}</b><p>${nf(S.valoriz,2)}% ao ano sobre ${curto(R.base)}${c.aluga?`. Somada ao aluguel, ${pct((R.est+val)/R.inv)} ao ano antes de vender`:', antes de corretagem e imposto na venda'}</p></div>`;
   n+=`<div class="num"><p>Retorno total, com a valorização</p><b class="${R.tir==null?'':R.tir>rfl?'bom':R.tir<0?'ruim':''}">${R.tir==null?'—':pct(R.tir)+' ao ano'}</b><p>se vender em ${N} anos por ${curto(R.fim.v)}, já descontados corretagem e imposto</p></div>`;
   $('#sNums').innerHTML=n;
   $('#sVer').innerHTML=`Em ${N} anos, ${curto(R.inv)} ${c.aluga?'neste imóvel viram':'neste imóvel valem'} <b>${curto(R.fim.pat)}</b>${c.aluga?' entre aluguel e venda':', já pagos os custos de manter e de vender'}. Na renda fixa a ${nf(S.rf,2)}% ao ano, líquida de imposto, virariam <b>${curto(R.fim.rf)}</b>. Com estas premissas, o imóvel fica <b class="${ganha?'bom':'meio'}">${curto(dif)} ${ganha?'acima':'abaixo'}</b> da renda fixa${c.aluga||S.caso==='terreno'?'':', sem contar o uso da casa'}.`;
@@ -111,19 +121,20 @@ function fontes(){const t=D.t,o=t.ocupacao;
     <li>Diária: ${esc(t.fonte)}, ${nf(t.n)} anúncios da região, para a semana de ${esc(t.janelas.baixa)}. É a diária pedida, sem a taxa de limpeza.${t.altaSobreBaixa?` Em ${nf(t.altaSobreBaixa.n)} anúncios que também tinham preço para ${esc(t.janelas.alta)}, a diária de agosto era ${nf(t.altaSobreBaixa.mediana,2).replace(/,00$/,'')} vez a de fevereiro.`:''}</li>
     <li>Ocupação: nos calendários de ${nf(o.d30.n)} anúncios, a mediana de noites já tomadas era de ${nf(o.d30.mediana*100)}% nos 30 dias seguintes e de ${nf(o.d90.mediana*100)}% nos 90 dias. Noite tomada pode ser reserva ou bloqueio do dono, e reservas ainda entram mais perto da data. Por isso os 45% iniciais são uma premissa, a mesma da nossa planilha de viabilidade, e não uma medição.</li>
     ${D.i.itens.map(x=>`<li>${esc(x.nome)}: ${x.un==='R$/m²'?rs(x.valor)+'/m²':nf(x.valor,2)+'%'}, ${esc(x.ref)}. Fonte: <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.fonte)}</a>.</li>`).join('')}
+    <li>Réveillon e feriados: não coletamos preço para essas datas, então os campos começam vazios. Quando você preenche, essas noites saem das noites normais e entram pelo valor informado, contadas como vendidas. O reajuste da diária vale para elas também.</li>
     <li>A valorização entra todo ano sobre o valor de compra do imóvel (terreno mais obra). O imposto na venda incide sobre o ganho em relação ao que foi investido.</li>
   </ul>`}
 
 function tudo(){ajusta();
   $('#sCaso').innerHTML=Object.entries(CASOS).map(([k,c])=>`<label><input type="radio" name="caso" value="${k}"${k===S.caso?' checked':''}><span>${c.n}<small>${c.s}</small></span></label>`).join('');
   formulario();resultado()}
-$('#sCaso').onchange=e=>{S.caso=e.target.value;S.modo=CASOS[S.caso].modo?'pronto':'';for(const k of ['areaT','areaO','areaP','meses','mobilia','un','opex','extra','proprio','fixo','diaria','precoT','precoP'])tocado.delete(k);tudo()};
-$('#sForm').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k||e.target.tagName==='SELECT')return;const v=e.target.value===''?null:+e.target.value;if(v==null||!isFinite(v))return;S[k]=v;tocado.add(k);
+$('#sCaso').onchange=e=>{S.caso=e.target.value;S.modo=CASOS[S.caso].modo?'pronto':'';for(const k of ['areaT','areaO','areaP','meses','mobilia','un','opex','extra','proprio','fixo','diaria','precoT','precoP','revPac','revNoites','ferDiaria','ferNoites'])tocado.delete(k);tudo()};
+$('#sForm').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k||e.target.tagName==='SELECT')return;const v=e.target.value===''?null:+e.target.value;if(v==null&&OPC.has(k)){S[k]=null;tocado.delete(k);resultado();return}if(v==null||!isFinite(v))return;S[k]=v;tocado.add(k);
   for(const b of document.querySelectorAll(`[data-chips="${k}"] button`))b.setAttribute('aria-pressed',+b.dataset.v===v);
   if(k==='areaT'||k==='areaP'){ajusta();const o=$(`[data-k="${k==='areaT'?'precoT':'precoP'}"]`);if(o&&!tocado.has(o.dataset.k))o.value=S[o.dataset.k]}
   resultado()});
 $('#sForm').addEventListener('change',e=>{const k=e.target.dataset.k;if(e.target.tagName!=='SELECT')return;
-  if(k==='vila')S.vila=e.target.value;else if(k==='quartos'){S.quartos=e.target.value;tocado.add('quartos')}else S[k]=+e.target.value;   // trocar a vila ou os quartos só atualiza o que a pessoa não digitou: preço, área e diária digitados ficam
+  if(k==='vila')S.vila=e.target.value;else if(k==='quartos'){S.quartos=e.target.value;tocado.add('quartos')}else{S[k]=+e.target.value;tocado.add(k)}   // trocar a vila ou os quartos só atualiza o que a pessoa não digitou: preço, área e diária digitados ficam
   ajusta();formulario();resultado()});
 $('#sForm').addEventListener('click',e=>{const m=e.target.closest('[data-modo]'),ch=e.target.closest('[data-chips] button');
   if(m){S.modo=m.dataset.modo;ajusta();formulario();resultado()}
